@@ -1,0 +1,145 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import {
+    FlatList,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { RootStackParamList } from '../../type';
+import { debounceTextChange } from '../../utils/utils';
+import useSetting from './useSetting';
+import DropdownMenu from '../../component/DropdownMenu';
+import { DEFAULT_BASE_URL } from '../../utils/constant';
+import Toast from 'react-native-toast-message';
+import { useAuth } from '../AuthContext';
+
+interface LoginProps
+    extends NativeStackScreenProps<RootStackParamList, 'Setting'> {}
+
+export default function SettingPage({ navigation }: LoginProps) {
+    const { setBaseUrl, baseUrl } = useAuth();
+    const {
+        debounceTimeout,
+        taskDelay,
+        delayList,
+        setTaskDelay,
+        dropdownVisible,
+        setDropdownVisible,
+    } = useSetting();
+
+    return (
+        <View
+            style={{
+                flex: 1,
+                backgroundColor: '#fff',
+                flexDirection: 'column',
+                gap: 8,
+                padding: 16,
+            }}
+        >
+            <Text>Base URL</Text>
+            <TextInput
+                style={{
+                    borderColor: '#000',
+                    borderWidth: 1,
+                    paddingHorizontal: 16,
+                    borderRadius: 6,
+                    height: 50,
+                }}
+                placeholder='Base URL'
+                defaultValue={baseUrl ?? DEFAULT_BASE_URL}
+                onChangeText={(text) =>
+                    debounceTextChange({
+                        ref: debounceTimeout,
+                        debounceTime: 1000,
+                        callback: () => {
+                            Toast.show({
+                                type: 'success',
+                                text1: 'Base URL saved!',
+                            });
+
+                            if (text.trim() === '') {
+                                setBaseUrl(DEFAULT_BASE_URL);
+                                return;
+                            }
+
+                            setBaseUrl(text);
+                        },
+                    })
+                }
+            />
+
+            <Text style={{ marginTop: 8 }}>Push Data Periodic</Text>
+            <DropdownMenu
+                trigger={<DropDownTrigger taskDelay={taskDelay ?? '60'} />}
+                children={
+                    <DropDownChildren
+                        delayList={delayList}
+                        setTaskDelay={(value: string) => {
+                            setTaskDelay(value);
+                            setDropdownVisible(false);
+                            Toast.show({
+                                type: 'success',
+                                text1: 'Push Data Periodic saved!',
+                            });
+                        }}
+                    />
+                }
+                visible={dropdownVisible}
+                handleClose={() => setDropdownVisible(false)}
+                handleOpen={() => setDropdownVisible(true)}
+            />
+        </View>
+    );
+}
+
+const DropDownChildren = ({
+    delayList,
+    setTaskDelay,
+}: {
+    delayList: number[];
+    setTaskDelay: (value: string) => void;
+}) => {
+    return (
+        <FlatList
+            data={delayList}
+            renderItem={({ item, index }) => (
+                <TouchableOpacity onPress={() => setTaskDelay(item.toString())}>
+                    <Text
+                        style={{
+                            fontSize: 14,
+                            fontWeight: '500',
+                            borderBottomColor: '#00000040',
+                            borderBottomWidth:
+                                index === delayList.length - 1 ? 0 : 1,
+                            paddingVertical: 10,
+                            paddingHorizontal: 14,
+                        }}
+                    >
+                        {item}
+                    </Text>
+                </TouchableOpacity>
+            )}
+            contentContainerStyle={{ gap: 0, padding: 0 }}
+        />
+    );
+};
+
+const DropDownTrigger = ({ taskDelay }: { taskDelay: string }) => {
+    return (
+        <View
+            style={{
+                borderRadius: 6,
+                borderWidth: 1,
+                borderColor: '#000',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                height: 50,
+                paddingHorizontal: 16,
+            }}
+        >
+            <Text>{taskDelay}</Text>
+        </View>
+    );
+};

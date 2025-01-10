@@ -1,0 +1,1210 @@
+diff --git a/node_modules/react-native-health-connect/android/build.gradle b/node_modules/react-native-health-connect/android/build.gradle
+index cf64e95..a95f4e9 100644
+--- a/node_modules/react-native-health-connect/android/build.gradle
++++ b/node_modules/react-native-health-connect/android/build.gradle
+@@ -84,6 +84,7 @@ repositories {
+ }
+ 
+ def kotlin_version = getExtOrDefault("kotlinVersion")
++def work_version = "2.8.0"
+ 
+ dependencies {
+   // For < 0.71, this will be from the local maven repo
+@@ -93,6 +94,7 @@ dependencies {
+   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+   implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+   implementation "androidx.health.connect:connect-client:1.1.0-alpha06"
++  implementation "androidx.work:work-runtime-ktx:$work_version"
+ }
+ 
+ if (isNewArchitectureEnabled()) {
+diff --git a/node_modules/react-native-health-connect/android/build/.transforms/2e709214e2707ee4aacb82c0550aa709/results.bin b/node_modules/react-native-health-connect/android/build/.transforms/2e709214e2707ee4aacb82c0550aa709/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/.transforms/2e709214e2707ee4aacb82c0550aa709/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/react-native-health-connect/android/build/.transforms/2e709214e2707ee4aacb82c0550aa709/transformed/classes/classes_dex/classes.dex b/node_modules/react-native-health-connect/android/build/.transforms/2e709214e2707ee4aacb82c0550aa709/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..80146a8
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/.transforms/2e709214e2707ee4aacb82c0550aa709/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/react-native-health-connect/android/build/.transforms/94d661fb3e26bc14342178203877b291/results.bin b/node_modules/react-native-health-connect/android/build/.transforms/94d661fb3e26bc14342178203877b291/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/.transforms/94d661fb3e26bc14342178203877b291/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/react-native-health-connect/android/build/.transforms/94d661fb3e26bc14342178203877b291/transformed/classes/classes_dex/classes.dex b/node_modules/react-native-health-connect/android/build/.transforms/94d661fb3e26bc14342178203877b291/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..627aa99
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/.transforms/94d661fb3e26bc14342178203877b291/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/react-native-health-connect/android/build/generated/source/buildConfig/debug/dev/matinzd/healthconnect/BuildConfig.java b/node_modules/react-native-health-connect/android/build/generated/source/buildConfig/debug/dev/matinzd/healthconnect/BuildConfig.java
+new file mode 100644
+index 0000000..c2e4a73
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/generated/source/buildConfig/debug/dev/matinzd/healthconnect/BuildConfig.java
+@@ -0,0 +1,12 @@
++/**
++ * Automatically generated file. DO NOT MODIFY
++ */
++package dev.matinzd.healthconnect;
++
++public final class BuildConfig {
++  public static final boolean DEBUG = Boolean.parseBoolean("true");
++  public static final String LIBRARY_PACKAGE_NAME = "dev.matinzd.healthconnect";
++  public static final String BUILD_TYPE = "debug";
++  // Field from default config.
++  public static final boolean IS_NEW_ARCHITECTURE_ENABLED = false;
++}
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/AndroidManifest.xml b/node_modules/react-native-health-connect/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/AndroidManifest.xml
+new file mode 100644
+index 0000000..0d35e96
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/AndroidManifest.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="dev.matinzd.healthconnect" >
++
++    <uses-sdk android:minSdkVersion="26" />
++
++    <queries>
++        <package android:name="com.google.android.apps.healthdata" />
++    </queries>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/output-metadata.json b/node_modules/react-native-health-connect/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/output-metadata.json
+new file mode 100644
+index 0000000..23e2a06
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/aapt_friendly_merged_manifests/debug/aapt/output-metadata.json
+@@ -0,0 +1,18 @@
++{
++  "version": 3,
++  "artifactType": {
++    "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
++    "kind": "Directory"
++  },
++  "applicationId": "dev.matinzd.healthconnect",
++  "variantName": "debug",
++  "elements": [
++    {
++      "type": "SINGLE",
++      "filters": [],
++      "attributes": [],
++      "outputFile": "AndroidManifest.xml"
++    }
++  ],
++  "elementType": "File"
++}
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/aar_metadata/debug/aar-metadata.properties b/node_modules/react-native-health-connect/android/build/intermediates/aar_metadata/debug/aar-metadata.properties
+new file mode 100644
+index 0000000..1211b1e
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/aar_metadata/debug/aar-metadata.properties
+@@ -0,0 +1,6 @@
++aarFormatVersion=1.0
++aarMetadataVersion=1.0
++minCompileSdk=1
++minCompileSdkExtension=0
++minAndroidGradlePluginVersion=1.0.0
++coreLibraryDesugaringEnabled=false
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/annotation_processor_list/debug/annotationProcessors.json b/node_modules/react-native-health-connect/android/build/intermediates/annotation_processor_list/debug/annotationProcessors.json
+new file mode 100644
+index 0000000..9e26dfe
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/annotation_processor_list/debug/annotationProcessors.json
+@@ -0,0 +1 @@
++{}
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/compile_library_classes_jar/debug/classes.jar b/node_modules/react-native-health-connect/android/build/intermediates/compile_library_classes_jar/debug/classes.jar
+new file mode 100644
+index 0000000..bd1a456
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/intermediates/compile_library_classes_jar/debug/classes.jar differ
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/compile_r_class_jar/debug/R.jar b/node_modules/react-native-health-connect/android/build/intermediates/compile_r_class_jar/debug/R.jar
+new file mode 100644
+index 0000000..73c5c9c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/intermediates/compile_r_class_jar/debug/R.jar differ
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/compile_symbol_list/debug/R.txt b/node_modules/react-native-health-connect/android/build/intermediates/compile_symbol_list/debug/R.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/react-native-health-connect/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+new file mode 100644
+index 0000000..c78ffaf
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+@@ -0,0 +1 @@
++#Thu Jan 02 17:19:39 WIB 2025
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/react-native-health-connect/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+new file mode 100644
+index 0000000..898d52b
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\build\generated\res\resValues\debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\build\generated\res\resValues\debug"/></dataSet><mergedItems/></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/java_res/debug/out/META-INF/react-native-health-connect_debug.kotlin_module b/node_modules/react-native-health-connect/android/build/intermediates/java_res/debug/out/META-INF/react-native-health-connect_debug.kotlin_module
+new file mode 100644
+index 0000000..82cfe3b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/intermediates/java_res/debug/out/META-INF/react-native-health-connect_debug.kotlin_module differ
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/javac/debug/classes/dev/matinzd/healthconnect/BuildConfig.class b/node_modules/react-native-health-connect/android/build/intermediates/javac/debug/classes/dev/matinzd/healthconnect/BuildConfig.class
+new file mode 100644
+index 0000000..b507f27
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/intermediates/javac/debug/classes/dev/matinzd/healthconnect/BuildConfig.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/local_only_symbol_list/debug/R-def.txt b/node_modules/react-native-health-connect/android/build/intermediates/local_only_symbol_list/debug/R-def.txt
+new file mode 100644
+index 0000000..78ac5b8
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/local_only_symbol_list/debug/R-def.txt
+@@ -0,0 +1,2 @@
++R_DEF: Internal format may change without notice
++local
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/manifest_merge_blame_file/debug/manifest-merger-blame-debug-report.txt b/node_modules/react-native-health-connect/android/build/intermediates/manifest_merge_blame_file/debug/manifest-merger-blame-debug-report.txt
+new file mode 100644
+index 0000000..c8ad460
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/manifest_merge_blame_file/debug/manifest-merger-blame-debug-report.txt
+@@ -0,0 +1,14 @@
++1<?xml version="1.0" encoding="utf-8"?>
++2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++3    package="dev.matinzd.healthconnect" >
++4
++5    <uses-sdk android:minSdkVersion="26" />
++6
++7    <queries>
++7-->E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:4:3-6:13
++8        <package android:name="com.google.android.apps.healthdata" />
++8-->E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:5:5-66
++8-->E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:5:14-63
++9    </queries>
++10
++11</manifest>
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml b/node_modules/react-native-health-connect/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml
+new file mode 100644
+index 0000000..0d35e96
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="dev.matinzd.healthconnect" >
++
++    <uses-sdk android:minSdkVersion="26" />
++
++    <queries>
++        <package android:name="com.google.android.apps.healthdata" />
++    </queries>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/navigation_json/debug/navigation.json b/node_modules/react-native-health-connect/android/build/intermediates/navigation_json/debug/navigation.json
+new file mode 100644
+index 0000000..0637a08
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/navigation_json/debug/navigation.json
+@@ -0,0 +1 @@
++[]
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar b/node_modules/react-native-health-connect/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar
+new file mode 100644
+index 0000000..d97bcb1
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar differ
+diff --git a/node_modules/react-native-health-connect/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt b/node_modules/react-native-health-connect/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt
+new file mode 100644
+index 0000000..1601790
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt
+@@ -0,0 +1 @@
++dev.matinzd.healthconnect
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
+new file mode 100644
+index 0000000..fc2665a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
+new file mode 100644
+index 0000000..0d3f23b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len
+new file mode 100644
+index 0000000..28642b4
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len
+new file mode 100644
+index 0000000..62cf1e5
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
+new file mode 100644
+index 0000000..f394cdc
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
+new file mode 100644
+index 0000000..b5b9f9b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
+new file mode 100644
+index 0000000..8b27473
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
+new file mode 100644
+index 0000000..8ebc67d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len
+new file mode 100644
+index 0000000..453563a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len
+new file mode 100644
+index 0000000..74768ff
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
+new file mode 100644
+index 0000000..3bbe15c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
+new file mode 100644
+index 0000000..07fc796
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
+new file mode 100644
+index 0000000..01b0c55
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
+new file mode 100644
+index 0000000..8ebc67d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len
+new file mode 100644
+index 0000000..453563a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len
+new file mode 100644
+index 0000000..74768ff
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
+new file mode 100644
+index 0000000..a2c2c7d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
+new file mode 100644
+index 0000000..07fc796
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
+new file mode 100644
+index 0000000..1b061b8
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
+new file mode 100644
+index 0000000..e44d193
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len
+new file mode 100644
+index 0000000..1a44f27
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
+new file mode 100644
+index 0000000..017e9c8
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
+new file mode 100644
+index 0000000..33c3757
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
+new file mode 100644
+index 0000000..ac3b763
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
+new file mode 100644
+index 0000000..e490852
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len
+new file mode 100644
+index 0000000..8492763
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len
+new file mode 100644
+index 0000000..60b7c2d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
+new file mode 100644
+index 0000000..becbfab
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
+new file mode 100644
+index 0000000..6a2081a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab
+new file mode 100644
+index 0000000..bdf584a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream
+new file mode 100644
+index 0000000..10e8366
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream.len
+new file mode 100644
+index 0000000..6645728
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.values.at
+new file mode 100644
+index 0000000..0d39c26
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i
+new file mode 100644
+index 0000000..472f6ca
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/java-sources-proto-map.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab
+new file mode 100644
+index 0000000..2c2b956
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream
+new file mode 100644
+index 0000000..c359102
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream.len
+new file mode 100644
+index 0000000..181ee60
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.len
+new file mode 100644
+index 0000000..01bdaa1
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at
+new file mode 100644
+index 0000000..6fcb00a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i
+new file mode 100644
+index 0000000..0a69e95
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
+new file mode 100644
+index 0000000..288981c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
+new file mode 100644
+index 0000000..b370107
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len
+new file mode 100644
+index 0000000..fda956e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len
+new file mode 100644
+index 0000000..022c717
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values
+new file mode 100644
+index 0000000..f80e3f3
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
+new file mode 100644
+index 0000000..f5ae451
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s
+new file mode 100644
+index 0000000..4b7a2c1
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s
+@@ -0,0 +1 @@
++Ñ\Ú!
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
+new file mode 100644
+index 0000000..4ecb4f2
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
+new file mode 100644
+index 0000000..16b7550
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
+new file mode 100644
+index 0000000..8809a7a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len
+new file mode 100644
+index 0000000..f7b6e1e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len
+new file mode 100644
+index 0000000..6f80c14
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
+new file mode 100644
+index 0000000..efe3baf
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
+new file mode 100644
+index 0000000..bba3ee9
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
+new file mode 100644
+index 0000000..05a9419
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream
+new file mode 100644
+index 0000000..4bd7b62
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len
+new file mode 100644
+index 0000000..3d089ed
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len
+new file mode 100644
+index 0000000..fa606b6
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
+new file mode 100644
+index 0000000..131e557
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i
+new file mode 100644
+index 0000000..ac2e29e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
+new file mode 100644
+index 0000000..f8b781a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream
+new file mode 100644
+index 0000000..7eee7c4
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len
+new file mode 100644
+index 0000000..b9d3829
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len
+new file mode 100644
+index 0000000..49d559b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
+new file mode 100644
+index 0000000..7f2f88a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i
+new file mode 100644
+index 0000000..ad71f5e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
+new file mode 100644
+index 0000000..c583cc1
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
+@@ -0,0 +1,2 @@
++53
++0
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
+new file mode 100644
+index 0000000..3c9244f
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
+new file mode 100644
+index 0000000..d1df841
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len
+new file mode 100644
+index 0000000..28642b4
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len
+new file mode 100644
+index 0000000..62cf1e5
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
+new file mode 100644
+index 0000000..eb2ff1b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
+new file mode 100644
+index 0000000..0ec0005
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
+new file mode 100644
+index 0000000..a59c1d4
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
+new file mode 100644
+index 0000000..d7e6bc5
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
+new file mode 100644
+index 0000000..508fc67
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
+new file mode 100644
+index 0000000..bff9925
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
+new file mode 100644
+index 0000000..bdb86d6
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
+new file mode 100644
+index 0000000..bc675e7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab
+new file mode 100644
+index 0000000..f8101f6
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
+new file mode 100644
+index 0000000..9436348
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
+new file mode 100644
+index 0000000..2c98577
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
+new file mode 100644
+index 0000000..16a36db
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values
+new file mode 100644
+index 0000000..1d59892
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
+new file mode 100644
+index 0000000..d0ca801
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s
+new file mode 100644
+index 0000000..0c23b02
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s
+@@ -0,0 +1 @@
++ÿCÝ+
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
+new file mode 100644
+index 0000000..6cb4cad
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len
+new file mode 100644
+index 0000000..4424406
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
+new file mode 100644
+index 0000000..09c44ea
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
+new file mode 100644
+index 0000000..f99296e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
+diff --git a/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
+new file mode 100644
+index 0000000..120aaff
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
+diff --git a/node_modules/react-native-health-connect/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/react-native-health-connect/android/build/outputs/logs/manifest-merger-debug-report.txt
+new file mode 100644
+index 0000000..d7af93b
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/build/outputs/logs/manifest-merger-debug-report.txt
+@@ -0,0 +1,23 @@
++-- Merging decision tree log ---
++manifest
++ADDED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:1:1-8:12
++INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:1:1-8:12
++	package
++		ADDED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:2:3-38
++		INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml
++	xmlns:android
++		ADDED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:1:11-69
++queries
++ADDED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:4:3-6:13
++package#com.google.android.apps.healthdata
++ADDED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:5:5-66
++	android:name
++		ADDED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml:5:14-63
++uses-sdk
++INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml
++INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml
++	android:targetSdkVersion
++		INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml
++	android:minSdkVersion
++		INJECTED from E:\React Native\HCGateway\app\node_modules\react-native-health-connect\android\src\main\AndroidManifest.xml
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/react-native-health-connect/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
+new file mode 100644
+index 0000000..cc7c199
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/META-INF/react-native-health-connect_debug.kotlin_module b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/META-INF/react-native-health-connect_debug.kotlin_module
+new file mode 100644
+index 0000000..82cfe3b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/META-INF/react-native-health-connect_debug.kotlin_module differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateGroupByDuration$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateGroupByDuration$1$1.class
+new file mode 100644
+index 0000000..f74ceae
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateGroupByDuration$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateGroupByPeriod$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateGroupByPeriod$1$1.class
+new file mode 100644
+index 0000000..e867584
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateGroupByPeriod$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateRecord$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateRecord$1$1.class
+new file mode 100644
+index 0000000..52dd98d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$aggregateRecord$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$deleteRecordsByTimeRange$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$deleteRecordsByTimeRange$1$1.class
+new file mode 100644
+index 0000000..0e59e44
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$deleteRecordsByTimeRange$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$deleteRecordsByUuids$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$deleteRecordsByUuids$1$1.class
+new file mode 100644
+index 0000000..5c2bbac
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$deleteRecordsByUuids$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$getChanges$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$getChanges$1$1.class
+new file mode 100644
+index 0000000..947a7ba
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$getChanges$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$getGrantedPermissions$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$getGrantedPermissions$1$1.class
+new file mode 100644
+index 0000000..d48241e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$getGrantedPermissions$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$insertRecords$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$insertRecords$1$1.class
+new file mode 100644
+index 0000000..8ffa8d5
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$insertRecords$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$readRecord$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$readRecord$1$1.class
+new file mode 100644
+index 0000000..2f7c515
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$readRecord$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$readRecords$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$readRecords$1$1.class
+new file mode 100644
+index 0000000..7b62abd
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$readRecords$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$requestExerciseRoute$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$requestExerciseRoute$1$1.class
+new file mode 100644
+index 0000000..cf70123
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$requestExerciseRoute$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$requestPermission$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$requestPermission$1$1.class
+new file mode 100644
+index 0000000..3450a63
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$requestPermission$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$revokeAllPermissions$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$revokeAllPermissions$1$1.class
+new file mode 100644
+index 0000000..beeba77
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager$revokeAllPermissions$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager.class
+new file mode 100644
+index 0000000..c112796
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectManager.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectModule$Companion.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectModule$Companion.class
+new file mode 100644
+index 0000000..95c09d3
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectModule$Companion.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectModule.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectModule.class
+new file mode 100644
+index 0000000..344426c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectModule.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectPackage.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectPackage.class
+new file mode 100644
+index 0000000..ef77f7f
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectPackage.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectService.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectService.class
+new file mode 100644
+index 0000000..2d0071b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectService.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectSpec.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectSpec.class
+new file mode 100644
+index 0000000..f441b81
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectSpec.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectWorker.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectWorker.class
+new file mode 100644
+index 0000000..4f6e70c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/HealthConnectWorker.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/AccessType.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/AccessType.class
+new file mode 100644
+index 0000000..8beb48b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/AccessType.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate$setPermissionDelegate$1$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate$setPermissionDelegate$1$1.class
+new file mode 100644
+index 0000000..0ea7a6a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate$setPermissionDelegate$1$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate$setPermissionDelegate$2$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate$setPermissionDelegate$2$1.class
+new file mode 100644
+index 0000000..3701cb7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate$setPermissionDelegate$2$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate.class
+new file mode 100644
+index 0000000..69cbc5d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/HealthConnectPermissionDelegate.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils$Companion$getGrantedPermissions$1.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils$Companion$getGrantedPermissions$1.class
+new file mode 100644
+index 0000000..44c9a6b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils$Companion$getGrantedPermissions$1.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils$Companion.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils$Companion.class
+new file mode 100644
+index 0000000..47d69ee
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils$Companion.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils.class
+new file mode 100644
+index 0000000..453b84c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/PermissionUtils.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/ReactPermission$Companion.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/ReactPermission$Companion.class
+new file mode 100644
+index 0000000..f12d8bd
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/ReactPermission$Companion.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/ReactPermission.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/ReactPermission.class
+new file mode 100644
+index 0000000..ec88066
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/permissions/ReactPermission.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactActiveCaloriesBurnedRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactActiveCaloriesBurnedRecord.class
+new file mode 100644
+index 0000000..aa90f87
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactActiveCaloriesBurnedRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBasalBodyTemperatureRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBasalBodyTemperatureRecord.class
+new file mode 100644
+index 0000000..2015427
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBasalBodyTemperatureRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBasalMetabolicRateRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBasalMetabolicRateRecord.class
+new file mode 100644
+index 0000000..3cb9ee5
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBasalMetabolicRateRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBloodGlucoseRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBloodGlucoseRecord.class
+new file mode 100644
+index 0000000..5806ad7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBloodGlucoseRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBloodPressureRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBloodPressureRecord.class
+new file mode 100644
+index 0000000..01185e3
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBloodPressureRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyFatRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyFatRecord.class
+new file mode 100644
+index 0000000..8c67fd7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyFatRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyTemperatureRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyTemperatureRecord.class
+new file mode 100644
+index 0000000..7984eee
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyTemperatureRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyWaterMassRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyWaterMassRecord.class
+new file mode 100644
+index 0000000..ff10f37
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBodyWaterMassRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBoneMassRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBoneMassRecord.class
+new file mode 100644
+index 0000000..8ea4059
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactBoneMassRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactCervicalMucusRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactCervicalMucusRecord.class
+new file mode 100644
+index 0000000..0921b06
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactCervicalMucusRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactCyclingPedalingCadenceRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactCyclingPedalingCadenceRecord.class
+new file mode 100644
+index 0000000..2aab661
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactCyclingPedalingCadenceRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactDistanceRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactDistanceRecord.class
+new file mode 100644
+index 0000000..591757f
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactDistanceRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactElevationGainedRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactElevationGainedRecord.class
+new file mode 100644
+index 0000000..92ac833
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactElevationGainedRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactExerciseSessionRecord$Companion.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactExerciseSessionRecord$Companion.class
+new file mode 100644
+index 0000000..a034e11
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactExerciseSessionRecord$Companion.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactExerciseSessionRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactExerciseSessionRecord.class
+new file mode 100644
+index 0000000..ab70862
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactExerciseSessionRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactFloorsClimbedRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactFloorsClimbedRecord.class
+new file mode 100644
+index 0000000..afc4c01
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactFloorsClimbedRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecord$Companion.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecord$Companion.class
+new file mode 100644
+index 0000000..5ca0533
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecord$Companion.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecord.class
+new file mode 100644
+index 0000000..f42aca8
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecordImpl.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecordImpl.class
+new file mode 100644
+index 0000000..a89cbf3
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHealthRecordImpl.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeartRateRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeartRateRecord.class
+new file mode 100644
+index 0000000..75c99f0
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeartRateRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeartRateVariabilityRmssdRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeartRateVariabilityRmssdRecord.class
+new file mode 100644
+index 0000000..2cf746d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeartRateVariabilityRmssdRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeightRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeightRecord.class
+new file mode 100644
+index 0000000..4b0eda7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHeightRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHydrationRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHydrationRecord.class
+new file mode 100644
+index 0000000..5646a00
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactHydrationRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactIntermenstrualBleedingRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactIntermenstrualBleedingRecord.class
+new file mode 100644
+index 0000000..2632226
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactIntermenstrualBleedingRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactLeanBodyMassRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactLeanBodyMassRecord.class
+new file mode 100644
+index 0000000..dd77ed2
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactLeanBodyMassRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactMenstruationFlowRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactMenstruationFlowRecord.class
+new file mode 100644
+index 0000000..7a4a662
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactMenstruationFlowRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactMenstruationPeriodRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactMenstruationPeriodRecord.class
+new file mode 100644
+index 0000000..969780a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactMenstruationPeriodRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactNutritionRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactNutritionRecord.class
+new file mode 100644
+index 0000000..2e9a73f
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactNutritionRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactOvulationTestRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactOvulationTestRecord.class
+new file mode 100644
+index 0000000..41753ad
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactOvulationTestRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactOxygenSaturationRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactOxygenSaturationRecord.class
+new file mode 100644
+index 0000000..b3fc1ef
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactOxygenSaturationRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactPowerRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactPowerRecord.class
+new file mode 100644
+index 0000000..bb23ba7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactPowerRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactRespiratoryRateRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactRespiratoryRateRecord.class
+new file mode 100644
+index 0000000..e8b8e46
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactRespiratoryRateRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactRestingHeartRateRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactRestingHeartRateRecord.class
+new file mode 100644
+index 0000000..513c72c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactRestingHeartRateRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSexualActivityRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSexualActivityRecord.class
+new file mode 100644
+index 0000000..f23b9ad
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSexualActivityRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSleepSessionRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSleepSessionRecord.class
+new file mode 100644
+index 0000000..7dd25df
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSleepSessionRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSpeedRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSpeedRecord.class
+new file mode 100644
+index 0000000..f0f1e86
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactSpeedRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactStepsCadenceRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactStepsCadenceRecord.class
+new file mode 100644
+index 0000000..a45339e
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactStepsCadenceRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactStepsRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactStepsRecord.class
+new file mode 100644
+index 0000000..6d17c7c
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactStepsRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactTotalCaloriesBurnedRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactTotalCaloriesBurnedRecord.class
+new file mode 100644
+index 0000000..d70cf13
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactTotalCaloriesBurnedRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactVo2MaxRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactVo2MaxRecord.class
+new file mode 100644
+index 0000000..c24137a
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactVo2MaxRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactWeightRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactWeightRecord.class
+new file mode 100644
+index 0000000..3a12784
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactWeightRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactWheelchairPushesRecord.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactWheelchairPushesRecord.class
+new file mode 100644
+index 0000000..a4efe98
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/records/ReactWheelchairPushesRecord.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/AggregationNotSupported.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/AggregationNotSupported.class
+new file mode 100644
+index 0000000..6c1ff32
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/AggregationNotSupported.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ClientNotInitialized.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ClientNotInitialized.class
+new file mode 100644
+index 0000000..054d51d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ClientNotInitialized.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ExceptionsUtilsKt.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ExceptionsUtilsKt.class
+new file mode 100644
+index 0000000..6b890ef
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ExceptionsUtilsKt.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ExerciseRouteAccessDenied.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ExerciseRouteAccessDenied.class
+new file mode 100644
+index 0000000..31f602d
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/ExerciseRouteAccessDenied.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/HealthConnectUtilsKt.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/HealthConnectUtilsKt.class
+new file mode 100644
+index 0000000..0fe6f70
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/HealthConnectUtilsKt.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidBloodGlucoseLevel.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidBloodGlucoseLevel.class
+new file mode 100644
+index 0000000..1792292
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidBloodGlucoseLevel.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidBloodPressure.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidBloodPressure.class
+new file mode 100644
+index 0000000..e48feee
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidBloodPressure.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidEnergy.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidEnergy.class
+new file mode 100644
+index 0000000..b6a3f97
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidEnergy.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidLength.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidLength.class
+new file mode 100644
+index 0000000..8ac1ac7
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidLength.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidMass.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidMass.class
+new file mode 100644
+index 0000000..501ccd0
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidMass.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidPower.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidPower.class
+new file mode 100644
+index 0000000..3275720
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidPower.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidRecordType.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidRecordType.class
+new file mode 100644
+index 0000000..9357e5b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidRecordType.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidTemperature.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidTemperature.class
+new file mode 100644
+index 0000000..3d0552b
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidTemperature.class differ
+diff --git a/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidVelocity.class b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidVelocity.class
+new file mode 100644
+index 0000000..7c4a3cb
+Binary files /dev/null and b/node_modules/react-native-health-connect/android/build/tmp/kotlin-classes/debug/dev/matinzd/healthconnect/utils/InvalidVelocity.class differ
+diff --git a/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectModule.kt b/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectModule.kt
+index db82103..3d9e138 100644
+--- a/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectModule.kt
++++ b/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectModule.kt
+@@ -1,11 +1,16 @@
+ package dev.matinzd.healthconnect
+ 
++import androidx.work.ExistingPeriodicWorkPolicy
++import androidx.work.PeriodicWorkRequest
++import androidx.work.WorkManager
+ import com.facebook.react.bridge.*
++import java.util.concurrent.TimeUnit
+ 
+ class HealthConnectModule internal constructor(context: ReactApplicationContext) :
+   HealthConnectSpec(context) {
+ 
+   private val manager = HealthConnectManager(context)
++  private val WORK_NAME = "HealthConnectTask"
+ 
+   override fun getName(): String {
+     return NAME
+@@ -26,6 +31,19 @@ class HealthConnectModule internal constructor(context: ReactApplicationContext)
+     manager.openHealthConnectDataManagement(providerPackageName)
+   }
+ 
++  @ReactMethod
++  override fun startPeriodicBackgroundWorker(promise: Promise) {
++    val workRequest =
++      PeriodicWorkRequest.Builder(HealthConnectWorker::class.java, 15, TimeUnit.MINUTES).build()
++    WorkManager.getInstance(reactApplicationContext)
++      .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, workRequest)
++  }
++
++  @ReactMethod
++  override fun cancelPeriodicBackgroundWorker(promise: Promise) {
++    WorkManager.getInstance(reactApplicationContext).cancelUniqueWork(WORK_NAME)
++  }
++
+   @ReactMethod
+   override fun initialize(providerPackageName: String, promise: Promise) {
+     return manager.initialize(providerPackageName, promise)
+diff --git a/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectService.kt b/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectService.kt
+new file mode 100644
+index 0000000..167d185
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectService.kt
+@@ -0,0 +1,37 @@
++package dev.matinzd.healthconnect
++import android.app.Notification
++import android.app.NotificationChannel
++import android.app.NotificationManager
++import android.content.Intent
++import android.os.Build
++import androidx.core.app.NotificationCompat
++import com.facebook.react.HeadlessJsTaskService
++import com.facebook.react.bridge.Arguments
++import com.facebook.react.jstasks.HeadlessJsTaskConfig
++
++class HealthConnectService : HeadlessJsTaskService() {
++  override fun getTaskConfig(intent: Intent?): HeadlessJsTaskConfig? {
++    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++      createChannel()
++      val notification: Notification = NotificationCompat.Builder(applicationContext, "demo")
++        .setContentTitle("Headless Work")
++        .setTicker("run")
++        .setOngoing(true)
++        .build()
++      startForeground(1, notification)
++    }
++    return intent?.extras?.let {
++      HeadlessJsTaskConfig("HealthConnectTask", Arguments.fromBundle(it), 5000, true)
++    }
++  }
++  // create notification to inform user about background task, required for Android 8 and up
++  private fun createChannel() {
++    val description = "test channel"
++    val importance = NotificationManager.IMPORTANCE_DEFAULT
++    val channel = NotificationChannel("demo", "test", importance)
++    channel.description = description
++    val notificationManager =
++      applicationContext.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
++    notificationManager.createNotificationChannel(channel)
++  }
++}
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectWorker.kt b/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectWorker.kt
+new file mode 100644
+index 0000000..4367cad
+--- /dev/null
++++ b/node_modules/react-native-health-connect/android/src/main/java/dev/matinzd/healthconnect/HealthConnectWorker.kt
+@@ -0,0 +1,33 @@
++package dev.matinzd.healthconnect
++import android.app.NotificationChannel
++import android.app.NotificationManager
++import android.content.Context
++import android.content.Context.NOTIFICATION_SERVICE
++import android.content.Intent
++import android.os.Bundle
++import androidx.work.Worker
++import androidx.work.WorkerParameters
++
++class HealthConnectWorker(
++  val context: Context, workerParams: WorkerParameters,
++) : Worker(context, workerParams) {
++  override fun doWork(): Result {
++    val service = Intent(context, HealthConnectService::class.java)
++    val extras = Bundle()
++    extras.putInt("result", 12)
++    service.putExtras(extras);
++    createChannel();
++    context.startForegroundService(service)
++    return Result.success()
++  }
++  // create notification to inform user about background task, required for Android 8 and up
++  private fun createChannel() {
++    val description = "test channel"
++    val importance = NotificationManager.IMPORTANCE_DEFAULT
++    val channel = NotificationChannel("demo", "test", importance)
++    channel.description = description
++    val notificationManager =
++      applicationContext.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
++    notificationManager.createNotificationChannel(channel)
++  }
++}
+\ No newline at end of file
+diff --git a/node_modules/react-native-health-connect/android/src/oldarch/HealthConnectSpec.kt b/node_modules/react-native-health-connect/android/src/oldarch/HealthConnectSpec.kt
+index 85a3bd6..4ddad81 100644
+--- a/node_modules/react-native-health-connect/android/src/oldarch/HealthConnectSpec.kt
++++ b/node_modules/react-native-health-connect/android/src/oldarch/HealthConnectSpec.kt
+@@ -5,6 +5,12 @@ import com.facebook.react.bridge.*
+ abstract class HealthConnectSpec internal constructor(context: ReactApplicationContext) :
+   ReactContextBaseJavaModule(context) {
+ 
++  @ReactMethod
++  abstract fun startPeriodicBackgroundWorker(promise: Promise);
++
++  @ReactMethod
++  abstract fun cancelPeriodicBackgroundWorker(promise: Promise);
++
+   @ReactMethod
+   abstract fun getSdkStatus(providerPackageName: String, promise: Promise)
+ 
+diff --git a/node_modules/react-native-health-connect/src/NativeHealthConnect.ts b/node_modules/react-native-health-connect/src/NativeHealthConnect.ts
+index e716394..018edd9 100644
+--- a/node_modules/react-native-health-connect/src/NativeHealthConnect.ts
++++ b/node_modules/react-native-health-connect/src/NativeHealthConnect.ts
+@@ -62,6 +62,8 @@ export interface Spec extends TurboModule {
+     recordType: string,
+     timeRangeFilter: Object
+   ): Promise<void>;
++  startPeriodicBackgroundWorker(): Promise<void>;
++  cancelPeriodicBackgroundWorker(): Promise<void>;
+ }
+ 
+ export default TurboModuleRegistry.getEnforcing<Spec>('HealthConnect');
+diff --git a/node_modules/react-native-health-connect/src/index.tsx b/node_modules/react-native-health-connect/src/index.tsx
+index 39e8178..268ea17 100644
+--- a/node_modules/react-native-health-connect/src/index.tsx
++++ b/node_modules/react-native-health-connect/src/index.tsx
+@@ -194,5 +194,13 @@ export function deleteRecordsByTimeRange(
+   return HealthConnect.deleteRecordsByTimeRange(recordType, timeRangeFilter);
+ }
+ 
++export function startPeriodicBackgroundWorker(): Promise<void> {
++  return HealthConnect.startPeriodicBackgroundWorker();
++}
++
++export function cancelPeriodicBackgroundWorker(): Promise<void> {
++  return HealthConnect.cancelPeriodicBackgroundWorker();
++}
++
+ export * from './constants';
+ export * from './types';
