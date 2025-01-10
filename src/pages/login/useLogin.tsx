@@ -4,11 +4,11 @@ import { TLoginForm } from './types/LoginForm';
 import { LoginResponse } from './types/LoginResponse';
 import { initialize, requestPermission } from 'react-native-health-connect';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../type';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../AuthContext';
 import { AxiosError } from 'axios';
 import * as Location from 'expo-location';
+import { RootStackParamList } from '../../../type';
 
 export default function useLogin(
     navigation: NativeStackNavigationProp<
@@ -81,7 +81,7 @@ export default function useLogin(
             await initialize();
 
             const grantedPermissions = await requestPermission([
-                // { accessType: 'read', recordType: 'ActiveCaloriesBurned' },
+                { accessType: 'read', recordType: 'ActiveCaloriesBurned' },
                 // { accessType: 'read', recordType: 'BasalBodyTemperature' },
                 // { accessType: 'read', recordType: 'BloodGlucose' },
                 // { accessType: 'read', recordType: 'BloodPressure' },
@@ -115,7 +115,7 @@ export default function useLogin(
                 // { accessType: 'read', recordType: 'Vo2Max' },
                 // { accessType: 'read', recordType: 'Weight' },
                 // { accessType: 'read', recordType: 'WheelchairPushes' },
-                // { accessType: 'write', recordType: 'ActiveCaloriesBurned' },
+                { accessType: 'write', recordType: 'ActiveCaloriesBurned' },
                 // { accessType: 'write', recordType: 'BasalBodyTemperature' },
                 // { accessType: 'write', recordType: 'BloodGlucose' },
                 // { accessType: 'write', recordType: 'BloodPressure' },

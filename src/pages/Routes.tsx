@@ -1,9 +1,9 @@
-import { RootStackParamList } from './type';
-import LoginPage from './src/login/LoginPage';
-import DashboardPage from './src/dashboard/DashboardPage';
+import { RootStackParamList } from '../../type';
+import { useAuth } from './AuthContext';
+import DashboardPage from './dashboard/DashboardPage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useAuth } from './src/AuthContext';
-import SettingPage from './src/setting/SettingPage';
+import LoginPage from './login/LoginPage';
+import SettingPage from './setting/SettingPage';
 
 export default function Route() {
     const { token } = useAuth();

@@ -1,7 +1,7 @@
 import { Button, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import useDashboard from './useDashboard';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../type';
+import { RootStackParamList } from '../../../type';
 import { sync } from '../../utils/services/hc-services';
 
 interface DashboardProps

@@ -1,15 +1,6 @@
-import axios, { AxiosError, AxiosInstance } from 'axios';
-import {
-    ActiveCaloriesBurnedRecord,
-    HealthConnectRecord,
-    initialize,
-    readRecords,
-    RecordResult,
-    RecordType,
-    StepsRecord,
-} from 'react-native-health-connect';
+import axios, { AxiosInstance } from 'axios';
+import { initialize, readRecords } from 'react-native-health-connect';
 import Toast from 'react-native-toast-message';
-import { TStep } from '../../src/dashboard/types/TStep';
 import { StandartResponse } from '../types/StandartResponse';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import {
@@ -27,6 +18,7 @@ import {
     onResponse,
 } from '../networking/axios-logger';
 import * as Notifications from 'expo-notifications';
+import { TStep } from '../../pages/dashboard/types/TStep';
 
 let axiosInstance: AxiosInstance | null = null;
 

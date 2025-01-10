@@ -9,8 +9,8 @@ import {
 } from 'react-native';
 import useLogin from './useLogin';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../type';
 import { Ionicons } from '@expo/vector-icons';
+import { RootStackParamList } from '../../../type';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Login'> {}

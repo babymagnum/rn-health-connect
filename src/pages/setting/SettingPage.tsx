@@ -6,13 +6,13 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { RootStackParamList } from '../../type';
 import { debounceTextChange } from '../../utils/utils';
 import useSetting from './useSetting';
 import DropdownMenu from '../../component/DropdownMenu';
 import { DEFAULT_BASE_URL } from '../../utils/constant';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../AuthContext';
+import { RootStackParamList } from '../../../type';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Setting'> {}

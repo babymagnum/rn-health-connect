@@ -1,12 +1,11 @@
 import { registerRootComponent } from 'expo';
-import App from './App';
-import './gesture-handler';
+import App from './src/App';
 import { AppRegistry } from 'react-native';
-import { sync } from './utils/services/hc-services';
 import { getItemAsync } from 'expo-secure-store';
-import { LOGIN_KEY } from './utils/constant';
 import * as Notifications from 'expo-notifications';
 import { initialize } from 'react-native-health-connect';
+import { LOGIN_KEY } from './src/utils/constant';
+import { sync } from './src/utils/services/hc-services';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,
