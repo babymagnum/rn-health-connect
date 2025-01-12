@@ -6950,6 +6950,11 @@ react-native-health-connect@^3.3.2:
   resolved "https://registry.npmjs.org/react-native-health-connect/-/react-native-health-connect-3.3.2.tgz"
   integrity sha512-0jRHnNI0Mwq1yrxb9lxnZLvJ5Xp/oYovm8vy+TMx3ljlkyfIWrNJ5TD57A2Emvg7mQoHGiZujlmVTw8FfT8SKA==
 
+react-native-otp-entry@^1.8.2:
+  version "1.8.2"
+  resolved "https://registry.npmjs.org/react-native-otp-entry/-/react-native-otp-entry-1.8.2.tgz"
+  integrity sha512-Ergs1fNpyp69oSrQ3k/PoolBpuutXruwhQDnEmX4xT3RnaZyo9lvcRsj2FafHanbFvghn/v3WcFRGU/GIhIMqQ==
+
 react-native-permissions@^4.1.5:
   version "4.1.5"
   resolved "https://registry.npmjs.org/react-native-permissions/-/react-native-permissions-4.1.5.tgz"

@@ -79,7 +79,7 @@ export default function useDashboard() {
                 ) {
                     Toast.show({
                         type: 'info',
-                        text1: 'No steps to sync!',
+                        text1: 'No Data Records to sync!',
                     });
                 }
             });

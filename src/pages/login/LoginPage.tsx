@@ -11,12 +11,14 @@ import useLogin from './useLogin';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../../../type';
+import { OtpInput } from 'react-native-otp-entry';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Login'> {}
 
 export default function LoginPage({ navigation }: LoginProps) {
-    const { handleChange, handleLogin } = useLogin(navigation);
+    const { handleChange, handleLogin, isNikValid, handleOtp } =
+        useLogin(navigation);
 
     useEffect(() => {
         navigation.setOptions({
@@ -27,6 +29,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                 backgroundColor: '#64AE67',
             },
             statusBarStyle: 'light',
+            statusBarTranslucent: true,
             statusBarBackgroundColor: '#00000040',
             headerTitleAlign: 'center',
             headerRight: () => (
@@ -56,23 +59,46 @@ export default function LoginPage({ navigation }: LoginProps) {
             }}
             style={{ flex: 1, backgroundColor: '#fff' }}
         >
-            <Text>
-                If you don't have an account, one will be made for you when
-                logging in.
-            </Text>
-
             <TextInput
                 style={styles.input}
+                editable={true}
                 placeholder='Email'
                 keyboardType='email-address'
                 onChangeText={(text) => handleChange('email', text)}
             />
-            <TextInput
-                style={styles.input}
-                placeholder='Password'
-                secureTextEntry={true}
-                onChangeText={(text) => handleChange('password', text)}
-            />
+
+            {isNikValid && (
+                <OtpInput
+                    numberOfDigits={4}
+                    focusColor='#64AE67'
+                    autoFocus={false}
+                    hideStick={true}
+                    placeholder='****'
+                    // blurOnFilled={true}
+                    disabled={false}
+                    type='numeric'
+                    secureTextEntry={false}
+                    focusStickBlinkingDuration={500}
+                    onFocus={() => console.log('Focused')}
+                    // onBlur={() => console.log('Blurred')}
+                    onTextChange={(text) => console.log(text)}
+                    onFilled={(text) => handleOtp(text)}
+                    textInputProps={{
+                        accessibilityLabel: 'One-Time Password',
+                    }}
+                    theme={{
+                        containerStyle: {
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            gap: 16,
+                        },
+                        pinCodeContainerStyle: {
+                            // width: 60,
+                            flex: 1,
+                        },
+                    }}
+                />
+            )}
 
             <TouchableOpacity onPress={() => handleLogin()}>
                 <Text
@@ -85,7 +111,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                         fontSize: 16,
                         height: 50,
                         width: '100%',
-                        backgroundColor: '#64AE67',
+                        backgroundColor: isNikValid ? '#808080' : '#64AE67',
                         borderRadius: 6,
                     }}
                 >

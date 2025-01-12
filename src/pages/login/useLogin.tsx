@@ -18,8 +18,11 @@ export default function useLogin(
     >
 ) {
     const { setToken, axiosInstance } = useAuth();
+    const [isNikValid, setIsNikValid] = useState(false);
 
-    const [form, setForm] = useState<TLoginForm>({});
+    const [form, setForm] = useState<TLoginForm>({
+        password: 'admin',
+    });
 
     const handleChange = (key: keyof TLoginForm, value: string) => {
         setForm({ ...form, [key]: value });
@@ -33,30 +36,40 @@ export default function useLogin(
             ).data;
         },
         onSuccess: async (response) => {
-            await setToken(response?.data ?? '');
+            setIsNikValid(true);
 
-            Toast.show({
-                type: 'success',
-                text1: 'Logged in successfully',
-            });
-
-            navigation.replace('Dashboard');
+            Toast.hide();
         },
         onError: async (err) => {
             Toast.hide();
 
             Toast.show({
                 type: 'error',
-                text1: 'Login failed',
-                text2:
+                text1:
                     err instanceof AxiosError
-                        ? err.response?.data
+                        ? err.response?.data?.message ?? ''
                         : err.message,
             });
         },
     });
 
+    async function handleOtp(otp: string) {
+        console.log(`OTP: ${otp}`);
+
+        // await setToken(response?.data ?? '');
+        await setToken(loginMutate.data?.data ?? '');
+
+        Toast.show({
+            type: 'success',
+            text1: 'Logged in successfully',
+        });
+
+        navigation.replace('Dashboard');
+    }
+
     function handleLogin() {
+        if (isNikValid) return;
+
         if (!form.email || !form.password) {
             Toast.show({
                 type: 'error',
@@ -187,5 +200,7 @@ export default function useLogin(
         handleChange,
         loginMutate,
         handleLogin,
+        isNikValid,
+        handleOtp,
     } as const;
 }

@@ -21,6 +21,7 @@ export default function Route() {
                     title: 'Dashboard',
                     headerStyle: { backgroundColor: '#64AE67' },
                     headerTintColor: '#fff',
+                    statusBarTranslucent: true,
                     statusBarBackgroundColor: '#00000040',
                 }}
             />
@@ -34,6 +35,7 @@ export default function Route() {
                     headerStyle: {
                         backgroundColor: '#64AE67',
                     },
+                    statusBarTranslucent: true,
                     statusBarBackgroundColor: '#00000040',
                 }}
             />

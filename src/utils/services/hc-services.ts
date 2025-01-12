@@ -49,7 +49,7 @@ const getAxiosInstance = async () => {
     return axiosInstance;
 };
 
-async function pushStepsToServer(steps: TStep[]) {
+async function pushRecordsToServer(steps: TStep[]) {
     try {
         const axios = await getAxiosInstance();
 
@@ -197,7 +197,7 @@ export const sync = async () => {
                 })
                 .filter((record) => record !== undefined);
 
-            await pushStepsToServer(dataRecords);
+            await pushRecordsToServer(dataRecords);
 
             if (i === recordTypes.length - 1) {
                 showSuccessSyncNotification(numRecords);
@@ -213,6 +213,6 @@ export const sync = async () => {
             `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
         );
 
-        await setItemAsync(LAST_SYNC_KEY, new Date().toISOString());
+        await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
     }
 };
