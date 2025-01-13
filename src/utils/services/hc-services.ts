@@ -178,22 +178,22 @@ export const sync = async () => {
         } else {
             const dataRecords = records
                 .map((record) => {
+                    let newRecord: TStep = {
+                        id: record.metadata?.id ?? '',
+                        startTime: record?.startTime ?? '',
+                        type: recordTypes[i].replace(/([A-Z])/g, ' $1').trim(),
+                        endTime: record?.endTime ?? '',
+                    };
+
                     if ('count' in record) {
-                        return {
-                            id: record.metadata?.id ?? '',
-                            count: (record?.count as number | undefined) ?? 0,
-                            startTime: record?.startTime ?? '',
-                            endTime: record?.endTime ?? '',
-                        };
+                        newRecord.value =
+                            (record?.count as number | undefined) ?? 0;
                     } else if ('calories' in record) {
-                        return {
-                            id: record.metadata?.id ?? '',
-                            count:
-                                (record?.calories as number | undefined) ?? 0,
-                            startTime: record?.startTime ?? '',
-                            endTime: record?.endTime ?? '',
-                        };
+                        newRecord.value =
+                            (record?.calories as number | undefined) ?? 0;
                     }
+
+                    return newRecord;
                 })
                 .filter((record) => record !== undefined);
 

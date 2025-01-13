@@ -1,6 +1,7 @@
 export type TStep = {
     id: string;
-    count: number;
+    value?: number;
+    type: string;
     startTime: string;
     endTime: string;
 };

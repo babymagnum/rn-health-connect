@@ -70,7 +70,9 @@ export default function SettingPage({ navigation }: LoginProps) {
                 }
             />
 
-            <Text style={{ marginTop: 8 }}>Push Data Periodic</Text>
+            <Text style={{ marginTop: 8 }}>
+                Push Data Periodic (in minutes)
+            </Text>
             <DropdownMenu
                 trigger={<DropDownTrigger taskDelay={taskDelay ?? '60'} />}
                 children={

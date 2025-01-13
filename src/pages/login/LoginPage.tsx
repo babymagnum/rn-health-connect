@@ -61,9 +61,8 @@ export default function LoginPage({ navigation }: LoginProps) {
         >
             <TextInput
                 style={styles.input}
-                editable={true}
-                placeholder='Email'
-                keyboardType='email-address'
+                editable={!isNikValid}
+                placeholder='NIK'
                 onChangeText={(text) => handleChange('email', text)}
             />
 
@@ -93,7 +92,6 @@ export default function LoginPage({ navigation }: LoginProps) {
                             gap: 16,
                         },
                         pinCodeContainerStyle: {
-                            // width: 60,
                             flex: 1,
                         },
                     }}
