@@ -8,6 +8,20 @@ export function delay(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function formatHealthConnectDate(dateString: string): string {
+    const date = new Date(dateString);
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+    const day = String(date.getDate()).padStart(2, '0');
+
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+
 export function debounceTextChange({
     ref,
     debounceTime = 600,
@@ -45,4 +59,14 @@ export function generateRandomNumbers(length: number): string {
     }
 
     return result;
+}
+
+export function isValidJSON(response: string): boolean {
+    try {
+        const parsed = JSON.parse(response);
+        // Ensure the parsed result is an object or array
+        return typeof parsed === 'object' && parsed !== null;
+    } catch {
+        return false;
+    }
 }

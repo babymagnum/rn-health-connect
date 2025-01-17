@@ -4,6 +4,8 @@
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",
+    "log-android": "react-native log-android",
+    "android-release": "expo run:android --variant release",
     "ios": "expo run:ios",
     "postinstall": "patch-package"
   },

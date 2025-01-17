@@ -15,6 +15,7 @@ import {
     NIK_KEY,
     REFF_KEY,
     TASK_DELAY_KEY,
+    TOKEN_KEY,
 } from '../../utils/constant';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { generateRandomNumbers } from '../../utils/utils';
@@ -26,7 +27,7 @@ export default function useLogin(
         undefined
     >
 ) {
-    const { setToken, setIsLogin } = useAuth();
+    const { setIsLogin } = useAuth();
     const [isNikValid, setIsNikValid] = useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
@@ -43,16 +44,14 @@ export default function useLogin(
                 .data;
         },
         onSuccess: async (response) => {
+            await setItemAsync(TOKEN_KEY, response?.data?.token ?? '');
+
             Toast.show({
                 type: 'success',
                 text1: `${response?.message ?? ''} Please Check Your Email.`,
             });
 
             setIsNikValid(true);
-
-            await setToken(response?.data?.token ?? '');
-
-            Toast.hide();
         },
         onError: async (err) => {
             Toast.hide();
@@ -85,15 +84,14 @@ export default function useLogin(
             await setItemAsync(NIK_KEY, response?.data?.nik ?? '');
             await setItemAsync(EMAIL_KEY, response?.data?.email ?? '');
             await setItemAsync(REFF_KEY, generateRandomNumbers(64));
+            await setItemAsync(TOKEN_KEY, response?.data?.token ?? '');
+            await setIsLogin('true');
 
             const taskDelay = await getItemAsync(TASK_DELAY_KEY);
 
             if (!taskDelay) {
                 await setItemAsync(TASK_DELAY_KEY, '60');
             }
-
-            await setToken(response?.data?.token ?? '');
-            await setIsLogin('true');
 
             Toast.show({
                 type: 'success',

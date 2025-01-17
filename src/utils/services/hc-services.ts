@@ -1,6 +1,5 @@
 import { initialize, readRecords } from 'react-native-health-connect';
 import Toast from 'react-native-toast-message';
-import { StandartResponse } from '../types/StandartResponse';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import {
     EMAIL_KEY,
@@ -8,7 +7,6 @@ import {
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
     REFF_KEY,
-    TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../constant';
 import { getAxiosInstance } from '../networking/axios-logger';
@@ -23,33 +21,49 @@ import {
     Temperature,
 } from 'react-native-health-connect/lib/typescript/types/base.types';
 import * as CRC32 from 'crc-32';
+import { formatHealthConnectDate } from '../utils';
+import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
+import { AxiosError } from 'axios';
 
 async function pushRecordsToServer(
     recordType: string,
     records: TDataRecords[]
-) {
+): Promise<TSendDataResponse | undefined> {
     try {
         const axios = await getAxiosInstance();
 
         const reffkey = await getItemAsync(REFF_KEY);
 
         const secKey = CRC32.str(`${reffkey}-${await getItemAsync(TOKEN_KEY)}`);
+        const unsignedSecKey = secKey >>> 0;
 
         const reqBody = {
             email: await getItemAsync(EMAIL_KEY),
-            seckey: `${secKey}`, // gunakan function CRC32 dengan parameter reffkey (generate random 64 char) + "-" + token (dari checkotp)
+            seckey: `${unsignedSecKey}`, // gunakan function CRC32 dengan parameter reffkey (generate random 64 char) + "-" + token (dari checkotp)
             reffkey: reffkey, // reffkey yg sama saat digunakan untuk generate CRC32
             items: records,
         };
 
-        await axios.post<StandartResponse>('/senddata', reqBody);
+        const data = (await axios.post<TSendDataResponse>('/senddata', reqBody))
+            .data;
+
+        return data;
     } catch (error) {
+        let _error = '';
+
+        if (error instanceof AxiosError) {
+            _error = error.response?.data?.message ?? '';
+        } else if (error instanceof Error) {
+            _error = error.message;
+        }
+
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'HCGateway Sync',
-                body: `Error syncing ${recordType} data, You can wait for another sync or try Sync Now manually inside an app!`,
+                body: `Error syncing ${recordType} data, You can wait for another sync or try Sync Now manually inside an app!${
+                    _error.length > 0 ? `\nError: ${_error}` : ''
+                }`,
             },
-            identifier: ERROR_HCGATEWAY_IDENTIFIER,
             trigger: null,
         });
     }
@@ -89,8 +103,6 @@ export const sync = async () => {
         'Weight',
     ] as const;
 
-    const minutesDelay = Number((await getItemAsync(TASK_DELAY_KEY)) ?? '60');
-
     for (let i = 0; i < recordTypes.length; i++) {
         let records;
 
@@ -100,8 +112,8 @@ export const sync = async () => {
                     timeRangeFilter: {
                         operator: 'between',
                         startTime: new Date(
-                            new Date().setUTCMinutes(
-                                new Date().getUTCMinutes() - minutesDelay
+                            new Date().setUTCHours(
+                                new Date().getUTCHours() - 12
                             )
                         ).toISOString(),
                         endTime: new Date().toISOString(),
@@ -144,8 +156,6 @@ export const sync = async () => {
         console.log(`${recordTypes[i]} Records =>`);
         console.log(records);
 
-        numRecords += records.length;
-
         const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
 
         if (['Speed', 'HeartRate', 'StepsCadence'].includes(recordTypes[i])) {
@@ -154,14 +164,21 @@ export const sync = async () => {
             let dataRecords = records.map((record) => {
                 let newRecord: TDataRecords = {
                     type: recordType,
+                    valstr: '',
+                    valnum: 0,
+                    unit: '',
                 };
 
                 if ('startTime' in record) {
-                    newRecord.datestart = (record.startTime as string) ?? '';
+                    newRecord.datestart = formatHealthConnectDate(
+                        (record.startTime as string) ?? ''
+                    );
                 }
 
                 if ('endTime' in record) {
-                    newRecord.dateend = (record.endTime as string) ?? '';
+                    newRecord.dateend = formatHealthConnectDate(
+                        (record.endTime as string) ?? ''
+                    );
                 }
 
                 // Spped
@@ -205,8 +222,14 @@ export const sync = async () => {
                 return newRecord;
             });
 
-            if (dataRecords.length > 0)
-                await pushRecordsToServer(recordType, dataRecords);
+            if (dataRecords.length > 0) {
+                const result = await pushRecordsToServer(
+                    recordType,
+                    dataRecords
+                );
+
+                if (result) numRecords += result.insertedrecords ?? 0;
+            }
 
             if (i === recordTypes.length - 1) {
                 showSuccessSyncNotification(numRecords);
@@ -215,14 +238,21 @@ export const sync = async () => {
             const dataRecords = records.map((record) => {
                 let newRecord: TDataRecords = {
                     type: recordType,
+                    valstr: '',
+                    valnum: 0,
+                    unit: '',
                 };
 
                 if ('startTime' in record) {
-                    newRecord.datestart = (record.startTime as string) ?? '';
+                    newRecord.datestart = formatHealthConnectDate(
+                        (record.startTime as string) ?? ''
+                    );
                 }
 
                 if ('endTime' in record) {
-                    newRecord.dateend = (record.endTime as string) ?? '';
+                    newRecord.dateend = formatHealthConnectDate(
+                        (record.endTime as string) ?? ''
+                    );
                 }
 
                 // Steps
@@ -265,8 +295,14 @@ export const sync = async () => {
                 return newRecord;
             });
 
-            if (dataRecords.length > 0)
-                await pushRecordsToServer(recordType, dataRecords);
+            if (dataRecords.length > 0) {
+                const result = await pushRecordsToServer(
+                    recordType,
+                    dataRecords
+                );
+
+                if (result) numRecords += result.insertedrecords ?? 0;
+            }
 
             if (i === recordTypes.length - 1) {
                 showSuccessSyncNotification(numRecords);
@@ -275,13 +311,15 @@ export const sync = async () => {
     }
 
     async function showSuccessSyncNotification(numRecords: number) {
-        await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
+        const currentTime = new Date().toLocaleString();
+
+        await setItemAsync(LAST_SYNC_KEY, currentTime);
 
         await showNotificationSyncProgress(
             'HCGateway Sync',
             numRecords === 0
                 ? 'No records to sync!'
-                : `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
+                : `Successfully synced ${numRecords} records at ${currentTime}`
         );
     }
 };

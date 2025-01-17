@@ -2,27 +2,29 @@ import { useEffect, useRef, useState } from 'react';
 import { requestNotifications } from 'react-native-permissions';
 import {
     EMAIL_KEY,
-    EMPTY_HCGATEWAY_IDENTIFIER,
-    ERROR_HCGATEWAY_IDENTIFIER,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
     NIK_KEY,
+    REFF_KEY,
     TASK_DELAY_KEY,
+    TOKEN_KEY,
 } from '../../utils/constant';
 import Toast from 'react-native-toast-message';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 import { useAuth } from '../AuthContext';
 import * as Notifications from 'expo-notifications';
-import { getItemAsync } from 'expo-secure-store';
+import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 import HCGateway from '../../utils/HCGateway';
 import { AppStateStatus, AppState } from 'react-native';
+import * as CRC32 from 'crc-32';
 
 export default function useDashboard() {
-    const { setToken, setIsLogin } = useAuth();
+    const { setIsLogin } = useAuth();
     const [[_, lastSync], setLastSync] = useStorageState(LAST_SYNC_KEY);
     const [[__, taskDelay], setTaskDelay] = useStorageState(TASK_DELAY_KEY); // in minutes
     const [[___, nik]] = useStorageState(NIK_KEY);
     const [[____, email]] = useStorageState(EMAIL_KEY);
+
     const [appState, setAppState] = useState<AppStateStatus>(
         AppState.currentState
     );
@@ -30,7 +32,8 @@ export default function useDashboard() {
     const notificationListener = useRef<Notifications.Subscription>();
 
     async function logout(onSuccessLogout: () => void) {
-        await setToken(null);
+        await deleteItemAsync(TOKEN_KEY);
+        await deleteItemAsync(REFF_KEY);
         await setIsLogin(null);
 
         HCGateway.cancelPeriodicBackgroundWorker();
@@ -64,27 +67,6 @@ export default function useDashboard() {
                     Toast.show({
                         type: 'success',
                         text1: 'Sync completed successfully',
-                    });
-                }
-
-                if (
-                    notification.request.identifier ===
-                    ERROR_HCGATEWAY_IDENTIFIER
-                ) {
-                    Toast.show({
-                        type: 'error',
-                        text1: 'Error Syncing Latest Data',
-                        text2: 'Please manually tap Sync button!',
-                    });
-                }
-
-                if (
-                    notification.request.identifier ===
-                    EMPTY_HCGATEWAY_IDENTIFIER
-                ) {
-                    Toast.show({
-                        type: 'info',
-                        text1: 'No Data Records to sync!',
                     });
                 }
             });

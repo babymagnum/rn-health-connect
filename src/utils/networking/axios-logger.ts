@@ -7,6 +7,7 @@ import axios, {
 } from 'axios';
 import { getItemAsync } from 'expo-secure-store';
 import { TOKEN_KEY, BASE_URL_KEY, DEFAULT_BASE_URL } from '../constant';
+import { isValidJSON } from '../utils';
 
 export const onRequest = (
     config: InternalAxiosRequestConfig
@@ -40,6 +41,11 @@ export const onErrorResponse = (
         console.log(`Status: ${status}`);
         console.log(`Error: ${message}`);
         console.log(`Response:`);
+
+        if (isValidJSON(JSON.stringify(response?.data))) {
+            console.log(response?.data);
+        }
+
         console.log(response?.data);
 
         switch (status) {
