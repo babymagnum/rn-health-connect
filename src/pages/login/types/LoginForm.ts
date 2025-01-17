@@ -1,4 +1,3 @@
 export type TLoginForm = {
-    email?: string;
-    password?: string;
+    nik?: string;
 };

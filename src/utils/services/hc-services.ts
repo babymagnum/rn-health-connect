@@ -1,61 +1,45 @@
-import axios, { AxiosInstance } from 'axios';
 import { initialize, readRecords } from 'react-native-health-connect';
 import Toast from 'react-native-toast-message';
 import { StandartResponse } from '../types/StandartResponse';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import {
-    BASE_URL_KEY,
-    DEFAULT_BASE_URL,
-    EMPTY_HCGATEWAY_IDENTIFIER,
+    EMAIL_KEY,
     ERROR_HCGATEWAY_IDENTIFIER,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
-    LOGIN_KEY,
+    REFF_KEY,
+    TASK_DELAY_KEY,
+    TOKEN_KEY,
 } from '../constant';
-import {
-    onRequest,
-    onErrorResponse,
-    onResponse,
-} from '../networking/axios-logger';
+import { getAxiosInstance } from '../networking/axios-logger';
 import * as Notifications from 'expo-notifications';
-import { TStep } from '../../pages/dashboard/types/TStep';
+import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
+import {
+    HeartRateSample,
+    LengthResult,
+    MassResult,
+    SpeedSampleResult,
+    StepsCadenceSample,
+    Temperature,
+} from 'react-native-health-connect/lib/typescript/types/base.types';
+import * as CRC32 from 'crc-32';
 
-let axiosInstance: AxiosInstance | null = null;
-
-const getAxiosInstance = async () => {
-    const token = await getItemAsync(LOGIN_KEY);
-    const baseUrl = (await getItemAsync(BASE_URL_KEY)) ?? DEFAULT_BASE_URL;
-
-    if (!axiosInstance) {
-        axiosInstance = axios.create({
-            timeout: 10000,
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        axiosInstance.interceptors.request.use(onRequest, onErrorResponse);
-        axiosInstance.interceptors.response.use(onResponse, onErrorResponse);
-    }
-
-    axiosInstance.defaults.baseURL = baseUrl;
-
-    if (token) {
-        axiosInstance.defaults.headers.Authorization = `Bearer ${token}`;
-    } else {
-        delete axiosInstance.defaults.headers.Authorization;
-    }
-
-    return axiosInstance;
-};
-
-async function pushRecordsToServer(steps: TStep[]) {
+async function pushRecordsToServer(records: TDataRecords[]) {
     try {
         const axios = await getAxiosInstance();
 
-        await axios.post<StandartResponse>('/step/addStep', {
-            records: steps,
-        });
+        const reffkey = await getItemAsync(REFF_KEY);
+
+        const secKey = CRC32.str(`${reffkey}-${await getItemAsync(TOKEN_KEY)}`);
+
+        const reqBody = {
+            email: await getItemAsync(EMAIL_KEY),
+            seckey: `${secKey}`, // gunakan function CRC32 dengan parameter reffkey (generate random 64 char) + "-" + token (dari checkotp)
+            reffkey: reffkey, // reffkey yg sama saat digunakan untuk generate CRC32
+            items: records,
+        };
+
+        await axios.post<StandartResponse>('/senddata', reqBody);
     } catch (error) {
         await Notifications.scheduleNotificationAsync({
             content: {
@@ -91,8 +75,16 @@ export const sync = async () => {
         text1: 'Syncing data...',
     });
 
-    // let recordTypes = ["ActiveCaloriesBurned", "BasalBodyTemperature", "BloodGlucose", "BloodPressure", "BasalMetabolicRate", "BodyFat", "BodyTemperature", "BoneMass", "CyclingPedalingCadence", "CervicalMucus", "ExerciseSession", "Distance", "ElevationGained", "FloorsClimbed", "HeartRate", "Height", "Hydration", "LeanBodyMass", "MenstruationFlow", "MenstruationPeriod", "Nutrition", "OvulationTest", "OxygenSaturation", "Power", "RespiratoryRate", "RestingHeartRate", "SleepSession", "Speed", "Steps", "StepsCadence", "TotalCaloriesBurned", "Vo2Max", "Weight", "WheelchairPushes"];
-    let recordTypes = ['Steps', 'ActiveCaloriesBurned'] as const;
+    let recordTypes = [
+        'BodyTemperature',
+        'Distance',
+        'HeartRate',
+        'Height',
+        'Speed',
+        'Steps',
+        'StepsCadence',
+        'Weight',
+    ] as const;
 
     for (let i = 0; i < recordTypes.length; i++) {
         let records;
@@ -102,16 +94,18 @@ export const sync = async () => {
                 await readRecords(recordTypes[i], {
                     timeRangeFilter: {
                         operator: 'between',
-                        startTime: String(
-                            new Date(
-                                new Date().setDate(new Date().getDate() - 1)
-                            ).toISOString()
-                        ),
-                        endTime: String(new Date().toISOString()),
+                        startTime: new Date(
+                            new Date().setUTCMinutes(
+                                new Date().getUTCMinutes() - 60 * 12
+                            )
+                        ).toISOString(),
+                        endTime: new Date().toISOString(),
                     },
                 })
             ).records;
         } catch (err) {
+            console.log(err instanceof Error && err.message);
+
             Notifications.scheduleNotificationAsync({
                 content: {
                     title: 'HCGateway Sync',
@@ -127,77 +121,143 @@ export const sync = async () => {
             continue;
         }
 
-        if (records.length === 0) {
-            Notifications.scheduleNotificationAsync({
-                content: {
-                    title: 'HCGateway Sync',
-                    body: `No records to sync for ${recordTypes[i]} data!`,
-                },
-                identifier: EMPTY_HCGATEWAY_IDENTIFIER,
-                trigger: null,
-            });
+        // if (records.length === 0) {
+        //     Notifications.scheduleNotificationAsync({
+        //         content: {
+        //             title: 'HCGateway Sync',
+        //             body: `No records to sync for ${recordTypes[i]} data!`,
+        //         },
+        //         trigger: null,
+        //     });
 
-            if (i === recordTypes.length - 1)
-                showSuccessSyncNotification(numRecords);
+        //     if (i === recordTypes.length - 1)
+        //         showSuccessSyncNotification(numRecords);
 
-            continue;
-        }
+        //     continue;
+        // }
 
-        console.log(`${recordTypes[i]} => ${records} records`);
+        console.log(`${recordTypes[i]} Records =>`);
+        console.log(records);
 
         numRecords += records.length;
 
-        if (['SleepSession', 'Speed', 'HeartRate'].includes(recordTypes[i])) {
+        if (['Speed', 'HeartRate', 'StepsCadence'].includes(recordTypes[i])) {
             console.log('INSIDE IF - ', recordTypes[i]);
-            // loop all [records]
-            for (let j = 0; j < records.length; j++) {
-                console.log('INSIDE FOR', j, recordTypes[i]);
 
-                setTimeout(async () => {
-                    // try {
-                    //     // get the detail of the record
-                    //     let record = await readRecord(
-                    //         recordTypes[i],
-                    //         records[j].metadata?.id ?? ''
-                    //     );
+            let dataRecords = records.map((record) => {
+                let newRecord: TDataRecords = {
+                    type: recordTypes[i].replace(/([A-Z])/g, ' $1').trim(),
+                };
 
-                    //     // push to server for only 1 record using [record]
-                    // } catch (err) {
-                    //     console.log(`310 Error: ${err}`);
-                    // }
+                if ('startTime' in record) {
+                    newRecord.datestart = (record.startTime as string) ?? '';
+                }
 
-                    // update with specific service id
-                    if (
-                        j == records.length - 1 &&
-                        i == recordTypes.length - 1
-                    ) {
-                        showSuccessSyncNotification(numRecords);
-                    }
-                }, j * 3000);
+                if ('endTime' in record) {
+                    newRecord.dateend = (record.endTime as string) ?? '';
+                }
+
+                // Spped
+                if ('samples' in record && recordTypes[i] === 'Speed') {
+                    const samples = record.samples as SpeedSampleResult[];
+                    const totalSpeed = samples.reduce(
+                        (acc, sample) =>
+                            (acc += sample.speed.inKilometersPerHour),
+                        0
+                    );
+
+                    newRecord.valnum = Math.round(totalSpeed / samples.length);
+                    newRecord.unit = 'kilometersPerHour';
+                }
+
+                // StepsCadence
+                if ('samples' in record && recordTypes[i] === 'StepsCadence') {
+                    const samples = record.samples as StepsCadenceSample[];
+                    const totalSteps = samples.reduce(
+                        (acc, sample) => (acc += sample.rate),
+                        0
+                    );
+
+                    newRecord.valnum = Math.round(totalSteps / samples.length);
+                }
+
+                // HeartRate
+                if ('samples' in record && recordTypes[i] === 'HeartRate') {
+                    const samples = record.samples as HeartRateSample[];
+                    const totalBeats = samples.reduce(
+                        (acc, sample) => (acc += sample.beatsPerMinute),
+                        0
+                    );
+
+                    newRecord.valnum = Math.round(totalBeats / samples.length);
+                    newRecord.unit = 'beatsPerMinute';
+                }
+
+                console.log(newRecord);
+
+                return newRecord;
+            });
+
+            if (dataRecords.length > 0) await pushRecordsToServer(dataRecords);
+
+            if (i === recordTypes.length - 1) {
+                showSuccessSyncNotification(numRecords);
             }
         } else {
-            const dataRecords = records
-                .map((record) => {
-                    let newRecord: TStep = {
-                        id: record.metadata?.id ?? '',
-                        startTime: record?.startTime ?? '',
-                        type: recordTypes[i].replace(/([A-Z])/g, ' $1').trim(),
-                        endTime: record?.endTime ?? '',
-                    };
+            const dataRecords = records.map((record) => {
+                let newRecord: TDataRecords = {
+                    type: recordTypes[i].replace(/([A-Z])/g, ' $1').trim(),
+                };
 
-                    if ('count' in record) {
-                        newRecord.value =
-                            (record?.count as number | undefined) ?? 0;
-                    } else if ('calories' in record) {
-                        newRecord.value =
-                            (record?.calories as number | undefined) ?? 0;
-                    }
+                if ('startTime' in record) {
+                    newRecord.datestart = (record.startTime as string) ?? '';
+                }
 
-                    return newRecord;
-                })
-                .filter((record) => record !== undefined);
+                if ('endTime' in record) {
+                    newRecord.dateend = (record.endTime as string) ?? '';
+                }
 
-            await pushRecordsToServer(dataRecords);
+                // Steps
+                if ('count' in record) {
+                    newRecord.valnum =
+                        (record.count as number | undefined) ?? 0;
+                }
+
+                // BodyTemperature
+                if ('temperature' in record) {
+                    const temperature = record.temperature as Temperature;
+
+                    newRecord.valnum = temperature.value;
+                    newRecord.unit = temperature.unit;
+                }
+
+                // Distance
+                if ('distance' in record) {
+                    const distance = record.distance as LengthResult;
+                    newRecord.valnum = Math.round(distance.inMeters);
+                    newRecord.unit = 'meters';
+                }
+
+                // Height
+                if ('height' in record) {
+                    const height = record.height as LengthResult;
+                    newRecord.valnum = height.inMeters;
+                    newRecord.unit = 'meters';
+                }
+
+                // Weight
+                if ('weight' in record) {
+                    const weight = record.weight as MassResult;
+                    newRecord.valnum = weight.inKilograms;
+                    newRecord.unit = 'kilograms';
+                }
+
+                console.log(newRecord);
+
+                return newRecord;
+            });
+
+            if (dataRecords.length > 0) await pushRecordsToServer(dataRecords);
 
             if (i === recordTypes.length - 1) {
                 showSuccessSyncNotification(numRecords);
@@ -206,6 +266,8 @@ export const sync = async () => {
     }
 
     async function showSuccessSyncNotification(numRecords: number) {
+        console.log('showSuccessSyncNotification ' + numRecords);
+
         if (numRecords == 0) return;
 
         await showNotificationSyncProgress(

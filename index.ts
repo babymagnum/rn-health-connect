@@ -4,7 +4,7 @@ import { AppRegistry } from 'react-native';
 import { getItemAsync } from 'expo-secure-store';
 import * as Notifications from 'expo-notifications';
 import { initialize } from 'react-native-health-connect';
-import { LOGIN_KEY } from './src/utils/constant';
+import { IS_LOGIN_KEY } from './src/utils/constant';
 import { sync } from './src/utils/services/hc-services';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
@@ -22,9 +22,9 @@ Notifications.setNotificationHandler({
 AppRegistry.registerHeadlessTask(
     'HCGatewayTask',
     () => async (taskData: any) => {
-        const login = await getItemAsync(LOGIN_KEY);
+        const isLogin = await getItemAsync(IS_LOGIN_KEY);
 
-        if (!login) {
+        if (!isLogin) {
             return;
         }
 

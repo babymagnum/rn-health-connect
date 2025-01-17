@@ -24,3 +24,25 @@ export function debounceTextChange({
         ref.current = null; // Clear the timeout reference
     }, debounceTime); // Debounce delay in milliseconds
 }
+
+export function fahrenheitToCelsius(fahrenheit: number): number {
+    return ((fahrenheit - 32) * 5) / 9;
+}
+
+export function celsiusToFahrenheit(celsius: number): number {
+    return (celsius * 9) / 5 + 32;
+}
+
+export function generateRandomNumbers(length: number): string {
+    let result = '';
+    const characters = '0123456789';
+    const charactersLength = characters.length;
+
+    for (let i = 0; i < length; i++) {
+        result += characters.charAt(
+            Math.floor(Math.random() * charactersLength)
+        );
+    }
+
+    return result;
+}

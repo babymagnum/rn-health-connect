@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { requestNotifications } from 'react-native-permissions';
 import {
+    EMAIL_KEY,
     EMPTY_HCGATEWAY_IDENTIFIER,
     ERROR_HCGATEWAY_IDENTIFIER,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
+    NIK_KEY,
     TASK_DELAY_KEY,
 } from '../../utils/constant';
 import Toast from 'react-native-toast-message';
@@ -16,9 +18,11 @@ import HCGateway from '../../utils/HCGateway';
 import { AppStateStatus, AppState } from 'react-native';
 
 export default function useDashboard() {
-    const { setToken } = useAuth();
+    const { setToken, setIsLogin } = useAuth();
     const [[_, lastSync], setLastSync] = useStorageState(LAST_SYNC_KEY);
     const [[__, taskDelay], setTaskDelay] = useStorageState(TASK_DELAY_KEY); // in minutes
+    const [[___, nik]] = useStorageState(NIK_KEY);
+    const [[____, email]] = useStorageState(EMAIL_KEY);
     const [appState, setAppState] = useState<AppStateStatus>(
         AppState.currentState
     );
@@ -27,6 +31,7 @@ export default function useDashboard() {
 
     async function logout(onSuccessLogout: () => void) {
         await setToken(null);
+        await setIsLogin(null);
 
         HCGateway.cancelPeriodicBackgroundWorker();
 
@@ -124,5 +129,7 @@ export default function useDashboard() {
         lastSync,
         setLastSync,
         logout,
+        nik,
+        email,
     } as const;
 }

@@ -6,12 +6,14 @@ import LoginPage from './login/LoginPage';
 import SettingPage from './setting/SettingPage';
 
 export default function Route() {
-    const { token } = useAuth();
+    const { isLogin } = useAuth();
 
     const Stack = createNativeStackNavigator<RootStackParamList>();
 
     return (
-        <Stack.Navigator initialRouteName={token ? 'Dashboard' : 'Login'}>
+        <Stack.Navigator
+            initialRouteName={isLogin ?? false ? 'Dashboard' : 'Login'}
+        >
             <Stack.Screen name='Login' component={LoginPage} />
             <Stack.Screen
                 name='Dashboard'

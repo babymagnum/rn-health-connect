@@ -8,12 +8,13 @@ interface DashboardProps
     extends NativeStackScreenProps<RootStackParamList, 'Dashboard'> {}
 
 export default function DashboardPage({ navigation }: DashboardProps) {
-    const { lastSync, logout } = useDashboard();
+    const { lastSync, logout, nik, email } = useDashboard();
 
     return (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16 }}>
-            <Text style={{ fontSize: 20, marginVertical: 10 }}>
-                You are currently logged in.
+            <Text style={{ fontSize: 16, marginVertical: 10 }}>NIK: {nik}</Text>
+            <Text style={{ fontSize: 16, marginVertical: 10 }}>
+                Email: {email}
             </Text>
             <Text style={{ fontSize: 16, marginVertical: 10 }}>
                 Last Sync: {lastSync}

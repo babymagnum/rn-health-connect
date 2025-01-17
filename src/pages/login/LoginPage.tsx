@@ -17,7 +17,7 @@ interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Login'> {}
 
 export default function LoginPage({ navigation }: LoginProps) {
-    const { handleChange, handleLogin, isNikValid, handleOtp } =
+    const { handleChange, handleLogin, isNikValid, checkOtpMutate } =
         useLogin(navigation);
 
     useEffect(() => {
@@ -63,7 +63,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                 style={styles.input}
                 editable={!isNikValid}
                 placeholder='NIK'
-                onChangeText={(text) => handleChange('email', text)}
+                onChangeText={(text) => handleChange('nik', text)}
             />
 
             {isNikValid && (
@@ -73,15 +73,13 @@ export default function LoginPage({ navigation }: LoginProps) {
                     autoFocus={false}
                     hideStick={true}
                     placeholder='****'
-                    // blurOnFilled={true}
                     disabled={false}
                     type='numeric'
                     secureTextEntry={false}
                     focusStickBlinkingDuration={500}
                     onFocus={() => console.log('Focused')}
-                    // onBlur={() => console.log('Blurred')}
                     onTextChange={(text) => console.log(text)}
-                    onFilled={(text) => handleOtp(text)}
+                    onFilled={(text) => checkOtpMutate.mutate(text)}
                     textInputProps={{
                         accessibilityLabel: 'One-Time Password',
                     }}

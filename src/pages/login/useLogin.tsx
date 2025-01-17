@@ -1,14 +1,18 @@
 import Toast from 'react-native-toast-message';
 import { useEffect, useState } from 'react';
 import { TLoginForm } from './types/LoginForm';
-import { LoginResponse } from './types/LoginResponse';
 import { initialize, requestPermission } from 'react-native-health-connect';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../AuthContext';
 import { AxiosError } from 'axios';
-import * as Location from 'expo-location';
 import { RootStackParamList } from '../../../type';
+import { GetOtpResponse } from './types/GetOtpResponse';
+import { CheckOtpResponse } from './types/CheckOtpResponse';
+import { setItemAsync } from 'expo-secure-store';
+import { EMAIL_KEY, NIK_KEY, REFF_KEY } from '../../utils/constant';
+import { getAxiosInstance } from '../../utils/networking/axios-logger';
+import { generateRandomNumbers } from '../../utils/utils';
 
 export default function useLogin(
     navigation: NativeStackNavigationProp<
@@ -17,28 +21,74 @@ export default function useLogin(
         undefined
     >
 ) {
-    const { setToken, axiosInstance } = useAuth();
+    const { setToken, setIsLogin } = useAuth();
     const [isNikValid, setIsNikValid] = useState(false);
 
-    const [form, setForm] = useState<TLoginForm>({
-        password: 'admin',
-    });
+    const [form, setForm] = useState<TLoginForm>();
 
     const handleChange = (key: keyof TLoginForm, value: string) => {
         setForm({ ...form, [key]: value });
     };
 
-    const loginMutate = useMutation({
+    const getOtpMutate = useMutation({
         mutationKey: [],
         mutationFn: async () => {
-            return (
-                await axiosInstance.post<LoginResponse>('/users/login', form)
-            ).data;
+            const axios = await getAxiosInstance();
+            return (await axios.post<GetOtpResponse>('/auth/getotp', form))
+                .data;
         },
         onSuccess: async (response) => {
+            Toast.show({
+                type: 'success',
+                text1: `${response?.message ?? ''} Please Check Your Email.`,
+            });
+
             setIsNikValid(true);
 
+            await setToken(response?.data?.token ?? '');
+
             Toast.hide();
+        },
+        onError: async (err) => {
+            Toast.hide();
+
+            Toast.show({
+                type: 'error',
+                text1:
+                    err instanceof AxiosError
+                        ? err.response?.data?.message ??
+                          'Gagal mendapatkan OTP!'
+                        : err.message,
+            });
+        },
+    });
+
+    const checkOtpMutate = useMutation({
+        mutationKey: [],
+        mutationFn: async (otp: string) => {
+            const _form = {
+                nik: form?.nik,
+                otp: otp,
+            };
+
+            const axios = await getAxiosInstance();
+
+            return (await axios.post<CheckOtpResponse>('/auth/checkotp', _form))
+                .data;
+        },
+        onSuccess: async (response) => {
+            await setItemAsync(NIK_KEY, response?.data?.nik ?? '');
+            await setItemAsync(EMAIL_KEY, response?.data?.email ?? '');
+            await setItemAsync(REFF_KEY, generateRandomNumbers(64));
+            await setToken(response?.data?.token ?? '');
+            await setIsLogin('true');
+
+            Toast.show({
+                type: 'success',
+                text1: 'Logged in successfully',
+            });
+
+            navigation.replace('Dashboard');
         },
         onError: async (err) => {
             Toast.hide();
@@ -53,32 +103,18 @@ export default function useLogin(
         },
     });
 
-    async function handleOtp(otp: string) {
-        console.log(`OTP: ${otp}`);
-
-        // await setToken(response?.data ?? '');
-        await setToken(loginMutate.data?.data ?? '');
-
-        Toast.show({
-            type: 'success',
-            text1: 'Logged in successfully',
-        });
-
-        navigation.replace('Dashboard');
-    }
-
     function handleLogin() {
         if (isNikValid) return;
 
-        if (!form.email || !form.password) {
+        if (!form?.nik) {
             Toast.show({
                 type: 'error',
-                text1: 'Email or Password is empty!',
+                text1: 'NIK is empty!',
             });
             return;
         }
 
-        if (loginMutate.isPending) return;
+        if (getOtpMutate.isPending) return;
 
         Toast.show({
             type: 'info',
@@ -86,7 +122,7 @@ export default function useLogin(
             autoHide: false,
         });
 
-        loginMutate.mutate();
+        getOtpMutate.mutate();
     }
 
     useEffect(() => {
@@ -94,79 +130,19 @@ export default function useLogin(
             await initialize();
 
             const grantedPermissions = await requestPermission([
-                { accessType: 'read', recordType: 'ActiveCaloriesBurned' },
-                // { accessType: 'read', recordType: 'BasalBodyTemperature' },
-                // { accessType: 'read', recordType: 'BloodGlucose' },
-                // { accessType: 'read', recordType: 'BloodPressure' },
-                // { accessType: 'read', recordType: 'BasalMetabolicRate' },
-                // { accessType: 'read', recordType: 'BodyFat' },
-                // { accessType: 'read', recordType: 'BodyTemperature' },
-                // { accessType: 'read', recordType: 'BoneMass' },
-                // { accessType: 'read', recordType: 'CyclingPedalingCadence' },
-                // { accessType: 'read', recordType: 'CervicalMucus' },
-                // { accessType: 'read', recordType: 'ExerciseSession' },
-                // { accessType: 'read', recordType: 'Distance' },
-                // { accessType: 'read', recordType: 'ElevationGained' },
-                // { accessType: 'read', recordType: 'FloorsClimbed' },
-                // { accessType: 'read', recordType: 'HeartRate' },
-                // { accessType: 'read', recordType: 'Height' },
-                // { accessType: 'read', recordType: 'Hydration' },
-                // { accessType: 'read', recordType: 'LeanBodyMass' },
-                // { accessType: 'read', recordType: 'MenstruationFlow' },
-                // { accessType: 'read', recordType: 'MenstruationPeriod' },
-                // { accessType: 'read', recordType: 'Nutrition' },
-                // { accessType: 'read', recordType: 'OvulationTest' },
-                // { accessType: 'read', recordType: 'OxygenSaturation' },
-                // { accessType: 'read', recordType: 'Power' },
-                // { accessType: 'read', recordType: 'RespiratoryRate' },
-                // { accessType: 'read', recordType: 'RestingHeartRate' },
-                // { accessType: 'read', recordType: 'SleepSession' },
-                // { accessType: 'read', recordType: 'Speed' },
+                { accessType: 'read', recordType: 'BodyTemperature' },
+                { accessType: 'read', recordType: 'Distance' },
+                { accessType: 'read', recordType: 'HeartRate' },
+                { accessType: 'read', recordType: 'Height' },
+                { accessType: 'read', recordType: 'Speed' },
                 { accessType: 'read', recordType: 'Steps' },
-                // { accessType: 'read', recordType: 'StepsCadence' },
-                // { accessType: 'read', recordType: 'TotalCaloriesBurned' },
-                // { accessType: 'read', recordType: 'Vo2Max' },
-                // { accessType: 'read', recordType: 'Weight' },
-                // { accessType: 'read', recordType: 'WheelchairPushes' },
-                { accessType: 'write', recordType: 'ActiveCaloriesBurned' },
-                // { accessType: 'write', recordType: 'BasalBodyTemperature' },
-                // { accessType: 'write', recordType: 'BloodGlucose' },
-                // { accessType: 'write', recordType: 'BloodPressure' },
-                // { accessType: 'write', recordType: 'BasalMetabolicRate' },
-                // { accessType: 'write', recordType: 'BodyFat' },
-                // { accessType: 'write', recordType: 'BodyTemperature' },
-                // { accessType: 'write', recordType: 'BoneMass' },
-                // { accessType: 'write', recordType: 'CyclingPedalingCadence' },
-                // { accessType: 'write', recordType: 'CervicalMucus' },
-                // { accessType: 'write', recordType: 'ExerciseSession' },
-                // { accessType: 'write', recordType: 'Distance' },
-                // { accessType: 'write', recordType: 'ElevationGained' },
-                // { accessType: 'write', recordType: 'FloorsClimbed' },
-                // { accessType: 'write', recordType: 'HeartRate' },
-                // { accessType: 'write', recordType: 'Height' },
-                // { accessType: 'write', recordType: 'Hydration' },
-                // { accessType: 'write', recordType: 'LeanBodyMass' },
-                // { accessType: 'write', recordType: 'MenstruationFlow' },
-                // { accessType: 'write', recordType: 'MenstruationPeriod' },
-                // { accessType: 'write', recordType: 'Nutrition' },
-                // { accessType: 'write', recordType: 'OvulationTest' },
-                // { accessType: 'write', recordType: 'OxygenSaturation' },
-                // { accessType: 'write', recordType: 'Power' },
-                // { accessType: 'write', recordType: 'RespiratoryRate' },
-                // { accessType: 'write', recordType: 'RestingHeartRate' },
-                // { accessType: 'write', recordType: 'SleepSession' },
-                // { accessType: 'write', recordType: 'Speed' },
-                { accessType: 'write', recordType: 'Steps' },
-                // { accessType: 'write', recordType: 'StepsCadence' },
-                // { accessType: 'write', recordType: 'TotalCaloriesBurned' },
-                // { accessType: 'write', recordType: 'Vo2Max' },
-                // { accessType: 'write', recordType: 'Weight' },
-                // { accessType: 'write', recordType: 'WheelchairPushes' },
+                { accessType: 'read', recordType: 'StepsCadence' },
+                { accessType: 'read', recordType: 'Weight' },
             ]);
 
             console.log(grantedPermissions);
 
-            if (grantedPermissions.length < 2) {
+            if (grantedPermissions.length < 8) {
                 Toast.show({
                     type: 'error',
                     text1: 'Permissions not granted',
@@ -175,22 +151,8 @@ export default function useLogin(
             }
         };
 
-        const askForLocationPermissions = async () => {
-            let { status } = await Location.requestForegroundPermissionsAsync();
-
-            if (status !== 'granted') {
-                Toast.show({
-                    type: 'error',
-                    text1: 'Location permissions not granted!',
-                });
-                return;
-            }
-        };
-
         async function askForPermission() {
             await askForHealthConnectPermissions();
-
-            askForLocationPermissions();
         }
 
         askForPermission();
@@ -198,9 +160,9 @@ export default function useLogin(
 
     return {
         handleChange,
-        loginMutate,
+        getOtpMutate,
         handleLogin,
         isNikValid,
-        handleOtp,
+        checkOtpMutate,
     } as const;
 }

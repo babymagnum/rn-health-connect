@@ -1,8 +1,12 @@
 // Default Value
-export const DEFAULT_BASE_URL = 'https://expressjs-lovely-family.vercel.app';
+export const DEFAULT_BASE_URL = 'https://langkah.cpp.co.id/api';
 
 // asyncStorage key
-export const LOGIN_KEY = 'login';
+export const NIK_KEY = 'nik';
+export const EMAIL_KEY = 'email';
+export const REFF_KEY = 'reff';
+export const TOKEN_KEY = 'token';
+export const IS_LOGIN_KEY = 'isLogin';
 export const REFRESH_TOKEN_KEY = 'refreshToken';
 export const TASK_DELAY_KEY = 'taskDelay';
 export const BASE_URL_KEY = 'baseUrlKey';
