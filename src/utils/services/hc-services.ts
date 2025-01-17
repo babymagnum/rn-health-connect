@@ -24,7 +24,10 @@ import {
 } from 'react-native-health-connect/lib/typescript/types/base.types';
 import * as CRC32 from 'crc-32';
 
-async function pushRecordsToServer(records: TDataRecords[]) {
+async function pushRecordsToServer(
+    recordType: string,
+    records: TDataRecords[]
+) {
     try {
         const axios = await getAxiosInstance();
 
@@ -44,7 +47,7 @@ async function pushRecordsToServer(records: TDataRecords[]) {
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'HCGateway Sync',
-                body: 'Error syncing data, You can wait for another sync or try Sync Now manually inside an app!',
+                body: `Error syncing ${recordType} data, You can wait for another sync or try Sync Now manually inside an app!`,
             },
             identifier: ERROR_HCGATEWAY_IDENTIFIER,
             trigger: null,
@@ -86,6 +89,8 @@ export const sync = async () => {
         'Weight',
     ] as const;
 
+    const minutesDelay = Number((await getItemAsync(TASK_DELAY_KEY)) ?? '60');
+
     for (let i = 0; i < recordTypes.length; i++) {
         let records;
 
@@ -96,7 +101,7 @@ export const sync = async () => {
                         operator: 'between',
                         startTime: new Date(
                             new Date().setUTCMinutes(
-                                new Date().getUTCMinutes() - 60 * 12
+                                new Date().getUTCMinutes() - minutesDelay
                             )
                         ).toISOString(),
                         endTime: new Date().toISOString(),
@@ -141,12 +146,14 @@ export const sync = async () => {
 
         numRecords += records.length;
 
+        const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
+
         if (['Speed', 'HeartRate', 'StepsCadence'].includes(recordTypes[i])) {
             console.log('INSIDE IF - ', recordTypes[i]);
 
             let dataRecords = records.map((record) => {
                 let newRecord: TDataRecords = {
-                    type: recordTypes[i].replace(/([A-Z])/g, ' $1').trim(),
+                    type: recordType,
                 };
 
                 if ('startTime' in record) {
@@ -198,7 +205,8 @@ export const sync = async () => {
                 return newRecord;
             });
 
-            if (dataRecords.length > 0) await pushRecordsToServer(dataRecords);
+            if (dataRecords.length > 0)
+                await pushRecordsToServer(recordType, dataRecords);
 
             if (i === recordTypes.length - 1) {
                 showSuccessSyncNotification(numRecords);
@@ -206,7 +214,7 @@ export const sync = async () => {
         } else {
             const dataRecords = records.map((record) => {
                 let newRecord: TDataRecords = {
-                    type: recordTypes[i].replace(/([A-Z])/g, ' $1').trim(),
+                    type: recordType,
                 };
 
                 if ('startTime' in record) {
@@ -257,7 +265,8 @@ export const sync = async () => {
                 return newRecord;
             });
 
-            if (dataRecords.length > 0) await pushRecordsToServer(dataRecords);
+            if (dataRecords.length > 0)
+                await pushRecordsToServer(recordType, dataRecords);
 
             if (i === recordTypes.length - 1) {
                 showSuccessSyncNotification(numRecords);
@@ -266,15 +275,13 @@ export const sync = async () => {
     }
 
     async function showSuccessSyncNotification(numRecords: number) {
-        console.log('showSuccessSyncNotification ' + numRecords);
-
-        if (numRecords == 0) return;
+        await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
 
         await showNotificationSyncProgress(
             'HCGateway Sync',
-            `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
+            numRecords === 0
+                ? 'No records to sync!'
+                : `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
         );
-
-        await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
     }
 };

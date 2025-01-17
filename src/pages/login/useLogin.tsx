@@ -9,8 +9,13 @@ import { AxiosError } from 'axios';
 import { RootStackParamList } from '../../../type';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
-import { setItemAsync } from 'expo-secure-store';
-import { EMAIL_KEY, NIK_KEY, REFF_KEY } from '../../utils/constant';
+import { getItemAsync, setItemAsync } from 'expo-secure-store';
+import {
+    EMAIL_KEY,
+    NIK_KEY,
+    REFF_KEY,
+    TASK_DELAY_KEY,
+} from '../../utils/constant';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { generateRandomNumbers } from '../../utils/utils';
 
@@ -80,6 +85,13 @@ export default function useLogin(
             await setItemAsync(NIK_KEY, response?.data?.nik ?? '');
             await setItemAsync(EMAIL_KEY, response?.data?.email ?? '');
             await setItemAsync(REFF_KEY, generateRandomNumbers(64));
+
+            const taskDelay = await getItemAsync(TASK_DELAY_KEY);
+
+            if (!taskDelay) {
+                await setItemAsync(TASK_DELAY_KEY, '60');
+            }
+
             await setToken(response?.data?.token ?? '');
             await setIsLogin('true');
 

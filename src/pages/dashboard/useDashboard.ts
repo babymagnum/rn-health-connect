@@ -47,7 +47,7 @@ export default function useDashboard() {
         async function initWorkManager() {
             const _taskDelay = await getItemAsync(TASK_DELAY_KEY);
 
-            HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay ?? '15'));
+            HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay));
         }
 
         initWorkManager();
