@@ -1,4 +1,3 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
     FlatList,
     Text,
@@ -6,19 +5,23 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { debounceTextChange } from '../../utils/utils';
-import useSetting from './useSetting';
-import DropdownMenu from '../../component/DropdownMenu';
+import { debounceTextChange, delay } from '../../utils/utils';
+
 import { DEFAULT_BASE_URL } from '../../utils/constant';
+import DropdownMenu from '../../component/DropdownMenu';
+import HCGateway from '../../utils/HCGateway';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import React from 'react';
+import { RootStackParamList } from '../../../type';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../AuthContext';
-import { RootStackParamList } from '../../../type';
+import useSetting from './useSetting';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Setting'> {}
 
 export default function SettingPage({ navigation }: LoginProps) {
-    const { setBaseUrl, baseUrl } = useAuth();
+    const { setBaseUrl, baseUrl, isLogin } = useAuth();
     const {
         debounceTimeout,
         taskDelay,
@@ -38,37 +41,41 @@ export default function SettingPage({ navigation }: LoginProps) {
                 padding: 16,
             }}
         >
-            <Text>Base URL</Text>
-            <TextInput
-                style={{
-                    borderColor: '#000',
-                    borderWidth: 1,
-                    paddingHorizontal: 16,
-                    borderRadius: 6,
-                    height: 50,
-                }}
-                placeholder='Base URL'
-                defaultValue={baseUrl ?? DEFAULT_BASE_URL}
-                onChangeText={(text) =>
-                    debounceTextChange({
-                        ref: debounceTimeout,
-                        debounceTime: 1000,
-                        callback: () => {
-                            Toast.show({
-                                type: 'success',
-                                text1: 'Base URL saved!',
-                            });
+            {!isLogin && (
+                <>
+                    <Text>Base URL</Text>
+                    <TextInput
+                        style={{
+                            borderColor: '#000',
+                            borderWidth: 1,
+                            paddingHorizontal: 16,
+                            borderRadius: 6,
+                            height: 50,
+                        }}
+                        placeholder='Base URL'
+                        defaultValue={baseUrl ?? DEFAULT_BASE_URL}
+                        onChangeText={(text) =>
+                            debounceTextChange({
+                                ref: debounceTimeout,
+                                debounceTime: 1000,
+                                callback: () => {
+                                    Toast.show({
+                                        type: 'success',
+                                        text1: 'Base URL saved!',
+                                    });
 
-                            if (text.trim() === '') {
-                                setBaseUrl(DEFAULT_BASE_URL);
-                                return;
-                            }
+                                    if (text.trim() === '') {
+                                        setBaseUrl(DEFAULT_BASE_URL);
+                                        return;
+                                    }
 
-                            setBaseUrl(text);
-                        },
-                    })
-                }
-            />
+                                    setBaseUrl(text);
+                                },
+                            })
+                        }
+                    />
+                </>
+            )}
 
             <Text style={{ marginTop: 8 }}>
                 Push Data Periodic (in minutes)
@@ -78,13 +85,23 @@ export default function SettingPage({ navigation }: LoginProps) {
                 children={
                     <DropDownChildren
                         delayList={delayList}
-                        setTaskDelay={(value: string) => {
+                        setTaskDelay={async (value: string) => {
                             setTaskDelay(value);
                             setDropdownVisible(false);
                             Toast.show({
                                 type: 'success',
-                                text1: 'Push Data Periodic saved!',
+                                text1: 'Push Data Periodic changed!',
                             });
+
+                            if (isLogin) {
+                                HCGateway.cancelPeriodicBackgroundWorker();
+
+                                await delay(1000 * 10);
+
+                                HCGateway.startPeriodicBackgroundWorker(
+                                    Number(value)
+                                );
+                            }
                         }}
                     />
                 }

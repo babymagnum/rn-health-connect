@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { requestNotifications } from 'react-native-permissions';
+import * as Notifications from 'expo-notifications';
+
+import { AppState, AppStateStatus } from 'react-native';
 import {
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
@@ -9,14 +10,14 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
-import Toast from 'react-native-toast-message';
-import { useStorageState } from '../../utils/hooks/useStorageState';
-import { useAuth } from '../AuthContext';
-import * as Notifications from 'expo-notifications';
 import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
+import { useEffect, useRef, useState } from 'react';
+
 import HCGateway from '../../utils/HCGateway';
-import { AppStateStatus, AppState } from 'react-native';
-import * as CRC32 from 'crc-32';
+import Toast from 'react-native-toast-message';
+import { requestNotifications } from 'react-native-permissions';
+import { useAuth } from '../AuthContext';
+import { useStorageState } from '../../utils/hooks/useStorageState';
 
 export default function useDashboard() {
     const { setIsLogin } = useAuth();

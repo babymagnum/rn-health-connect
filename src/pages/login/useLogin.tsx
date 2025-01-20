@@ -1,15 +1,3 @@
-import Toast from 'react-native-toast-message';
-import { useEffect, useState } from 'react';
-import { TLoginForm } from './types/LoginForm';
-import { initialize, requestPermission } from 'react-native-health-connect';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useMutation } from '@tanstack/react-query';
-import { useAuth } from '../AuthContext';
-import { AxiosError } from 'axios';
-import { RootStackParamList } from '../../../type';
-import { GetOtpResponse } from './types/GetOtpResponse';
-import { CheckOtpResponse } from './types/CheckOtpResponse';
-import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import {
     EMAIL_KEY,
     NIK_KEY,
@@ -17,8 +5,21 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
-import { getAxiosInstance } from '../../utils/networking/axios-logger';
+import { getItemAsync, setItemAsync } from 'expo-secure-store';
+import { initialize, requestPermission } from 'react-native-health-connect';
+import { useEffect, useState } from 'react';
+
+import { AxiosError } from 'axios';
+import { CheckOtpResponse } from './types/CheckOtpResponse';
+import { GetOtpResponse } from './types/GetOtpResponse';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../../type';
+import { TLoginForm } from './types/LoginForm';
+import Toast from 'react-native-toast-message';
 import { generateRandomNumbers } from '../../utils/utils';
+import { getAxiosInstance } from '../../utils/networking/axios-logger';
+import { useAuth } from '../AuthContext';
+import { useMutation } from '@tanstack/react-query';
 
 export default function useLogin(
     navigation: NativeStackNavigationProp<
@@ -48,7 +49,8 @@ export default function useLogin(
 
             Toast.show({
                 type: 'success',
-                text1: `${response?.message ?? ''} Please Check Your Email.`,
+                text1: `OTP has been sent to ${response.data?.email ?? '-'}`,
+                visibilityTime: 6000,
             });
 
             setIsNikValid(true);

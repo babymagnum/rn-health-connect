@@ -1,9 +1,9 @@
-import { RootStackParamList } from '../../type';
-import { useAuth } from './AuthContext';
 import DashboardPage from './dashboard/DashboardPage';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LoginPage from './login/LoginPage';
+import { RootStackParamList } from '../../type';
 import SettingPage from './setting/SettingPage';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useAuth } from './AuthContext';
 
 export default function Route() {
     const { isLogin } = useAuth();
@@ -15,18 +15,7 @@ export default function Route() {
             initialRouteName={isLogin ?? false ? 'Dashboard' : 'Login'}
         >
             <Stack.Screen name='Login' component={LoginPage} />
-            <Stack.Screen
-                name='Dashboard'
-                component={DashboardPage}
-                options={{
-                    headerShown: true,
-                    title: 'Dashboard',
-                    headerStyle: { backgroundColor: '#64AE67' },
-                    headerTintColor: '#fff',
-                    statusBarTranslucent: true,
-                    statusBarBackgroundColor: '#00000040',
-                }}
-            />
+            <Stack.Screen name='Dashboard' component={DashboardPage} />
             <Stack.Screen
                 name='Setting'
                 component={SettingPage}

@@ -12,8 +12,7 @@ export const TASK_DELAY_KEY = 'taskDelay';
 export const BASE_URL_KEY = 'baseUrlKey';
 export const SENTRY_ENABLED_KEY = 'sentryEnabled';
 export const LAST_SYNC_KEY = 'lastSync';
-
-export const NOTIFICAION_INFORMATION_ID = 100;
+export const SUCCESS_LAST_SYNC_KEY = 'successLastSync';
 
 // Notification Identifier
 export const HCGATEWAY_IDENTIFIER = 'hcgateway_sync';

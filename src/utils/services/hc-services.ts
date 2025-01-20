@@ -1,17 +1,15 @@
-import { initialize, readRecords } from 'react-native-health-connect';
-import Toast from 'react-native-toast-message';
-import { getItemAsync, setItemAsync } from 'expo-secure-store';
+import * as CRC32 from 'crc-32';
+import * as Notifications from 'expo-notifications';
+
 import {
     EMAIL_KEY,
     ERROR_HCGATEWAY_IDENTIFIER,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
     REFF_KEY,
+    SUCCESS_LAST_SYNC_KEY,
     TOKEN_KEY,
 } from '../constant';
-import { getAxiosInstance } from '../networking/axios-logger';
-import * as Notifications from 'expo-notifications';
-import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import {
     HeartRateSample,
     LengthResult,
@@ -20,13 +18,17 @@ import {
     StepsCadenceSample,
     Temperature,
 } from 'react-native-health-connect/lib/typescript/types/base.types';
-import * as CRC32 from 'crc-32';
-import { formatHealthConnectDate } from '../utils';
-import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
+import { getItemAsync, setItemAsync } from 'expo-secure-store';
+import { initialize, readRecords } from 'react-native-health-connect';
+
 import { AxiosError } from 'axios';
+import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
+import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
+import Toast from 'react-native-toast-message';
+import { formatHealthConnectDate } from '../utils';
+import { getAxiosInstance } from '../networking/axios-logger';
 
 async function pushRecordsToServer(
-    recordType: string,
     records: TDataRecords[]
 ): Promise<TSendDataResponse | undefined> {
     try {
@@ -60,7 +62,7 @@ async function pushRecordsToServer(
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'HCGateway Sync',
-                body: `Error syncing ${recordType} data, You can wait for another sync or try Sync Now manually inside an app!${
+                body: `Error syncing data, You can wait for another sync or try Sync Now manually inside an app!${
                     _error.length > 0 ? `\nError: ${_error}` : ''
                 }`,
             },
@@ -82,10 +84,8 @@ async function showNotificationSyncProgress(title: string, message: string) {
     });
 }
 
-export const sync = async () => {
+export async function sync() {
     await initialize();
-
-    let numRecords = 0;
 
     Toast.show({
         type: 'info',
@@ -103,6 +103,20 @@ export const sync = async () => {
         'Weight',
     ] as const;
 
+    let dataRecords: TDataRecords[] = [];
+    let anyProcessFetchDataFailed = false;
+
+    // if [SUCCESS_LAST_SYNC_KEY] is null then we set the date to 00:00 local time of the current day
+    const _lastSync =
+        (await getItemAsync(SUCCESS_LAST_SYNC_KEY)) ??
+        new Date(
+            new Date().setUTCHours(
+                new Date().getUTCHours() - new Date().getHours()
+            )
+        ).toISOString();
+
+    console.log(`Fetch date range: ${_lastSync} - ${new Date().toISOString()}`);
+
     for (let i = 0; i < recordTypes.length; i++) {
         let records;
 
@@ -111,16 +125,14 @@ export const sync = async () => {
                 await readRecords(recordTypes[i], {
                     timeRangeFilter: {
                         operator: 'between',
-                        startTime: new Date(
-                            new Date().setUTCHours(
-                                new Date().getUTCHours() - 12
-                            )
-                        ).toISOString(),
+                        startTime: _lastSync,
                         endTime: new Date().toISOString(),
                     },
                 })
             ).records;
         } catch (err) {
+            anyProcessFetchDataFailed = true;
+
             console.log(err instanceof Error && err.message);
 
             Notifications.scheduleNotificationAsync({
@@ -131,27 +143,8 @@ export const sync = async () => {
                 identifier: ERROR_HCGATEWAY_IDENTIFIER,
                 trigger: null,
             });
-
-            if (i === recordTypes.length - 1)
-                showSuccessSyncNotification(numRecords);
-
             continue;
         }
-
-        // if (records.length === 0) {
-        //     Notifications.scheduleNotificationAsync({
-        //         content: {
-        //             title: 'HCGateway Sync',
-        //             body: `No records to sync for ${recordTypes[i]} data!`,
-        //         },
-        //         trigger: null,
-        //     });
-
-        //     if (i === recordTypes.length - 1)
-        //         showSuccessSyncNotification(numRecords);
-
-        //     continue;
-        // }
 
         console.log(`${recordTypes[i]} Records =>`);
         console.log(records);
@@ -159,9 +152,7 @@ export const sync = async () => {
         const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
 
         if (['Speed', 'HeartRate', 'StepsCadence'].includes(recordTypes[i])) {
-            console.log('INSIDE IF - ', recordTypes[i]);
-
-            let dataRecords = records.map((record) => {
+            let _dataRecords = records.map((record) => {
                 let newRecord: TDataRecords = {
                     type: recordType,
                     valstr: '',
@@ -222,20 +213,9 @@ export const sync = async () => {
                 return newRecord;
             });
 
-            if (dataRecords.length > 0) {
-                const result = await pushRecordsToServer(
-                    recordType,
-                    dataRecords
-                );
-
-                if (result) numRecords += result.insertedrecords ?? 0;
-            }
-
-            if (i === recordTypes.length - 1) {
-                showSuccessSyncNotification(numRecords);
-            }
+            dataRecords.push(..._dataRecords);
         } else {
-            const dataRecords = records.map((record) => {
+            const _dataRecords = records.map((record) => {
                 let newRecord: TDataRecords = {
                     type: recordType,
                     valstr: '',
@@ -295,31 +275,45 @@ export const sync = async () => {
                 return newRecord;
             });
 
-            if (dataRecords.length > 0) {
-                const result = await pushRecordsToServer(
-                    recordType,
-                    dataRecords
-                );
-
-                if (result) numRecords += result.insertedrecords ?? 0;
-            }
-
-            if (i === recordTypes.length - 1) {
-                showSuccessSyncNotification(numRecords);
-            }
+            dataRecords.push(..._dataRecords);
         }
     }
 
-    async function showSuccessSyncNotification(numRecords: number) {
-        const currentTime = new Date().toLocaleString();
+    if (dataRecords.length > 0) {
+        const result = await pushRecordsToServer(dataRecords);
 
-        await setItemAsync(LAST_SYNC_KEY, currentTime);
+        await setItemAsync(
+            LAST_SYNC_KEY,
+            `${
+                result?.message ?? 'Failed push to server'
+            } at ${new Date().toLocaleString()}`
+        );
+
+        const numRecords = result?.insertedrecords ?? 0;
 
         await showNotificationSyncProgress(
             'HCGateway Sync',
             numRecords === 0
                 ? 'No records to sync!'
-                : `Successfully synced ${numRecords} records at ${currentTime}`
+                : `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
         );
+
+        // only if the push data success, set the [SUCCESS_LAST_SYNC_KEY]
+        if (result) {
+            if (!anyProcessFetchDataFailed) {
+                await setItemAsync(
+                    SUCCESS_LAST_SYNC_KEY,
+                    new Date().toISOString()
+                );
+            }
+        }
+    } else {
+        Notifications.scheduleNotificationAsync({
+            content: {
+                title: 'HCGateway Sync',
+                body: `No records to sync!`,
+            },
+            trigger: null,
+        });
     }
-};
+}
