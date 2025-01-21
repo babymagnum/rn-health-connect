@@ -61,7 +61,7 @@ async function pushRecordsToServer(
 
         await Notifications.scheduleNotificationAsync({
             content: {
-                title: 'HCGateway Sync',
+                title: 'FitConnect Sync',
                 body: `Error syncing data, You can wait for another sync or try Sync Now manually inside an app!${
                     _error.length > 0 ? `\nError: ${_error}` : ''
                 }`,
@@ -137,7 +137,7 @@ export async function sync() {
 
             Notifications.scheduleNotificationAsync({
                 content: {
-                    title: 'HCGateway Sync',
+                    title: 'FitConnect Sync',
                     body: `Error syncing ${recordTypes[i]} data, You can wait for another sync or try Sync Now manually inside an app!`,
                 },
                 identifier: ERROR_HCGATEWAY_IDENTIFIER,
@@ -292,7 +292,7 @@ export async function sync() {
         const numRecords = result?.insertedrecords ?? 0;
 
         await showNotificationSyncProgress(
-            'HCGateway Sync',
+            'FitConnect Sync',
             numRecords === 0
                 ? 'No records to sync!'
                 : `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
@@ -310,7 +310,7 @@ export async function sync() {
     } else {
         Notifications.scheduleNotificationAsync({
             content: {
-                title: 'HCGateway Sync',
+                title: 'FitConnect Sync',
                 body: `No records to sync!`,
             },
             trigger: null,
