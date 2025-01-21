@@ -56,7 +56,7 @@ class HCGatewayWorkerService : Service() {
         )
 
         val notification = NotificationCompat.Builder(this, HCGatewayWorker.CHANNEL_ID)
-            .setContentTitle("HCGateway Service")
+            .setContentTitle("FitConnect Service")
             .setContentText("Automatic sync running...")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(contentIntent)
