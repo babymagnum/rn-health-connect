@@ -12,7 +12,16 @@ export const TASK_DELAY_KEY = 'taskDelay';
 export const BASE_URL_KEY = 'baseUrlKey';
 export const SENTRY_ENABLED_KEY = 'sentryEnabled';
 export const LAST_SYNC_KEY = 'lastSync';
-export const SUCCESS_LAST_SYNC_KEY = 'successLastSync';
+
+// Last Sync
+export const BODY_TEMP_LAST_SYNC_KEY = 'bodyTempLastSync';
+export const DISTANCE_LAST_SYNC_KEY = 'distanceLastSync';
+export const HEART_RATE_LAST_SYNC_KEY = 'heartRateLastSync';
+export const HEIGHT_LAST_SYNC_KEY = 'heightLastSync';
+export const SPEED_LAST_SYNC_KEY = 'speedLastSync';
+export const STEPS_LAST_SYNC_KEY = 'stepsLastSync';
+export const STEPS_CADENCE_LAST_SYNC_KEY = 'stepsCadenceLastSync';
+export const WEIGHT_LAST_SYNC_KEY = 'weightLastSync';
 
 // Notification Identifier
 export const HCGATEWAY_IDENTIFIER = 'hcgateway_sync';

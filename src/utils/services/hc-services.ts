@@ -2,13 +2,20 @@ import * as CRC32 from 'crc-32';
 import * as Notifications from 'expo-notifications';
 
 import {
+    BODY_TEMP_LAST_SYNC_KEY,
+    DISTANCE_LAST_SYNC_KEY,
     EMAIL_KEY,
     ERROR_HCGATEWAY_IDENTIFIER,
     HCGATEWAY_IDENTIFIER,
+    HEART_RATE_LAST_SYNC_KEY,
+    HEIGHT_LAST_SYNC_KEY,
     LAST_SYNC_KEY,
     REFF_KEY,
-    SUCCESS_LAST_SYNC_KEY,
+    SPEED_LAST_SYNC_KEY,
+    STEPS_CADENCE_LAST_SYNC_KEY,
+    STEPS_LAST_SYNC_KEY,
     TOKEN_KEY,
+    WEIGHT_LAST_SYNC_KEY,
 } from '../constant';
 import {
     HeartRateSample,
@@ -84,6 +91,92 @@ async function showNotificationSyncProgress(title: string, message: string) {
     });
 }
 
+async function getLastSync(type: string): Promise<string> {
+    let lastSync = '';
+
+    const defaultDate = new Date(
+        new Date().setUTCHours(
+            new Date().getUTCHours() - new Date().getHours(), // hours
+            0, // minutes
+            0, // seconds
+            0 // ms
+        )
+    ).toISOString();
+
+    switch (type) {
+        case 'BodyTemperature':
+            lastSync =
+                (await getItemAsync(BODY_TEMP_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        case 'Distance':
+            lastSync =
+                (await getItemAsync(DISTANCE_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        case 'HeartRate':
+            lastSync =
+                (await getItemAsync(HEART_RATE_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        case 'Height':
+            lastSync =
+                (await getItemAsync(HEIGHT_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        case 'Speed':
+            lastSync = (await getItemAsync(SPEED_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        case 'Steps':
+            lastSync = (await getItemAsync(STEPS_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        case 'StepsCadence':
+            lastSync =
+                (await getItemAsync(STEPS_CADENCE_LAST_SYNC_KEY)) ??
+                defaultDate;
+            break;
+        case 'Weight':
+            lastSync =
+                (await getItemAsync(WEIGHT_LAST_SYNC_KEY)) ?? defaultDate;
+            break;
+        default:
+            break;
+    }
+
+    return lastSync;
+}
+
+async function setLastSync(type: string) {
+    const date = new Date(
+        new Date().setUTCHours(new Date().getUTCHours() - 1)
+    ).toISOString();
+
+    switch (type) {
+        case 'BodyTemperature':
+            await setItemAsync(BODY_TEMP_LAST_SYNC_KEY, date);
+            break;
+        case 'Distance':
+            await setItemAsync(DISTANCE_LAST_SYNC_KEY, date);
+            break;
+        case 'HeartRate':
+            await setItemAsync(HEART_RATE_LAST_SYNC_KEY, date);
+            break;
+        case 'Height':
+            await setItemAsync(HEIGHT_LAST_SYNC_KEY, date);
+            break;
+        case 'Speed':
+            await setItemAsync(SPEED_LAST_SYNC_KEY, date);
+            break;
+        case 'Steps':
+            await setItemAsync(STEPS_LAST_SYNC_KEY, date);
+            break;
+        case 'StepsCadence':
+            await setItemAsync(STEPS_CADENCE_LAST_SYNC_KEY, date);
+            break;
+        case 'Weight':
+            await setItemAsync(WEIGHT_LAST_SYNC_KEY, date);
+            break;
+        default:
+            break;
+    }
+}
+
 export async function sync() {
     await initialize();
 
@@ -92,6 +185,7 @@ export async function sync() {
         text1: 'Syncing data...',
     });
 
+    let succesfullyInsertedRecords = 0;
     let recordTypes = [
         'BodyTemperature',
         'Distance',
@@ -103,27 +197,20 @@ export async function sync() {
         'Weight',
     ] as const;
 
-    let dataRecords: TDataRecords[] = [];
-    let anyProcessFetchDataFailed = false;
-
-    // if [SUCCESS_LAST_SYNC_KEY] is null then we set the date to 00:00 local time of the current day
-    const _lastSync =
-        (await getItemAsync(SUCCESS_LAST_SYNC_KEY)) ??
-        new Date(
-            new Date().setUTCHours(
-                new Date().getUTCHours() - new Date().getHours(), // hours
-                0, // minutes
-                0, // seconds
-                0 // ms
-            )
-        ).toISOString();
-
-    console.log(`Fetch date range: ${_lastSync} - ${new Date().toISOString()}`);
-
     for (let i = 0; i < recordTypes.length; i++) {
         let records;
+        let dataRecords: TDataRecords[] = [];
 
         try {
+            // if [SUCCESS_LAST_SYNC_KEY] is null then we set the date to 00:00 local time of the current day
+            const _lastSync = await getLastSync(recordTypes[i]);
+
+            console.log(
+                `Fetch date range ${
+                    recordTypes[i]
+                }: ${_lastSync} - ${new Date().toISOString()}`
+            );
+
             records = (
                 await readRecords(recordTypes[i], {
                     timeRangeFilter: {
@@ -134,8 +221,6 @@ export async function sync() {
                 })
             ).records;
         } catch (err) {
-            anyProcessFetchDataFailed = true;
-
             console.log(err instanceof Error && err.message);
 
             Notifications.scheduleNotificationAsync({
@@ -280,43 +365,32 @@ export async function sync() {
 
             dataRecords.push(..._dataRecords);
         }
-    }
 
-    if (dataRecords.length > 0) {
-        const result = await pushRecordsToServer(dataRecords);
+        if (dataRecords.length > 0) {
+            const result = await pushRecordsToServer(dataRecords);
 
-        await setItemAsync(
-            LAST_SYNC_KEY,
-            `${
-                result?.message ?? 'Failed push to server'
-            } at ${new Date().toLocaleString()}`
-        );
-
-        const numRecords = result?.insertedrecords ?? 0;
-
-        await showNotificationSyncProgress(
-            'FitConnect Sync',
-            numRecords === 0
-                ? 'No records to sync!'
-                : `Successfully synced ${numRecords} records at ${new Date().toLocaleString()}`
-        );
-
-        // only if the push data success, set the [SUCCESS_LAST_SYNC_KEY]
-        if (result && !anyProcessFetchDataFailed) {
             await setItemAsync(
-                SUCCESS_LAST_SYNC_KEY,
-                new Date(
-                    new Date().setUTCHours(new Date().getUTCHours() - 1)
-                ).toISOString()
+                LAST_SYNC_KEY,
+                `${
+                    result?.message ?? 'Failed push to server'
+                } at ${new Date().toLocaleString()}`
+            );
+
+            succesfullyInsertedRecords += result?.insertedrecords ?? 0;
+
+            // only if the push data success, set the [LAST_SYNC_KEY] for every type
+            if (result) {
+                await setLastSync(recordTypes[i]);
+            }
+        }
+
+        if (i === recordTypes.length - 1) {
+            await showNotificationSyncProgress(
+                'FitConnect Sync',
+                succesfullyInsertedRecords === 0
+                    ? 'No records to sync!'
+                    : `Successfully synced ${succesfullyInsertedRecords} records at ${new Date().toLocaleString()}`
             );
         }
-    } else {
-        Notifications.scheduleNotificationAsync({
-            content: {
-                title: 'FitConnect Sync',
-                body: `No records to sync!`,
-            },
-            trigger: null,
-        });
     }
 }
