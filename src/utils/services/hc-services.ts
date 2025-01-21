@@ -111,7 +111,10 @@ export async function sync() {
         (await getItemAsync(SUCCESS_LAST_SYNC_KEY)) ??
         new Date(
             new Date().setUTCHours(
-                new Date().getUTCHours() - new Date().getHours()
+                new Date().getUTCHours() - new Date().getHours(), // hours
+                0, // minutes
+                0, // seconds
+                0 // ms
             )
         ).toISOString();
 
@@ -299,13 +302,13 @@ export async function sync() {
         );
 
         // only if the push data success, set the [SUCCESS_LAST_SYNC_KEY]
-        if (result) {
-            if (!anyProcessFetchDataFailed) {
-                await setItemAsync(
-                    SUCCESS_LAST_SYNC_KEY,
-                    new Date().toISOString()
-                );
-            }
+        if (result && !anyProcessFetchDataFailed) {
+            await setItemAsync(
+                SUCCESS_LAST_SYNC_KEY,
+                new Date(
+                    new Date().setUTCHours(new Date().getUTCHours() - 1)
+                ).toISOString()
+            );
         }
     } else {
         Notifications.scheduleNotificationAsync({

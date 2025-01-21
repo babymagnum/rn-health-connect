@@ -8,8 +8,6 @@ import Toast from 'react-native-toast-message';
 
 PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-
 const queryClient = new QueryClient();
 
 export default function App() {
