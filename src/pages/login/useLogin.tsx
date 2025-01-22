@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
+import AppleHealthKit, { HealthKitPermissions } from 'react-native-health';
 import {
     EMAIL_KEY,
     NIK_KEY,
@@ -31,7 +32,11 @@ export default function useLogin(
         undefined
     >
 ) {
+    const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
+    const [iosHealthPermission, setIosHealthPermission] = useState(false);
+    const [androidHealthPermission, setAndroidHealthPermission] =
+        useState(false);
     const [isNikValid, setIsNikValid] = useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
@@ -170,7 +175,7 @@ export default function useLogin(
                 { accessType: 'read', recordType: 'Weight' },
             ]);
 
-            console.log(grantedPermissions);
+            setAndroidHealthPermission(grantedPermissions.length >= 8);
 
             if (grantedPermissions.length < 8) {
                 Toast.show({
@@ -181,15 +186,40 @@ export default function useLogin(
             }
         };
 
-        async function askForPermission() {
-            await askForHealthConnectPermissions();
+        const askForHealthConnectPermissionsIOS = () => {
+            const permissions: HealthKitPermissions = {
+                permissions: {
+                    read: [
+                        Permissions.BodyTemperature,
+                        Permissions.DistanceWalkingRunning,
+                        Permissions.HeartRate,
+                        Permissions.Height,
+                        Permissions.RunningSpeed,
+                        Permissions.Steps,
+                        Permissions.StepCount,
+                        Permissions.Weight,
+                    ],
+                    write: [],
+                },
+            };
+
+            AppleHealthKit.initHealthKit(permissions, (err) => {
+                if (err) {
+                    console.log('Error getting permissions, err: ', err);
+                    return;
+                }
+
+                setIosHealthPermission(true);
+            });
+        };
+
+        if (Platform.OS === 'android') {
+            askForHealthConnectPermissions();
+        } else if (Platform.OS === 'ios') {
+            askForHealthConnectPermissionsIOS();
         }
 
         allowsNotificationsAsync();
-
-        if (Platform.OS === 'android') {
-            askForPermission();
-        }
     }, []);
 
     return {

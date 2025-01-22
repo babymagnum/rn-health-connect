@@ -1,6 +1,10 @@
 import * as Notifications from 'expo-notifications';
 
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Platform } from 'react-native';
+import AppleHealthKit, {
+    HealthInputOptions,
+    HealthKitPermissions,
+} from 'react-native-health';
 import {
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
@@ -53,7 +57,25 @@ export default function useDashboard() {
             HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay));
         }
 
-        initWorkManager();
+        if (Platform.OS === 'android') {
+            initWorkManager();
+        } else if (Platform.OS === 'ios') {
+            const options: HealthInputOptions = {
+                startDate: new Date(
+                    new Date().setUTCHours(new Date().getUTCHours() - 1)
+                ).toISOString(),
+                date: new Date().toISOString(),
+            };
+
+            AppleHealthKit.getStepCount(options, (err, results) => {
+                if (err) {
+                    console.log('Error getting the steps');
+                    return;
+                }
+
+                console.log('Steps: ', results.value);
+            });
+        }
 
         notificationListener.current =
             Notifications.addNotificationReceivedListener((notification) => {

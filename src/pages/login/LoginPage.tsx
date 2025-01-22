@@ -91,6 +91,9 @@ export default function LoginPage({ navigation }: LoginProps) {
                             justifyContent: 'space-between',
                             gap: 16,
                         },
+                        placeholderTextStyle: {
+                            marginTop: 8,
+                        },
                         pinCodeContainerStyle: {
                             flex: 1,
                         },

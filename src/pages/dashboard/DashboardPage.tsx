@@ -50,7 +50,9 @@ export default function DashboardPage({ navigation }: DashboardProps) {
     }, []);
 
     return (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16 }}>
+        <ScrollView
+            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10 }}
+        >
             <Text style={{ fontSize: 16, marginVertical: 10 }}>NIK: {nik}</Text>
             <Text style={{ fontSize: 16, marginVertical: 10 }}>
                 Email: {email}
@@ -65,20 +67,28 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 }}
                 style={{ marginTop: 16 }}
             >
-                <Text
+                <View
                     style={{
-                        fontSize: 16,
-                        color: '#fff',
+                        flexDirection: 'row',
                         height: 50,
                         paddingHorizontal: 16,
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
+                        width: '100%',
                         backgroundColor: '#64AE67',
                         borderRadius: 6,
+                        alignItems: 'center',
+                        justifyContent: 'center',
                     }}
                 >
-                    Sync Now
-                </Text>
+                    <Text
+                        style={{
+                            fontSize: 16,
+                            color: '#fff',
+                            textAlign: 'center',
+                        }}
+                    >
+                        Sync Now
+                    </Text>
+                </View>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -89,20 +99,28 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 }
                 style={{ marginTop: 16 }}
             >
-                <Text
+                <View
                     style={{
-                        fontSize: 16,
-                        color: '#fff',
+                        flexDirection: 'row',
                         height: 50,
                         paddingHorizontal: 16,
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
+                        width: '100%',
                         backgroundColor: '#B33B3B',
                         borderRadius: 6,
+                        alignItems: 'center',
+                        justifyContent: 'center',
                     }}
                 >
-                    Logout
-                </Text>
+                    <Text
+                        style={{
+                            fontSize: 16,
+                            color: '#fff',
+                            textAlign: 'center',
+                        }}
+                    >
+                        Logout
+                    </Text>
+                </View>
             </TouchableOpacity>
         </ScrollView>
     );
