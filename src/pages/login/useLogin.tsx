@@ -1,3 +1,5 @@
+import * as Notifications from 'expo-notifications';
+
 import {
     EMAIL_KEY,
     NIK_KEY,
@@ -13,6 +15,7 @@ import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Platform } from 'react-native';
 import { RootStackParamList } from '../../../type';
 import { TLoginForm } from './types/LoginForm';
 import Toast from 'react-native-toast-message';
@@ -138,6 +141,21 @@ export default function useLogin(
     }
 
     useEffect(() => {
+        async function allowsNotificationsAsync() {
+            const permissionStatus = await Notifications.getPermissionsAsync();
+
+            if (permissionStatus.granted) return;
+
+            const settings = await Notifications.requestPermissionsAsync();
+
+            if (!settings.granted) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enable notifications in settings!',
+                });
+            }
+        }
+
         const askForHealthConnectPermissions = async () => {
             await initialize();
 
@@ -167,7 +185,11 @@ export default function useLogin(
             await askForHealthConnectPermissions();
         }
 
-        askForPermission();
+        allowsNotificationsAsync();
+
+        if (Platform.OS === 'android') {
+            askForPermission();
+        }
     }, []);
 
     return {

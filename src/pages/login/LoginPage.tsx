@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
 import {
+    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -7,11 +7,13 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import useLogin from './useLogin';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import React, { useEffect } from 'react';
+
 import { Ionicons } from '@expo/vector-icons';
-import { RootStackParamList } from '../../../type';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
+import { RootStackParamList } from '../../../type';
+import useLogin from './useLogin';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Login'> {}
@@ -28,7 +30,7 @@ export default function LoginPage({ navigation }: LoginProps) {
             headerStyle: {
                 backgroundColor: '#64AE67',
             },
-            statusBarStyle: 'light',
+            statusBarStyle: Platform.OS === 'android' ? 'light' : undefined,
             statusBarTranslucent: true,
             statusBarBackgroundColor: '#00000040',
             headerTitleAlign: 'center',
@@ -97,22 +99,28 @@ export default function LoginPage({ navigation }: LoginProps) {
             )}
 
             <TouchableOpacity onPress={() => handleLogin()}>
-                <Text
+                <View
                     style={{
-                        color: '#fff',
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
-                        paddingHorizontal: 16,
-                        fontWeight: '600',
-                        fontSize: 16,
+                        flexDirection: 'row',
                         height: 50,
+                        paddingHorizontal: 16,
                         width: '100%',
                         backgroundColor: isNikValid ? '#808080' : '#64AE67',
                         borderRadius: 6,
+                        alignItems: 'center',
+                        justifyContent: 'center',
                     }}
                 >
-                    Login
-                </Text>
+                    <Text
+                        style={{
+                            color: '#fff',
+                            fontWeight: '600',
+                            fontSize: 16,
+                        }}
+                    >
+                        Login
+                    </Text>
+                </View>
             </TouchableOpacity>
         </ScrollView>
     );

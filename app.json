@@ -5,6 +5,7 @@
     "version": "0.1.0",
     "plugins": [
       "expo-health-connect",
+      "expo-secure-store",
       [
         "expo-build-properties",
         {
@@ -12,9 +13,13 @@
             "compileSdkVersion": 34,
             "targetSdkVersion": 34,
             "minSdkVersion": 26
+          },
+          "ios": {
+            "deploymentTarget": "14.0"
           }
         }
-      ]
+      ],
+      "react-native-health"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -41,8 +46,8 @@
         "android.permission.POST_NOTIFICATIONS"
       ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    "ios": {
+      "bundleIdentifier": "com.cpp.fitconnect.ios"
     },
     "extra": {
       "eas": {

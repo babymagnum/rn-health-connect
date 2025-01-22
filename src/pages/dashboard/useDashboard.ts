@@ -15,7 +15,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import HCGateway from '../../utils/HCGateway';
 import Toast from 'react-native-toast-message';
-import { requestNotifications } from 'react-native-permissions';
 import { useAuth } from '../AuthContext';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
@@ -55,10 +54,6 @@ export default function useDashboard() {
         }
 
         initWorkManager();
-
-        requestNotifications(['alert']).then(() => {
-            console.log('Notifications permission granted');
-        });
 
         notificationListener.current =
             Notifications.addNotificationReceivedListener((notification) => {

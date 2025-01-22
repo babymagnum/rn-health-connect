@@ -1,4 +1,10 @@
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+    Platform,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -21,7 +27,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
             headerStyle: {
                 backgroundColor: '#64AE67',
             },
-            statusBarStyle: 'light',
+            statusBarStyle: Platform.OS === 'android' ? 'light' : undefined,
             statusBarTranslucent: true,
             statusBarBackgroundColor: '#00000040',
             headerTitleAlign: 'center',
