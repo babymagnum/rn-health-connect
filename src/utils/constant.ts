@@ -10,7 +10,6 @@ export const IS_LOGIN_KEY = 'isLogin';
 export const REFRESH_TOKEN_KEY = 'refreshToken';
 export const TASK_DELAY_KEY = 'taskDelay';
 export const BASE_URL_KEY = 'baseUrlKey';
-export const SENTRY_ENABLED_KEY = 'sentryEnabled';
 export const LAST_SYNC_KEY = 'lastSync';
 
 // Last Sync
