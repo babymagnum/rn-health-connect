@@ -14,8 +14,7 @@
             "minSdkVersion": 26
           }
         }
-      ],
-      "@react-native-firebase/app"
+      ]
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -30,8 +29,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "googleServicesFile": "./firebase/google-services.json",
-      "package": "dev.shuchir.hcgateway",
+      "package": "com.cpp.fitconnect",
       "permissions": [
         "android.permission.health.READ_BODY_TEMPERATURE",
         "android.permission.health.READ_DISTANCE",

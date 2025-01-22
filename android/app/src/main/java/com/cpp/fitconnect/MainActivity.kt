@@ -1,4 +1,4 @@
-package dev.shuchir.hcgateway
+package com.cpp.fitconnect
 
 import android.os.Build
 import android.os.Bundle

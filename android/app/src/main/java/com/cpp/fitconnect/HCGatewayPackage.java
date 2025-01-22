@@ -1,4 +1,4 @@
-package dev.shuchir.hcgateway;
+package com.cpp.fitconnect;
 
 import com.facebook.react.ReactPackage;
 import com.facebook.react.bridge.NativeModule;

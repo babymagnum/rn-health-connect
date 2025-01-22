@@ -1,4 +1,4 @@
-package dev.shuchir.hcgateway
+package com.cpp.fitconnect
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

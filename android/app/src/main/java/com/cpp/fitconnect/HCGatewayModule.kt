@@ -1,4 +1,4 @@
-package dev.shuchir.hcgateway
+package com.cpp.fitconnect
 
 import android.content.Intent
 import com.facebook.react.bridge.ReactApplicationContext

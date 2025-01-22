@@ -1,4 +1,4 @@
-package dev.shuchir.hcgateway
+package com.cpp.fitconnect
 
 import android.content.BroadcastReceiver
 import android.content.Context

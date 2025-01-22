@@ -82,9 +82,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'dev.shuchir.hcgateway'
+    namespace 'com.cpp.fitconnect'
     defaultConfig {
-        applicationId 'dev.shuchir.hcgateway'
+        applicationId 'com.cpp.fitconnect'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -97,6 +97,12 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            storeFile file('fitconnect.jks')
+            storePassword 'fitconnect'
+            keyAlias 'fitconnect'
+            keyPassword 'fitconnect'
+        }
     }
     buildTypes {
         debug {
@@ -105,7 +111,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
@@ -142,8 +148,7 @@ def work_version = "2.8.0"
 
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
-    implementation("com.facebook.react:react-android")
-    implementation 'com.google.firebase:firebase-messaging:23.0.0'
+    implementation("com.facebook.react:react-android")    
     implementation "androidx.work:work-runtime-ktx:$work_version"
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
@@ -173,5 +178,3 @@ dependencies {
 
 apply from: new File(["node", "--print", "require.resolve('@react-native-community/cli-platform-android/package.json', { paths: [require.resolve('react-native/package.json')] })"].execute(null, rootDir).text.trim(), "../native_modules.gradle");
 applyNativeModulesAppBuildGradle(project)
-
-apply plugin: 'com.google.gms.google-services'
