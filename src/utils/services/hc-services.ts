@@ -25,6 +25,7 @@ import {
     StepsCadenceSample,
     Temperature,
 } from 'react-native-health-connect/lib/typescript/types/base.types';
+import { formatHealthConnectDate, getSecReffKey } from '../utils';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { initialize, readRecords } from 'react-native-health-connect';
 
@@ -32,7 +33,6 @@ import { AxiosError } from 'axios';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
 import Toast from 'react-native-toast-message';
-import { formatHealthConnectDate } from '../utils';
 import { getAxiosInstance } from '../networking/axios-logger';
 
 async function pushRecordsToServer(
@@ -41,10 +41,7 @@ async function pushRecordsToServer(
     try {
         const axios = await getAxiosInstance();
 
-        const reffkey = await getItemAsync(REFF_KEY);
-
-        const secKey = CRC32.str(`${reffkey}-${await getItemAsync(TOKEN_KEY)}`);
-        const unsignedSecKey = secKey >>> 0;
+        const { reffkey, unsignedSecKey } = await getSecReffKey();
 
         const reqBody = {
             email: await getItemAsync(EMAIL_KEY),

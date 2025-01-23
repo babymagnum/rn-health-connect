@@ -1,13 +1,22 @@
 import { createContext, useContext, type PropsWithChildren } from 'react';
 import { useStorageState } from '../utils/hooks/useStorageState';
-import { BASE_URL_KEY, IS_LOGIN_KEY, TOKEN_KEY } from '../utils/constant';
-import { View } from 'react-native';
+import {
+    BASE_URL_KEY,
+    IS_LOGIN_KEY,
+    REFF_KEY,
+    TOKEN_KEY,
+} from '../utils/constant';
+import { Platform, View } from 'react-native';
+import { deleteItemAsync } from 'expo-secure-store';
+import Toast from 'react-native-toast-message';
+import HCGateway from '../utils/HCGateway';
 
 type TAuthContext = {
     isLogin: boolean | null;
     baseUrl: string | null;
     setIsLogin: (value: string | null) => Promise<void>;
     setBaseUrl: (value: string | null) => Promise<void>;
+    logout: (onSuccessLogout: () => void) => void;
 };
 
 const AuthContext = createContext<TAuthContext | null>(null);
@@ -41,6 +50,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
                 },
                 isLogin: isLogin === 'true',
                 baseUrl: baseUrl,
+                logout: async (onSuccessLogout: () => void) => {
+                    await deleteItemAsync(TOKEN_KEY);
+                    await deleteItemAsync(REFF_KEY);
+                    await setIsLogin(null);
+
+                    if (Platform.OS === 'android') {
+                        HCGateway.cancelPeriodicBackgroundWorker();
+                    }
+
+                    Toast.show({
+                        type: 'success',
+                        text1: 'Logged out successfully',
+                    });
+
+                    onSuccessLogout();
+                },
             }}
         >
             {children}

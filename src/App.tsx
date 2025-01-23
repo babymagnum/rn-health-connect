@@ -16,7 +16,7 @@ if (Platform.OS === 'android') {
 const queryClient = new QueryClient();
 
 export default function App() {
-    const [loaded] = useFonts({
+    const [loaded, error] = useFonts({
         Nunito900: require('../assets/fonts/Nunito-Black.ttf'),
         Nunito800: require('../assets/fonts/Nunito-ExtraBold.ttf'),
         Nunito700: require('../assets/fonts/Nunito-Bold.ttf'),
@@ -26,6 +26,10 @@ export default function App() {
         Nunito300: require('../assets/fonts/Nunito-Light.ttf'),
         Nunito200: require('../assets/fonts/Nunito-ExtraLight.ttf'),
     });
+
+    if (error) {
+        console.log(error);
+    }
 
     if (!loaded) {
         return <View />;

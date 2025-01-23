@@ -8,30 +8,32 @@ import {
     NativeModules,
     Platform,
 } from 'react-native';
-import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
 import {
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
+    NAME_KEY,
     NIK_KEY,
-    REFF_KEY,
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
-import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
+import { delay, getSecReffKey } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
 import HCGateway from '../../utils/HCGateway';
+import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
-import { useAuth } from '../AuthContext';
+import { getAxiosInstance } from '../../utils/networking/axios-logger';
+import { getItemAsync } from 'expo-secure-store';
+import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
 export default function useDashboard() {
-    const { setIsLogin } = useAuth();
     const [[_, lastSync], setLastSync] = useStorageState(LAST_SYNC_KEY);
     const [[__, taskDelay], setTaskDelay] = useStorageState(TASK_DELAY_KEY); // in minutes
     const [[___, nik]] = useStorageState(NIK_KEY);
     const [[____, email]] = useStorageState(EMAIL_KEY);
+    const [[_____, name]] = useStorageState(NAME_KEY);
 
     const { HealthKitManager } = NativeModules;
     const healthKitEmitter = new NativeEventEmitter(HealthKitManager);
@@ -42,22 +44,22 @@ export default function useDashboard() {
 
     const notificationListener = useRef<Notifications.Subscription>();
 
-    async function logout(onSuccessLogout: () => void) {
-        await deleteItemAsync(TOKEN_KEY);
-        await deleteItemAsync(REFF_KEY);
-        await setIsLogin(null);
+    const eventQuery = useQuery({
+        queryKey: ['event'],
+        queryFn: async () => {
+            const { reffkey, unsignedSecKey } = await getSecReffKey();
+            const axios = await getAxiosInstance();
 
-        if (Platform.OS === 'android') {
-            HCGateway.cancelPeriodicBackgroundWorker();
-        }
-
-        Toast.show({
-            type: 'success',
-            text1: 'Logged out successfully',
-        });
-
-        onSuccessLogout();
-    }
+            return (
+                await axios.post<TEventResponse>('/getcurrentevent', {
+                    withRank: true,
+                    seckey: unsignedSecKey,
+                    reffkey: reffkey,
+                    withinfo: true,
+                })
+            ).data;
+        },
+    });
 
     useEffect(() => {
         // Start observing
@@ -93,6 +95,15 @@ export default function useDashboard() {
 
             HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay));
         }
+
+        async function printData() {
+            const { reffkey, unsignedSecKey } = await getSecReffKey();
+            console.log(`TOKEN: ${await getItemAsync(TOKEN_KEY)}`);
+            console.log(`reffkey: ${reffkey}`);
+            console.log(`seckey: ${unsignedSecKey}`);
+        }
+
+        printData();
 
         if (Platform.OS === 'android') {
             initWorkManager();
@@ -185,8 +196,9 @@ export default function useDashboard() {
         setTaskDelay,
         lastSync,
         setLastSync,
-        logout,
         nik,
         email,
+        eventQuery,
+        name,
     } as const;
 }

@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { debounceTextChange, delay } from '../../utils/utils';
 
+import { CommonActions } from '@react-navigation/native';
 import { DEFAULT_BASE_URL } from '../../utils/constant';
 import DropdownMenu from '../../component/DropdownMenu';
 import HCGateway from '../../utils/HCGateway';
@@ -21,7 +22,7 @@ interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Setting'> {}
 
 export default function SettingPage({ navigation }: LoginProps) {
-    const { setBaseUrl, baseUrl, isLogin } = useAuth();
+    const { setBaseUrl, baseUrl, isLogin, logout } = useAuth();
     const {
         debounceTimeout,
         taskDelay,
@@ -77,7 +78,13 @@ export default function SettingPage({ navigation }: LoginProps) {
                 </>
             )}
 
-            <Text style={{ marginTop: 8 }}>
+            <Text
+                style={{
+                    fontFamily: 'Nunito400',
+                    fontSize: 14,
+                    color: '#263238',
+                }}
+            >
                 Push Data Periodic (in minutes)
             </Text>
             <DropdownMenu
@@ -109,6 +116,44 @@ export default function SettingPage({ navigation }: LoginProps) {
                 handleClose={() => setDropdownVisible(false)}
                 handleOpen={() => setDropdownVisible(true)}
             />
+
+            <TouchableOpacity
+                onPress={() =>
+                    logout(() => {
+                        navigation.dispatch(
+                            CommonActions.reset({
+                                index: 0,
+                                routes: [{ name: 'Login' }],
+                            })
+                        );
+                    })
+                }
+                style={{ marginTop: 14 }}
+            >
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        height: 50,
+                        paddingHorizontal: 16,
+                        width: '100%',
+                        backgroundColor: '#B33B3B',
+                        borderRadius: 6,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <Text
+                        style={{
+                            fontSize: 18,
+                            color: '#fff',
+                            textAlign: 'center',
+                            fontFamily: 'Nunito700',
+                        }}
+                    >
+                        Logout
+                    </Text>
+                </View>
+            </TouchableOpacity>
         </View>
     );
 }
@@ -128,7 +173,8 @@ const DropDownChildren = ({
                     <Text
                         style={{
                             fontSize: 14,
-                            fontWeight: '500',
+                            fontFamily: 'Nunito400',
+                            color: '#263238',
                             borderBottomColor: '#00000040',
                             borderBottomWidth:
                                 index === delayList.length - 1 ? 0 : 1,
@@ -158,7 +204,15 @@ const DropDownTrigger = ({ taskDelay }: { taskDelay: string }) => {
                 paddingHorizontal: 16,
             }}
         >
-            <Text>{taskDelay}</Text>
+            <Text
+                style={{
+                    fontFamily: 'Nunito500',
+                    fontSize: 16,
+                    color: '#263238',
+                }}
+            >
+                {taskDelay}
+            </Text>
         </View>
     );
 };
