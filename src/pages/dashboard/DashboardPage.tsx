@@ -53,7 +53,15 @@ export default function DashboardPage({ navigation }: DashboardProps) {
         <ScrollView
             contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10 }}
         >
-            <Text style={{ fontSize: 16, marginVertical: 10 }}>NIK: {nik}</Text>
+            <Text
+                style={{
+                    fontSize: 16,
+                    fontFamily: 'Nunito700',
+                    marginVertical: 10,
+                }}
+            >
+                NIK: {nik}
+            </Text>
             <Text style={{ fontSize: 16, marginVertical: 10 }}>
                 Email: {email}
             </Text>
