@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
+import AppleHealthKit, { HealthKitPermissions } from 'react-native-health';
 import {
     EMAIL_KEY,
     NIK_KEY,
@@ -7,6 +8,7 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
+import { NativeModules, Platform } from 'react-native';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { initialize, requestPermission } from 'react-native-health-connect';
 import { useEffect, useState } from 'react';
@@ -15,7 +17,6 @@ import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Platform } from 'react-native';
 import { RootStackParamList } from '../../../type';
 import { TLoginForm } from './types/LoginForm';
 import Toast from 'react-native-toast-message';
@@ -31,7 +32,12 @@ export default function useLogin(
         undefined
     >
 ) {
+    const { HealthKitManager } = NativeModules;
+    const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
+    const [iosHealthPermission, setIosHealthPermission] = useState(false);
+    const [androidHealthPermission, setAndroidHealthPermission] =
+        useState(false);
     const [isNikValid, setIsNikValid] = useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
@@ -141,6 +147,15 @@ export default function useLogin(
     }
 
     useEffect(() => {
+        async function requestHealthPermissions() {
+            try {
+                const response = await HealthKitManager.requestPermissions();
+                console.log(`Native Permissions granted: ${response}`);
+            } catch (error) {
+                console.error('Error requesting permissions:', error);
+            }
+        }
+
         async function allowsNotificationsAsync() {
             const permissionStatus = await Notifications.getPermissionsAsync();
 
@@ -170,7 +185,7 @@ export default function useLogin(
                 { accessType: 'read', recordType: 'Weight' },
             ]);
 
-            console.log(grantedPermissions);
+            setAndroidHealthPermission(grantedPermissions.length >= 8);
 
             if (grantedPermissions.length < 8) {
                 Toast.show({
@@ -181,15 +196,44 @@ export default function useLogin(
             }
         };
 
-        async function askForPermission() {
-            await askForHealthConnectPermissions();
+        const askForHealthConnectPermissionsIOS = () => {
+            const permissions: HealthKitPermissions = {
+                permissions: {
+                    read: [
+                        Permissions.BodyTemperature,
+                        Permissions.DistanceWalkingRunning,
+                        Permissions.HeartRate,
+                        Permissions.Height,
+                        Permissions.RunningSpeed,
+                        Permissions.Steps,
+                        Permissions.StepCount,
+                        Permissions.Weight,
+                    ],
+                    write: [],
+                },
+            };
+
+            AppleHealthKit.initHealthKit(permissions, (err) => {
+                if (err) {
+                    console.log('Error getting permissions, err: ', err);
+                    return;
+                }
+
+                setIosHealthPermission(true);
+            });
+        };
+
+        if (Platform.OS === 'android') {
+            askForHealthConnectPermissions();
+        }
+
+        if (Platform.OS === 'ios') {
+            askForHealthConnectPermissionsIOS();
+
+            requestHealthPermissions();
         }
 
         allowsNotificationsAsync();
-
-        if (Platform.OS === 'android') {
-            askForPermission();
-        }
     }, []);
 
     return {

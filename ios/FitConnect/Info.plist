@@ -54,6 +54,11 @@
     <string>Allow $(PRODUCT_NAME) to check health info</string>
     <key>NSHealthUpdateUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to update health info</string>
+    <key>UIBackgroundModes</key>
+    <array>
+      <string>processing</string>
+      <string>fetch</string>
+    </array>
     <key>UILaunchStoryboardName</key>
     <string>SplashScreen</string>
     <key>UIRequiredDeviceCapabilities</key>
