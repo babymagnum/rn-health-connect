@@ -8,6 +8,7 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
+import { NativeModules, Platform } from 'react-native';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { initialize, requestPermission } from 'react-native-health-connect';
 import { useEffect, useState } from 'react';
@@ -16,7 +17,6 @@ import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Platform } from 'react-native';
 import { RootStackParamList } from '../../../type';
 import { TLoginForm } from './types/LoginForm';
 import Toast from 'react-native-toast-message';
@@ -32,6 +32,7 @@ export default function useLogin(
         undefined
     >
 ) {
+    const { HealthKitManager } = NativeModules;
     const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
     const [iosHealthPermission, setIosHealthPermission] = useState(false);
@@ -146,6 +147,15 @@ export default function useLogin(
     }
 
     useEffect(() => {
+        async function requestHealthPermissions() {
+            try {
+                const response = await HealthKitManager.requestPermissions();
+                console.log(`Native Permissions granted: ${response}`);
+            } catch (error) {
+                console.error('Error requesting permissions:', error);
+            }
+        }
+
         async function allowsNotificationsAsync() {
             const permissionStatus = await Notifications.getPermissionsAsync();
 
@@ -215,8 +225,12 @@ export default function useLogin(
 
         if (Platform.OS === 'android') {
             askForHealthConnectPermissions();
-        } else if (Platform.OS === 'ios') {
+        }
+
+        if (Platform.OS === 'ios') {
             askForHealthConnectPermissionsIOS();
+
+            requestHealthPermissions();
         }
 
         allowsNotificationsAsync();
