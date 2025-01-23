@@ -1,20 +1,19 @@
-import * as CRC32 from 'crc-32';
 import * as Notifications from 'expo-notifications';
 
+import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
 import {
     BODY_TEMP_LAST_SYNC_KEY,
     DISTANCE_LAST_SYNC_KEY,
     EMAIL_KEY,
     ERROR_HCGATEWAY_IDENTIFIER,
+    ERROR_SYNC_KEY,
     HCGATEWAY_IDENTIFIER,
     HEART_RATE_LAST_SYNC_KEY,
     HEIGHT_LAST_SYNC_KEY,
     LAST_SYNC_KEY,
-    REFF_KEY,
     SPEED_LAST_SYNC_KEY,
     STEPS_CADENCE_LAST_SYNC_KEY,
     STEPS_LAST_SYNC_KEY,
-    TOKEN_KEY,
     WEIGHT_LAST_SYNC_KEY,
 } from '../constant';
 import {
@@ -26,14 +25,34 @@ import {
     Temperature,
 } from 'react-native-health-connect/lib/typescript/types/base.types';
 import { formatHealthConnectDate, getSecReffKey } from '../utils';
+import {
+    getBodyTemperature,
+    getDistance,
+    getHeartRate,
+    getHeight,
+    getStepCount,
+    getWeight,
+} from './ios-hc-functions';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { initialize, readRecords } from 'react-native-health-connect';
 
 import { AxiosError } from 'axios';
+import { Platform } from 'react-native';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../networking/axios-logger';
+
+const recordTypes = [
+    'BodyTemperature',
+    'Distance',
+    'HeartRate',
+    'Height',
+    'Speed',
+    'Steps',
+    'StepsCadence',
+    'Weight',
+] as const;
 
 async function pushRecordsToServer(
     records: TDataRecords[]
@@ -63,6 +82,8 @@ async function pushRecordsToServer(
             _error = error.message;
         }
 
+        _error.length > 0 && (await setItemAsync(ERROR_SYNC_KEY, _error));
+
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'FitConnect Sync',
@@ -91,7 +112,7 @@ async function showNotificationSyncProgress(title: string, message: string) {
 async function getLastSync(type: string): Promise<string> {
     let lastSync = '';
 
-    const defaultDate = new Date(
+    let defaultDate = new Date(
         new Date().setUTCHours(
             new Date().getUTCHours() - new Date().getHours(), // hours
             0, // minutes
@@ -99,6 +120,14 @@ async function getLastSync(type: string): Promise<string> {
             0 // ms
         )
     ).toISOString();
+
+    if (Platform.OS === 'ios') {
+        const timeZoneOffset = new Date().getTimezoneOffset() / -60;
+
+        defaultDate = new Date(
+            new Date().setHours(timeZoneOffset, 0, 0, 0)
+        ).toISOString();
+    }
 
     switch (type) {
         case 'BodyTemperature':
@@ -183,16 +212,6 @@ export async function sync() {
     });
 
     let succesfullyInsertedRecords = 0;
-    let recordTypes = [
-        'BodyTemperature',
-        'Distance',
-        'HeartRate',
-        'Height',
-        'Speed',
-        'Steps',
-        'StepsCadence',
-        'Weight',
-    ] as const;
 
     for (let i = 0; i < recordTypes.length; i++) {
         let records;
@@ -366,12 +385,7 @@ export async function sync() {
         if (dataRecords.length > 0) {
             const result = await pushRecordsToServer(dataRecords);
 
-            await setItemAsync(
-                LAST_SYNC_KEY,
-                `${
-                    result?.message ?? 'Failed push to server'
-                } at ${new Date().toLocaleString()}`
-            );
+            await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
 
             succesfullyInsertedRecords += result?.insertedrecords ?? 0;
 
@@ -389,5 +403,56 @@ export async function sync() {
                     : `Successfully synced ${succesfullyInsertedRecords} records at ${new Date().toLocaleString()}`
             );
         }
+    }
+}
+
+export async function syncIos() {
+    if (!AppleHealthKit.isAvailable) return;
+
+    const timeZoneOffset = new Date().getTimezoneOffset() / -60;
+
+    for (let i = 0; i < recordTypes.length; i++) {
+        const _lastSync = await getLastSync(recordTypes[i]);
+
+        const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
+
+        const options: HealthInputOptions = {
+            startDate: _lastSync,
+            date: new Date(
+                new Date().setHours(new Date().getHours() + timeZoneOffset)
+            ).toISOString(),
+        };
+
+        switch (recordTypes[i]) {
+            case 'Steps':
+                getStepCount(options, recordType, (stepCount) =>
+                    console.log(stepCount)
+                );
+                break;
+            case 'BodyTemperature':
+                getBodyTemperature(options, recordType, (bodyTemperature) =>
+                    console.log(bodyTemperature)
+                );
+            case 'Distance':
+                getDistance(options, recordType, (distance) =>
+                    console.log(distance)
+                );
+                break;
+            case 'HeartRate':
+                getHeartRate(options, recordType, (heartRate) =>
+                    console.log(heartRate)
+                );
+                break;
+            case 'Height':
+                getHeight(options, recordType, (height) => console.log(height));
+                break;
+            case 'Weight':
+                getWeight(options, recordType, (weight) => console.log(weight));
+                break;
+            default:
+                break;
+        }
+
+        setItemAsync(LAST_SYNC_KEY, new Date().toLocaleDateString());
     }
 }
