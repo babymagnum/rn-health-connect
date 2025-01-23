@@ -19,7 +19,8 @@
           }
         }
       ],
-      "react-native-health"
+      "react-native-health",
+      "expo-font"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

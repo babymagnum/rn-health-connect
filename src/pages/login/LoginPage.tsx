@@ -27,6 +27,9 @@ export default function LoginPage({ navigation }: LoginProps) {
             headerShown: true,
             title: 'Login',
             headerTintColor: '#fff',
+            headerTitleStyle: {
+                fontFamily: 'Nunito700',
+            },
             headerStyle: {
                 backgroundColor: '#64AE67',
             },
@@ -119,6 +122,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                             color: '#fff',
                             fontWeight: '600',
                             fontSize: 16,
+                            fontFamily: 'Nunito700',
                         }}
                     >
                         Login
@@ -136,5 +140,6 @@ const styles = StyleSheet.create({
         borderRadius: 6,
         fontSize: 16,
         paddingHorizontal: 16,
+        fontFamily: 'Nunito500',
     },
 });
