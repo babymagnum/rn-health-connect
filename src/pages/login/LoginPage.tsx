@@ -1,4 +1,5 @@
 import {
+    Image,
     Platform,
     ScrollView,
     StyleSheet,
@@ -26,14 +27,14 @@ export default function LoginPage({ navigation }: LoginProps) {
         navigation.setOptions({
             headerShown: true,
             title: 'Login',
-            headerTintColor: '#fff',
+            headerTintColor: '#263238',
             headerTitleStyle: {
-                fontFamily: 'Nunito700',
+                fontFamily: 'Nunito500',
             },
             headerStyle: {
-                backgroundColor: '#64AE67',
+                backgroundColor: '#E0EFE1',
             },
-            statusBarStyle: Platform.OS === 'android' ? 'light' : undefined,
+            // statusBarStyle: Platform.OS === 'android' ? 'light' : undefined,
             statusBarTranslucent: true,
             statusBarBackgroundColor: '#00000040',
             headerTitleAlign: 'center',
@@ -48,7 +49,10 @@ export default function LoginPage({ navigation }: LoginProps) {
                     <TouchableOpacity
                         onPress={() => navigation.navigate('Setting')}
                     >
-                        <Ionicons name='settings' size={20} color='#fff' />
+                        <Image
+                            source={require('../../../assets/icons/gear.png')}
+                            style={{ width: 18, height: 18, marginTop: 8 }}
+                        />
                     </TouchableOpacity>
                 </View>
             ),
@@ -96,6 +100,12 @@ export default function LoginPage({ navigation }: LoginProps) {
                         },
                         placeholderTextStyle: {
                             marginTop: 8,
+                            fontFamily: 'Nunito500',
+                            fontSize: 28,
+                        },
+                        pinCodeTextStyle: {
+                            fontFamily: 'Nunito500',
+                            fontSize: 28,
                         },
                         pinCodeContainerStyle: {
                             flex: 1,

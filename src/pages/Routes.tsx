@@ -15,16 +15,26 @@ export default function Route() {
             initialRouteName={isLogin ?? false ? 'Dashboard' : 'Login'}
         >
             <Stack.Screen name='Login' component={LoginPage} />
-            <Stack.Screen name='Dashboard' component={DashboardPage} />
+            <Stack.Screen
+                name='Dashboard'
+                component={DashboardPage}
+                options={{ headerShown: false }}
+            />
             <Stack.Screen
                 name='Setting'
                 component={SettingPage}
                 options={{
                     headerShown: true,
                     title: 'Setting',
-                    headerTintColor: '#fff',
+                    headerTintColor: '#263238',
+                    headerTitleStyle: {
+                        fontFamily: 'Nunito500',
+                    },
+                    headerBackTitleStyle: {
+                        fontFamily: 'Nunito500',
+                    },
                     headerStyle: {
-                        backgroundColor: '#64AE67',
+                        backgroundColor: '#E0EFE1',
                     },
                     statusBarTranslucent: true,
                     statusBarBackgroundColor: '#00000040',

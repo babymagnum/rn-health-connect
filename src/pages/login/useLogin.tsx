@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import AppleHealthKit, { HealthKitPermissions } from 'react-native-health';
 import {
     EMAIL_KEY,
+    NAME_KEY,
     NIK_KEY,
     REFF_KEY,
     TASK_DELAY_KEY,
@@ -55,6 +56,7 @@ export default function useLogin(
         },
         onSuccess: async (response) => {
             await setItemAsync(TOKEN_KEY, response?.data?.token ?? '');
+            await setItemAsync(NAME_KEY, response?.data?.name ?? '');
 
             Toast.show({
                 type: 'success',

@@ -78,7 +78,7 @@ class HealthKitManager: RCTEventEmitter {
      }
      
      // Notify React Native
-     self?.sendEvent(withName: "StepCountUpdated", body: ["message": "Step count data updated"])
+     self?.sendEvent(withName: "StepCountUpdated", body: ["message": "Step count data updated!! Push to server!!12345"])
      completionHandler()
    }
    

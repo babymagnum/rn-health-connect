@@ -6,6 +6,7 @@ export const NIK_KEY = 'nik';
 export const EMAIL_KEY = 'email';
 export const REFF_KEY = 'reff';
 export const TOKEN_KEY = 'token';
+export const NAME_KEY = 'name';
 export const IS_LOGIN_KEY = 'isLogin';
 export const REFRESH_TOKEN_KEY = 'refreshToken';
 export const TASK_DELAY_KEY = 'taskDelay';

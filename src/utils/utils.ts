@@ -1,3 +1,9 @@
+import * as CRC32 from 'crc-32';
+
+import { REFF_KEY, TOKEN_KEY } from './constant';
+
+import { getItemAsync } from 'expo-secure-store';
+
 type TDebounceTextChange = {
     ref: React.MutableRefObject<NodeJS.Timeout | null>;
     debounceTime?: number;
@@ -21,6 +27,35 @@ export function formatHealthConnectDate(dateString: string): string {
 
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
+
+export const formatDate = (dateString: string) => {
+    // Parse the input date string
+    const date = new Date(dateString);
+
+    // Define month names
+    const months = [
+        'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember',
+    ];
+
+    // Extract day, month, and year
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+
+    // Return formatted date
+    return `${day} ${month} ${year}`;
+};
 
 export function debounceTextChange({
     ref,
@@ -69,4 +104,13 @@ export function isValidJSON(response: string): boolean {
     } catch {
         return false;
     }
+}
+
+export async function getSecReffKey() {
+    const reffkey = await getItemAsync(REFF_KEY);
+
+    const secKey = CRC32.str(`${reffkey}-${await getItemAsync(TOKEN_KEY)}`);
+    const unsignedSecKey = secKey >>> 0;
+
+    return { reffkey, unsignedSecKey } as const;
 }
