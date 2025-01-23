@@ -1,12 +1,14 @@
 import {
     Dimensions,
     Image,
+    Platform,
     SafeAreaView,
     Text,
     TouchableOpacity,
     View,
     useWindowDimensions,
 } from 'react-native';
+import { sync, syncIos } from '../../utils/services/hc-services';
 
 import CustomError from '../../component/CustomError';
 import EventLoading from './component/EventLoading';
@@ -14,7 +16,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../type';
 import UserInfoLoading from './component/UserInfoLoading';
 import { formatDate } from '../../utils/utils';
-import { sync } from '../../utils/services/hc-services';
 import useDashboard from './useDashboard';
 
 interface DashboardProps
@@ -231,7 +232,17 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             Last updated data at {lastSync}
                         </Text>
 
-                        <TouchableOpacity onPress={async () => sync()}>
+                        <TouchableOpacity
+                            onPress={async () => {
+                                if (Platform.OS === 'android') {
+                                    sync();
+                                }
+
+                                if (Platform.OS === 'ios') {
+                                    syncIos();
+                                }
+                            }}
+                        >
                             <View
                                 style={{
                                     flexDirection: 'row',

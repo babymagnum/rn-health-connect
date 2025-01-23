@@ -33,7 +33,6 @@ export default function useLogin(
         undefined
     >
 ) {
-    const { HealthKitManager } = NativeModules;
     const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
     const [iosHealthPermission, setIosHealthPermission] = useState(false);
@@ -137,6 +136,14 @@ export default function useLogin(
             return;
         }
 
+        if (!iosHealthPermission) {
+            Toast.show({
+                type: 'error',
+                text1: 'Health permissions not granted yet!',
+            });
+            return;
+        }
+
         if (getOtpMutate.isPending) return;
 
         Toast.show({
@@ -149,15 +156,6 @@ export default function useLogin(
     }
 
     useEffect(() => {
-        async function requestHealthPermissions() {
-            try {
-                const response = await HealthKitManager.requestPermissions();
-                console.log(`Native Permissions granted: ${response}`);
-            } catch (error) {
-                console.error('Error requesting permissions:', error);
-            }
-        }
-
         async function allowsNotificationsAsync() {
             const permissionStatus = await Notifications.getPermissionsAsync();
 
@@ -232,7 +230,7 @@ export default function useLogin(
         if (Platform.OS === 'ios') {
             askForHealthConnectPermissionsIOS();
 
-            requestHealthPermissions();
+            // requestHealthPermissions();
         }
 
         allowsNotificationsAsync();
