@@ -34,7 +34,11 @@ import {
     getWeight,
 } from './ios-hc-functions';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
-import { initialize, readRecords } from 'react-native-health-connect';
+import {
+    initialize,
+    insertRecords,
+    readRecords,
+} from 'react-native-health-connect';
 
 import { AxiosError } from 'axios';
 import { Platform } from 'react-native';
@@ -169,9 +173,17 @@ async function getLastSync(type: string): Promise<string> {
 }
 
 async function setLastSync(type: string) {
-    const date = new Date(
+    let date = new Date(
         new Date().setUTCHours(new Date().getUTCHours() - 1)
     ).toISOString();
+
+    // different logic for ios local time
+    if (Platform.OS === 'ios') {
+        const timeZone = new Date().getTimezoneOffset() / -60;
+        date = new Date(
+            new Date().setHours(new Date().getHours() + timeZone - 1)
+        ).toISOString();
+    }
 
     switch (type) {
         case 'BodyTemperature':
@@ -406,10 +418,30 @@ export async function sync() {
     }
 }
 
+async function wrapperPushRecordsToServerIos(
+    records: TDataRecords[],
+    i: number
+) {
+    if (records.length === 0) return 0;
+
+    const result = await pushRecordsToServer(records);
+
+    await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
+
+    // only if the push data success, set the [LAST_SYNC_KEY] for every type
+    if (result) {
+        await setLastSync(recordTypes[i]);
+    }
+
+    return result?.insertedrecords ?? 0;
+}
+
 export async function syncIos() {
     if (!AppleHealthKit.isAvailable) return;
 
     const timeZoneOffset = new Date().getTimezoneOffset() / -60;
+
+    let insertedRecords = 0;
 
     for (let i = 0; i < recordTypes.length; i++) {
         const _lastSync = await getLastSync(recordTypes[i]);
@@ -425,34 +457,71 @@ export async function syncIos() {
 
         switch (recordTypes[i]) {
             case 'Steps':
-                getStepCount(options, recordType, (stepCount) =>
-                    console.log(stepCount)
-                );
+                getStepCount(options, recordType, async (stepCount) => {
+                    if ((stepCount.valnum ?? 0) === 0) return;
+
+                    const data = await wrapperPushRecordsToServerIos(
+                        [stepCount],
+                        i
+                    );
+                    insertedRecords += data;
+                });
                 break;
             case 'BodyTemperature':
-                getBodyTemperature(options, recordType, (bodyTemperature) =>
-                    console.log(bodyTemperature)
+                getBodyTemperature(
+                    options,
+                    recordType,
+                    async (bodyTemperature) => {
+                        const data = await wrapperPushRecordsToServerIos(
+                            bodyTemperature,
+                            i
+                        );
+                        insertedRecords += data;
+                    }
                 );
             case 'Distance':
-                getDistance(options, recordType, (distance) =>
-                    console.log(distance)
-                );
+                getDistance(options, recordType, async (distance) => {
+                    if ((distance.valnum ?? 0) === 0) return;
+
+                    const data = await wrapperPushRecordsToServerIos(
+                        [distance],
+                        i
+                    );
+                    insertedRecords += data;
+                });
                 break;
             case 'HeartRate':
-                getHeartRate(options, recordType, (heartRate) =>
-                    console.log(heartRate)
-                );
+                getHeartRate(options, recordType, async (heartRate) => {
+                    const data = await wrapperPushRecordsToServerIos(
+                        heartRate,
+                        i
+                    );
+                    insertedRecords += data;
+                });
                 break;
             case 'Height':
-                getHeight(options, recordType, (height) => console.log(height));
+                getHeight(options, recordType, async (height) => {
+                    const data = await wrapperPushRecordsToServerIos(height, i);
+                    insertedRecords += data;
+                });
                 break;
             case 'Weight':
-                getWeight(options, recordType, (weight) => console.log(weight));
+                getWeight(options, recordType, async (weight) => {
+                    const data = await wrapperPushRecordsToServerIos(weight, i);
+                    insertedRecords += data;
+                });
                 break;
             default:
                 break;
         }
 
-        setItemAsync(LAST_SYNC_KEY, new Date().toLocaleDateString());
+        if (i === recordTypes.length - 1) {
+            await showNotificationSyncProgress(
+                'FitConnect Sync',
+                insertedRecords === 0
+                    ? 'No records to sync!'
+                    : `Successfully synced ${insertedRecords} records at ${new Date().toLocaleString()}`
+            );
+        }
     }
 }

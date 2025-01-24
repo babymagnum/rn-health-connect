@@ -7,21 +7,26 @@ import {
     View,
     useWindowDimensions,
 } from 'react-native';
+import React, { useState } from 'react';
+import { delay, formatDate } from '../../utils/utils';
 import { sync, syncIos } from '../../utils/services/hc-services';
 
+import { CommonActions } from '@react-navigation/native';
 import CustomError from '../../component/CustomError';
+import DropdownMenu from '../../component/DropdownMenu';
 import EventLoading from './component/EventLoading';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React from 'react';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { formatDate } from '../../utils/utils';
+import { useAuth } from '../AuthContext';
 import useDashboard from './useDashboard';
 
 interface DashboardProps
     extends NativeStackScreenProps<RootStackParamList, 'Dashboard'> {}
 
 export default function DashboardPage({ navigation }: DashboardProps) {
+    const { logout } = useAuth();
+    const [dropdownVisible, setDropdownVisible] = useState(false);
     const { lastSync, nik, email, name, eventQuery: event } = useDashboard();
     const { fontScale } = useWindowDimensions();
     const screen = Dimensions.get('screen');
@@ -40,7 +45,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 resizeMode='contain'
                 style={{
                     width: screen.width,
-                    height: screen.height * 0.19,
+                    height: screen.height * 0.195,
                     position: 'relative',
                     resizeMode: 'stretch',
                     zIndex: 0,
@@ -68,7 +73,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             flexDirection: 'row',
                             justifyContent: 'flex-start',
                             paddingHorizontal: 16,
-                            paddingTop: screen.width * 0.03,
+                            paddingTop: screen.width * 0.025,
                         }}
                     >
                         <View
@@ -106,14 +111,85 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             </Text>
                         </View>
 
-                        <TouchableOpacity
-                            onPress={() => navigation.navigate('Setting')}
-                        >
-                            <Image
-                                source={require('../../../assets/icons/gear.png')}
-                                style={{ width: 20, height: 20, marginTop: 8 }}
-                            />
-                        </TouchableOpacity>
+                        <DropdownMenu
+                            rightPosition={16}
+                            visible={dropdownVisible}
+                            handleClose={() => setDropdownVisible(false)}
+                            handleOpen={() => setDropdownVisible(true)}
+                            trigger={
+                                <Image
+                                    source={require('../../../assets/icons/gear.png')}
+                                    style={{
+                                        width: 20,
+                                        height: 20,
+                                        marginTop: 8,
+                                    }}
+                                />
+                            }
+                            children={
+                                <View
+                                    style={{
+                                        flexDirection: 'column',
+                                    }}
+                                >
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            navigation.navigate('Setting');
+                                            setDropdownVisible(false);
+                                        }}
+                                    >
+                                        <Text
+                                            style={{
+                                                fontFamily: 'Nunito500',
+                                                fontSize: 16,
+                                                color: '#263238',
+                                                paddingVertical: 8,
+                                                paddingHorizontal: 14,
+                                            }}
+                                        >
+                                            Setting
+                                        </Text>
+                                    </TouchableOpacity>
+                                    <View
+                                        style={{
+                                            height: 1,
+                                            width: '100%',
+                                            backgroundColor: '#E6E6E6',
+                                        }}
+                                    />
+                                    <TouchableOpacity
+                                        onPress={async () => {
+                                            setDropdownVisible(false);
+
+                                            await delay(400);
+
+                                            logout(() => {
+                                                navigation.dispatch(
+                                                    CommonActions.reset({
+                                                        index: 0,
+                                                        routes: [
+                                                            { name: 'Login' },
+                                                        ],
+                                                    })
+                                                );
+                                            });
+                                        }}
+                                    >
+                                        <Text
+                                            style={{
+                                                paddingVertical: 8,
+                                                paddingHorizontal: 14,
+                                                fontFamily: 'Nunito500',
+                                                fontSize: 16,
+                                                color: '#B33B3B',
+                                            }}
+                                        >
+                                            Logout
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                            }
+                        />
                     </View>
 
                     {/* mid content */}
@@ -206,37 +282,39 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                         )}
 
                         {/* no event */}
-                        {!event.isLoading && !event.data?.event && (
-                            <>
-                                <Image
-                                    source={require('../../../assets/icons/no-event.png')}
-                                    resizeMode='contain'
-                                    style={{
-                                        width: screen.width * 0.75,
-                                        height: screen.height * 0.45,
-                                    }}
-                                />
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito700',
-                                        fontSize: 20,
-                                        color: '#263238',
-                                        marginTop: 12,
-                                    }}
-                                >
-                                    {event.data?.title ?? ''}
-                                </Text>
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito400',
-                                        fontSize: 14,
-                                        color: '#263238',
-                                    }}
-                                >
-                                    {event.data?.subtitle ?? ''}
-                                </Text>
-                            </>
-                        )}
+                        {!event.isLoading &&
+                            !event.isError &&
+                            !event.data?.event && (
+                                <>
+                                    <Image
+                                        source={require('../../../assets/icons/no-event.png')}
+                                        resizeMode='contain'
+                                        style={{
+                                            width: screen.width * 0.75,
+                                            height: screen.height * 0.45,
+                                        }}
+                                    />
+                                    <Text
+                                        style={{
+                                            fontFamily: 'Nunito700',
+                                            fontSize: 20,
+                                            color: '#263238',
+                                            marginTop: 12,
+                                        }}
+                                    >
+                                        {event.data?.title ?? ''}
+                                    </Text>
+                                    <Text
+                                        style={{
+                                            fontFamily: 'Nunito400',
+                                            fontSize: 14,
+                                            color: '#263238',
+                                        }}
+                                    >
+                                        {event.data?.subtitle ?? ''}
+                                    </Text>
+                                </>
+                            )}
                     </View>
 
                     {/* bottom */}

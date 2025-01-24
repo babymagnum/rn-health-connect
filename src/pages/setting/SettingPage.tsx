@@ -7,7 +7,6 @@ import {
 } from 'react-native';
 import { debounceTextChange, delay } from '../../utils/utils';
 
-import { CommonActions } from '@react-navigation/native';
 import { DEFAULT_BASE_URL } from '../../utils/constant';
 import DropdownMenu from '../../component/DropdownMenu';
 import HCGateway from '../../utils/HCGateway';
@@ -22,7 +21,7 @@ interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Setting'> {}
 
 export default function SettingPage({ navigation }: LoginProps) {
-    const { setBaseUrl, baseUrl, isLogin, logout } = useAuth();
+    const { setBaseUrl, baseUrl, isLogin } = useAuth();
     const {
         debounceTimeout,
         taskDelay,
@@ -98,6 +97,7 @@ export default function SettingPage({ navigation }: LoginProps) {
                 Push Data Periodic (in minutes)
             </Text>
             <DropdownMenu
+                leftPosition={16}
                 trigger={<DropDownTrigger taskDelay={taskDelay ?? '60'} />}
                 children={
                     <DropDownChildren
@@ -126,46 +126,6 @@ export default function SettingPage({ navigation }: LoginProps) {
                 handleClose={() => setDropdownVisible(false)}
                 handleOpen={() => setDropdownVisible(true)}
             />
-
-            {isLogin && (
-                <TouchableOpacity
-                    onPress={() =>
-                        logout(() => {
-                            navigation.dispatch(
-                                CommonActions.reset({
-                                    index: 0,
-                                    routes: [{ name: 'Login' }],
-                                })
-                            );
-                        })
-                    }
-                    style={{ marginTop: 14 }}
-                >
-                    <View
-                        style={{
-                            flexDirection: 'row',
-                            height: 50,
-                            paddingHorizontal: 16,
-                            width: '100%',
-                            backgroundColor: '#B33B3B',
-                            borderRadius: 6,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <Text
-                            style={{
-                                fontSize: 18,
-                                color: '#fff',
-                                textAlign: 'center',
-                                fontFamily: 'Nunito700',
-                            }}
-                        >
-                            Logout
-                        </Text>
-                    </View>
-                </TouchableOpacity>
-            )}
         </View>
     );
 }
