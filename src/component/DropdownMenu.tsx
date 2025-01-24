@@ -1,5 +1,6 @@
 import {
     Modal,
+    Platform,
     StyleSheet,
     TouchableWithoutFeedback,
     View,
@@ -40,7 +41,7 @@ export default function DropdownMenu({
             triggerRef.current.measure((fx, fy, width, height, px, py) => {
                 setPosition({
                     x: px,
-                    y: py + height,
+                    y: py,
                     width: width,
                     height: height,
                 });
@@ -66,7 +67,11 @@ export default function DropdownMenu({
                                 style={[
                                     styles.menu,
                                     {
-                                        top: position.y + 4,
+                                        top:
+                                            (Platform.OS === 'android'
+                                                ? position.y
+                                                : position.y +
+                                                  position.height) + 4,
                                         left: rightPosition
                                             ? undefined
                                             : leftPosition ??
