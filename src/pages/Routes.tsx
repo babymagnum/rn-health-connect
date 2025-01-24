@@ -18,7 +18,11 @@ export default function Route() {
             <Stack.Screen
                 name='Dashboard'
                 component={DashboardPage}
-                options={{ headerShown: false }}
+                options={{
+                    headerShown: false,
+                    statusBarTranslucent: true,
+                    statusBarBackgroundColor: '#00000040',
+                }}
             />
             <Stack.Screen
                 name='Setting'

@@ -9,6 +9,7 @@ import {
     NIK_KEY,
     TASK_DELAY_KEY,
 } from '../../utils/constant';
+import { delay, getSecReffKey } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
 import HCGateway from '../../utils/HCGateway';
@@ -16,13 +17,12 @@ import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { getItemAsync } from 'expo-secure-store';
-import { getSecReffKey } from '../../utils/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
 export default function useDashboard() {
     const [[_, lastSync], setLastSync] = useStorageState(LAST_SYNC_KEY);
-    const [[__, taskDelay], setTaskDelay] = useStorageState(TASK_DELAY_KEY); // in minutes
+    const [[__, taskDelay], setTaskDelay] = useStorageState(TASK_DELAY_KEY);
     const [[___, nik]] = useStorageState(NIK_KEY);
     const [[____, email]] = useStorageState(EMAIL_KEY);
     const [[_____, name]] = useStorageState(NAME_KEY);
