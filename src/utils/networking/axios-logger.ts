@@ -1,3 +1,4 @@
+import { BASE_URL_KEY, DEFAULT_BASE_URL, TOKEN_KEY } from '../constant';
 import axios, {
     AxiosError,
     AxiosInstance,
@@ -5,8 +6,8 @@ import axios, {
     AxiosResponse,
     InternalAxiosRequestConfig,
 } from 'axios';
+
 import { getItemAsync } from 'expo-secure-store';
-import { TOKEN_KEY, BASE_URL_KEY, DEFAULT_BASE_URL } from '../constant';
 import { isValidJSON } from '../utils';
 
 export const onRequest = (
@@ -18,8 +19,8 @@ export const onRequest = (
     // Check Authentication Here
     // Set Loading Start Here
     if (data) {
-        console.log(`🚀 [API] ${method?.toUpperCase()} ${baseURL}${url}`);
-        console.log(`Headers: ${JSON.stringify(config.headers)}`);
+        // console.log(`🚀 [API] ${method?.toUpperCase()} ${url}`);
+        // console.log(`Headers: ${JSON.stringify(config.headers)}`);
         console.log(`Request: ${JSON.stringify(data)}`);
     }
 
