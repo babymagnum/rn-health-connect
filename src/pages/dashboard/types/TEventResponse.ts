@@ -1,5 +1,7 @@
 export type TEventResponse = {
     message?: string;
+    title?: string;
+    subtitle?: string;
     event?: TEvent;
     info?: TInfo;
 };

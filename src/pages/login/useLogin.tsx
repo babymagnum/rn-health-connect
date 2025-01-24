@@ -9,7 +9,6 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
-import { NativeModules, Platform } from 'react-native';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { initialize, requestPermission } from 'react-native-health-connect';
 import { useEffect, useState } from 'react';
@@ -18,6 +17,7 @@ import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Platform } from 'react-native';
 import { RootStackParamList } from '../../../type';
 import { TLoginForm } from './types/LoginForm';
 import Toast from 'react-native-toast-message';
@@ -136,7 +136,15 @@ export default function useLogin(
             return;
         }
 
-        if (!iosHealthPermission) {
+        if (Platform.OS === 'ios' && !iosHealthPermission) {
+            Toast.show({
+                type: 'error',
+                text1: 'Health permissions not granted yet!',
+            });
+            return;
+        }
+
+        if (Platform.OS === 'android' && !androidHealthPermission) {
             Toast.show({
                 type: 'error',
                 text1: 'Health permissions not granted yet!',

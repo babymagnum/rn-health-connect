@@ -44,7 +44,15 @@ export default function SettingPage({ navigation }: LoginProps) {
         >
             {!isLogin && (
                 <>
-                    <Text>Base URL</Text>
+                    <Text
+                        style={{
+                            fontFamily: 'Nunito400',
+                            fontSize: 14,
+                            color: '#263238',
+                        }}
+                    >
+                        Base URL
+                    </Text>
                     <TextInput
                         style={{
                             borderColor: '#000',
@@ -52,6 +60,8 @@ export default function SettingPage({ navigation }: LoginProps) {
                             paddingHorizontal: 16,
                             borderRadius: 6,
                             height: 50,
+                            fontFamily: 'Nunito500',
+                            fontSize: 16,
                         }}
                         placeholder='Base URL'
                         defaultValue={baseUrl ?? DEFAULT_BASE_URL}
@@ -117,43 +127,45 @@ export default function SettingPage({ navigation }: LoginProps) {
                 handleOpen={() => setDropdownVisible(true)}
             />
 
-            <TouchableOpacity
-                onPress={() =>
-                    logout(() => {
-                        navigation.dispatch(
-                            CommonActions.reset({
-                                index: 0,
-                                routes: [{ name: 'Login' }],
-                            })
-                        );
-                    })
-                }
-                style={{ marginTop: 14 }}
-            >
-                <View
-                    style={{
-                        flexDirection: 'row',
-                        height: 50,
-                        paddingHorizontal: 16,
-                        width: '100%',
-                        backgroundColor: '#B33B3B',
-                        borderRadius: 6,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
+            {isLogin && (
+                <TouchableOpacity
+                    onPress={() =>
+                        logout(() => {
+                            navigation.dispatch(
+                                CommonActions.reset({
+                                    index: 0,
+                                    routes: [{ name: 'Login' }],
+                                })
+                            );
+                        })
+                    }
+                    style={{ marginTop: 14 }}
                 >
-                    <Text
+                    <View
                         style={{
-                            fontSize: 18,
-                            color: '#fff',
-                            textAlign: 'center',
-                            fontFamily: 'Nunito700',
+                            flexDirection: 'row',
+                            height: 50,
+                            paddingHorizontal: 16,
+                            width: '100%',
+                            backgroundColor: '#B33B3B',
+                            borderRadius: 6,
+                            alignItems: 'center',
+                            justifyContent: 'center',
                         }}
                     >
-                        Logout
-                    </Text>
-                </View>
-            </TouchableOpacity>
+                        <Text
+                            style={{
+                                fontSize: 18,
+                                color: '#fff',
+                                textAlign: 'center',
+                                fontFamily: 'Nunito700',
+                            }}
+                        >
+                            Logout
+                        </Text>
+                    </View>
+                </TouchableOpacity>
+            )}
         </View>
     );
 }

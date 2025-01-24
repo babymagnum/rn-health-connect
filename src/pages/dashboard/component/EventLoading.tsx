@@ -1,4 +1,4 @@
-import { Dimensions, Image, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 
 import React from 'react';
 import { SkeletonLoader } from '../../../component/SkeletonLoader';
@@ -14,27 +14,15 @@ export default function EventLoading() {
                 alignItems: 'center',
             }}
         >
-            <SkeletonLoader width={screen.width * 0.5} height={20} />
             <SkeletonLoader
-                width={screen.width * 0.35}
-                height={14}
-                marginTop={4}
+                width={screen.width * 0.75}
+                height={screen.height * 0.35}
+                borderRadius={4}
             />
-
-            <Image
-                source={require('../../../../assets/icons/material-symbols_crown.png')}
-                style={{
-                    width: screen.width * 0.15,
-                    height: screen.width * 0.12,
-                    marginTop: 20,
-                }}
-            />
-
             <SkeletonLoader
-                width={screen.width * 0.35}
-                height={40}
-                borderRadius={6}
-                marginTop={4}
+                width={screen.width * 0.5}
+                height={20}
+                marginTop={12}
             />
             <SkeletonLoader
                 width={screen.width * 0.35}

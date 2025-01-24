@@ -2,7 +2,6 @@ import {
     Dimensions,
     Image,
     Platform,
-    SafeAreaView,
     Text,
     TouchableOpacity,
     View,
@@ -13,8 +12,9 @@ import { sync, syncIos } from '../../utils/services/hc-services';
 import CustomError from '../../component/CustomError';
 import EventLoading from './component/EventLoading';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import React from 'react';
 import { RootStackParamList } from '../../../type';
-import UserInfoLoading from './component/UserInfoLoading';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatDate } from '../../utils/utils';
 import useDashboard from './useDashboard';
 
@@ -68,46 +68,43 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             flexDirection: 'row',
                             justifyContent: 'flex-start',
                             paddingHorizontal: 16,
+                            paddingTop: screen.width * 0.03,
                         }}
                     >
-                        {event.isLoading ? (
-                            <UserInfoLoading />
-                        ) : (
-                            <View
+                        <View
+                            style={{
+                                flexDirection: 'column',
+                                flex: 1,
+                            }}
+                        >
+                            <Text
                                 style={{
-                                    flexDirection: 'column',
-                                    flex: 1,
+                                    fontFamily: 'Nunito700',
+                                    fontSize: 24 * fontScale,
+                                    color: '#263238',
                                 }}
                             >
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito700',
-                                        fontSize: 24 * fontScale,
-                                        color: '#263238',
-                                    }}
-                                >
-                                    Hallo {name ?? 'Anonymous'}!
-                                </Text>
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito400',
-                                        fontSize: 14 * fontScale,
-                                        color: '#263238',
-                                    }}
-                                >
-                                    {email}
-                                </Text>
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito400',
-                                        fontSize: 14 * fontScale,
-                                        color: '#263238',
-                                    }}
-                                >
-                                    {nik}
-                                </Text>
-                            </View>
-                        )}
+                                Hallo {name ?? 'Anonymous'}!
+                            </Text>
+                            <Text
+                                style={{
+                                    fontFamily: 'Nunito400',
+                                    fontSize: 14 * fontScale,
+                                    color: '#263238',
+                                }}
+                            >
+                                {email}
+                            </Text>
+                            <Text
+                                style={{
+                                    fontFamily: 'Nunito400',
+                                    fontSize: 14 * fontScale,
+                                    color: '#263238',
+                                }}
+                            >
+                                {nik}
+                            </Text>
+                        </View>
 
                         <TouchableOpacity
                             onPress={() => navigation.navigate('Setting')}
@@ -128,15 +125,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             justifyContent: 'center',
                         }}
                     >
-                        <Image
-                            source={require('../../../assets/icons/bro.png')}
-                            resizeMode='contain'
-                            style={{
-                                width: screen.width * 0.75,
-                                height: screen.height * 0.35,
-                            }}
-                        />
-
                         {event.isLoading && <EventLoading />}
 
                         {event.isError && (
@@ -146,20 +134,24 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             />
                         )}
 
-                        {event.data && (
-                            <View
-                                style={{
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
-                                    width: screen.width,
-                                    marginTop: 12,
-                                }}
-                            >
+                        {/* any event */}
+                        {event.data?.event && (
+                            <>
+                                <Image
+                                    source={require('../../../assets/icons/event.png')}
+                                    resizeMode='contain'
+                                    style={{
+                                        width: screen.width * 0.75,
+                                        height: screen.height * 0.35,
+                                    }}
+                                />
+
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito700',
                                         fontSize: 20 * fontScale,
                                         color: '#263238',
+                                        marginTop: 12,
                                     }}
                                 >
                                     {event.data?.event?.eventname ?? '-'}
@@ -210,7 +202,40 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 >
                                     Participants
                                 </Text>
-                            </View>
+                            </>
+                        )}
+
+                        {/* no event */}
+                        {!event.isLoading && !event.data?.event && (
+                            <>
+                                <Image
+                                    source={require('../../../assets/icons/no-event.png')}
+                                    resizeMode='contain'
+                                    style={{
+                                        width: screen.width * 0.75,
+                                        height: screen.height * 0.45,
+                                    }}
+                                />
+                                <Text
+                                    style={{
+                                        fontFamily: 'Nunito700',
+                                        fontSize: 20,
+                                        color: '#263238',
+                                        marginTop: 12,
+                                    }}
+                                >
+                                    {event.data?.title ?? ''}
+                                </Text>
+                                <Text
+                                    style={{
+                                        fontFamily: 'Nunito400',
+                                        fontSize: 14,
+                                        color: '#263238',
+                                    }}
+                                >
+                                    {event.data?.subtitle ?? ''}
+                                </Text>
+                            </>
                         )}
                     </View>
 
