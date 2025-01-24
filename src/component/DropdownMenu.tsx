@@ -1,19 +1,21 @@
-import React, { useRef, useEffect, useState } from 'react';
 import {
-    View,
     Modal,
-    TouchableWithoutFeedback,
     StyleSheet,
+    TouchableWithoutFeedback,
+    View,
 } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
 
-interface DropdownMenuProps {
+type DropdownMenuProps = {
     visible: boolean;
     handleClose: () => void;
     handleOpen: () => void;
     trigger: React.ReactNode;
     children: React.ReactNode;
     dropdownWidth?: number;
-}
+    leftPosition?: number;
+    rightPosition?: number;
+};
 
 export default function DropdownMenu({
     visible,
@@ -21,10 +23,17 @@ export default function DropdownMenu({
     handleClose,
     trigger,
     children,
-    dropdownWidth = 150,
+    leftPosition,
+    rightPosition,
+    dropdownWidth,
 }: DropdownMenuProps) {
     const triggerRef = useRef<View>(null);
-    const [position, setPosition] = useState({ x: 0, y: 0, width: 0 });
+    const [position, setPosition] = useState({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+    });
 
     useEffect(() => {
         if (triggerRef.current && visible) {
@@ -33,6 +42,7 @@ export default function DropdownMenu({
                     x: px,
                     y: py + height,
                     width: width,
+                    height: height,
                 });
             });
         }
@@ -56,8 +66,12 @@ export default function DropdownMenu({
                                 style={[
                                     styles.menu,
                                     {
-                                        top: position.y - 16,
-                                        left: 16,
+                                        top: position.y + 4,
+                                        left: rightPosition
+                                            ? undefined
+                                            : leftPosition ??
+                                              position.x - position.width,
+                                        right: rightPosition,
                                         width: dropdownWidth,
                                     },
                                 ]}
