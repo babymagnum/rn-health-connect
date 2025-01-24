@@ -51,7 +51,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
             <SafeAreaView
                 style={{
                     position: 'absolute',
-                    flex: 1,
                     width: '100%',
                     height: '100%',
                     zIndex: 10,
@@ -240,6 +239,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                         )}
                     </View>
 
+                    {/* bottom */}
                     <View
                         style={{
                             flexDirection: 'column',
