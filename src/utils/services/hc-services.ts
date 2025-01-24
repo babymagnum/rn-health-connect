@@ -116,6 +116,7 @@ async function showNotificationSyncProgress(title: string, message: string) {
 async function getLastSync(type: string): Promise<string> {
     let lastSync = '';
 
+    // default is midnight localtime
     let defaultDate = new Date(
         new Date().setUTCHours(
             new Date().getUTCHours() - new Date().getHours(), // hours
@@ -124,14 +125,6 @@ async function getLastSync(type: string): Promise<string> {
             0 // ms
         )
     ).toISOString();
-
-    if (Platform.OS === 'ios') {
-        const timeZoneOffset = new Date().getTimezoneOffset() / -60;
-
-        defaultDate = new Date(
-            new Date().setHours(timeZoneOffset, 0, 0, 0)
-        ).toISOString();
-    }
 
     switch (type) {
         case 'BodyTemperature':
@@ -176,14 +169,6 @@ async function setLastSync(type: string) {
     let date = new Date(
         new Date().setUTCHours(new Date().getUTCHours() - 1)
     ).toISOString();
-
-    // different logic for ios local time
-    if (Platform.OS === 'ios') {
-        const timeZone = new Date().getTimezoneOffset() / -60;
-        date = new Date(
-            new Date().setHours(new Date().getHours() + timeZone - 1)
-        ).toISOString();
-    }
 
     switch (type) {
         case 'BodyTemperature':
@@ -436,35 +421,45 @@ async function wrapperPushRecordsToServerIos(
     return result?.insertedrecords ?? 0;
 }
 
+async function showSyncedResultNotification(
+    recordType: string,
+    insertedRecords: number
+) {
+    if (insertedRecords > 0) {
+        await showNotificationSyncProgress(
+            `FitConnect ${recordType} Sync`,
+            `Successfully synced ${insertedRecords} records at ${new Date().toLocaleString()}`
+        );
+    }
+}
+
 export async function syncIos() {
     if (!AppleHealthKit.isAvailable) return;
 
-    const timeZoneOffset = new Date().getTimezoneOffset() / -60;
-
-    let insertedRecords = 0;
-
     for (let i = 0; i < recordTypes.length; i++) {
         const _lastSync = await getLastSync(recordTypes[i]);
+
+        console.log(
+            `Fetch date range ${
+                recordTypes[i]
+            }: ${_lastSync} - ${new Date().toISOString()}`
+        );
 
         const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
 
         const options: HealthInputOptions = {
             startDate: _lastSync,
-            date: new Date(
-                new Date().setHours(new Date().getHours() + timeZoneOffset)
-            ).toISOString(),
+            endDate: new Date().toISOString(),
         };
 
         switch (recordTypes[i]) {
             case 'Steps':
                 getStepCount(options, recordType, async (stepCount) => {
-                    if ((stepCount.valnum ?? 0) === 0) return;
-
                     const data = await wrapperPushRecordsToServerIos(
-                        [stepCount],
+                        stepCount,
                         i
                     );
-                    insertedRecords += data;
+                    showSyncedResultNotification(recordType, data);
                 });
                 break;
             case 'BodyTemperature':
@@ -476,18 +471,16 @@ export async function syncIos() {
                             bodyTemperature,
                             i
                         );
-                        insertedRecords += data;
+                        showSyncedResultNotification(recordType, data);
                     }
                 );
             case 'Distance':
                 getDistance(options, recordType, async (distance) => {
-                    if ((distance.valnum ?? 0) === 0) return;
-
                     const data = await wrapperPushRecordsToServerIos(
-                        [distance],
+                        distance,
                         i
                     );
-                    insertedRecords += data;
+                    showSyncedResultNotification(recordType, data);
                 });
                 break;
             case 'HeartRate':
@@ -496,32 +489,23 @@ export async function syncIos() {
                         heartRate,
                         i
                     );
-                    insertedRecords += data;
+                    showSyncedResultNotification(recordType, data);
                 });
                 break;
             case 'Height':
                 getHeight(options, recordType, async (height) => {
                     const data = await wrapperPushRecordsToServerIos(height, i);
-                    insertedRecords += data;
+                    showSyncedResultNotification(recordType, data);
                 });
                 break;
             case 'Weight':
                 getWeight(options, recordType, async (weight) => {
                     const data = await wrapperPushRecordsToServerIos(weight, i);
-                    insertedRecords += data;
+                    showSyncedResultNotification(recordType, data);
                 });
                 break;
             default:
                 break;
-        }
-
-        if (i === recordTypes.length - 1) {
-            await showNotificationSyncProgress(
-                'FitConnect Sync',
-                insertedRecords === 0
-                    ? 'No records to sync!'
-                    : `Successfully synced ${insertedRecords} records at ${new Date().toLocaleString()}`
-            );
         }
     }
 }

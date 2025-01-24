@@ -28,7 +28,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
     const { logout } = useAuth();
     const [dropdownVisible, setDropdownVisible] = useState(false);
     const { lastSync, nik, email, name, eventQuery: event } = useDashboard();
-    const { fontScale } = useWindowDimensions();
     const screen = Dimensions.get('screen');
 
     return (
@@ -85,7 +84,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <Text
                                 style={{
                                     fontFamily: 'Nunito700',
-                                    fontSize: 24 * fontScale,
+                                    fontSize: 24,
                                     color: '#263238',
                                 }}
                             >
@@ -94,7 +93,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <Text
                                 style={{
                                     fontFamily: 'Nunito400',
-                                    fontSize: 14 * fontScale,
+                                    fontSize: 14,
                                     color: '#263238',
                                 }}
                             >
@@ -103,7 +102,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <Text
                                 style={{
                                     fontFamily: 'Nunito400',
-                                    fontSize: 14 * fontScale,
+                                    fontSize: 14,
                                     color: '#263238',
                                 }}
                             >
@@ -225,7 +224,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito700',
-                                        fontSize: 20 * fontScale,
+                                        fontSize: 20,
                                         color: '#263238',
                                         marginTop: 12,
                                     }}
@@ -236,7 +235,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito400',
-                                        fontSize: 14 * fontScale,
+                                        fontSize: 14,
                                         color: '#263238',
                                     }}
                                 >
@@ -261,7 +260,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito700',
-                                        fontSize: 40 * fontScale,
+                                        fontSize: 40,
                                         color: '#263238',
                                     }}
                                 >
@@ -271,7 +270,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito300',
-                                        fontSize: 14 * fontScale,
+                                        fontSize: 14,
                                         color: '#263238',
                                         marginTop: -6,
                                     }}
@@ -327,7 +326,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     >
                         <Text
                             style={{
-                                fontSize: 14 * fontScale,
+                                fontSize: 14,
                                 fontFamily: 'Nunito200',
                                 color: '#263238',
                                 textAlign: 'center',

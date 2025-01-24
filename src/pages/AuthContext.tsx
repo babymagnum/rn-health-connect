@@ -2,9 +2,17 @@ import { createContext, useContext, type PropsWithChildren } from 'react';
 import { useStorageState } from '../utils/hooks/useStorageState';
 import {
     BASE_URL_KEY,
+    BODY_TEMP_LAST_SYNC_KEY,
+    DISTANCE_LAST_SYNC_KEY,
+    HEART_RATE_LAST_SYNC_KEY,
+    HEIGHT_LAST_SYNC_KEY,
     IS_LOGIN_KEY,
     REFF_KEY,
+    SPEED_LAST_SYNC_KEY,
+    STEPS_CADENCE_LAST_SYNC_KEY,
+    STEPS_LAST_SYNC_KEY,
     TOKEN_KEY,
+    WEIGHT_LAST_SYNC_KEY,
 } from '../utils/constant';
 import { Platform, View } from 'react-native';
 import { deleteItemAsync } from 'expo-secure-store';
@@ -51,6 +59,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
                 isLogin: isLogin === 'true',
                 baseUrl: baseUrl,
                 logout: async (onSuccessLogout: () => void) => {
+                    // remove last sync related
+                    await deleteItemAsync(BODY_TEMP_LAST_SYNC_KEY);
+                    await deleteItemAsync(DISTANCE_LAST_SYNC_KEY);
+                    await deleteItemAsync(HEART_RATE_LAST_SYNC_KEY);
+                    await deleteItemAsync(HEIGHT_LAST_SYNC_KEY);
+                    await deleteItemAsync(SPEED_LAST_SYNC_KEY);
+                    await deleteItemAsync(STEPS_LAST_SYNC_KEY);
+                    await deleteItemAsync(STEPS_CADENCE_LAST_SYNC_KEY);
+                    await deleteItemAsync(WEIGHT_LAST_SYNC_KEY);
+
                     await deleteItemAsync(TOKEN_KEY);
                     await deleteItemAsync(REFF_KEY);
                     await setIsLogin(null);
