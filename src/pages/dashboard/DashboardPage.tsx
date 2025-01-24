@@ -51,8 +51,9 @@ export default function DashboardPage({ navigation }: DashboardProps) {
             <SafeAreaView
                 style={{
                     position: 'absolute',
-                    width: screen.width,
-                    height: screen.height,
+                    flex: 1,
+                    width: '100%',
+                    height: '100%',
                     zIndex: 10,
                 }}
             >
@@ -266,6 +267,8 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 if (Platform.OS === 'ios') {
                                     syncIos();
                                 }
+
+                                event.refetch();
                             }}
                         >
                             <View
