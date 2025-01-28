@@ -1,11 +1,19 @@
+import {
+    CommonActions,
+    NavigationContainer,
+    createNavigationContainerRef,
+} from '@react-navigation/native';
 import { PermissionsAndroid, Platform, View } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { AuthProvider } from './pages/AuthContext';
-import { NavigationContainer } from '@react-navigation/native';
+import { LogBox } from 'react-native';
+import { RootStackParamList } from '../type';
 import Route from './pages/Routes';
 import Toast from 'react-native-toast-message';
 import { useFonts } from 'expo-font';
+
+LogBox.ignoreLogs(['Require cycle:']);
 
 if (Platform.OS === 'android') {
     PermissionsAndroid.request(
@@ -14,6 +22,25 @@ if (Platform.OS === 'android') {
 }
 
 const queryClient = new QueryClient();
+
+export const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+export const navigationRefDispatch = (name: keyof RootStackParamList) => {
+    if (navigationRef.isReady()) {
+        navigationRef.dispatch(
+            CommonActions.reset({
+                index: 0,
+                routes: [{ name: name }],
+            })
+        );
+    }
+};
+
+export const navigationRefNavigate = (name: keyof RootStackParamList) => {
+    if (navigationRef.isReady()) {
+        navigationRef.navigate(name);
+    }
+};
 
 export default function App() {
     const [loaded, error] = useFonts({
@@ -27,16 +54,12 @@ export default function App() {
         Nunito200: require('../assets/fonts/Nunito-ExtraLight.ttf'),
     });
 
-    if (error) {
-        console.log(error);
-    }
-
     if (!loaded) {
         return <View />;
     }
 
     return (
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
             <QueryClientProvider client={queryClient}>
                 <AuthProvider>
                     <Route />

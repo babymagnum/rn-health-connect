@@ -1,24 +1,22 @@
 import * as Notifications from 'expo-notifications';
 
 import { AppState, AppStateStatus, Platform } from 'react-native';
-import AppleHealthKit, { HealthUnit } from 'react-native-health';
 import {
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
     NAME_KEY,
     NIK_KEY,
-    STEPS_LAST_SYNC_KEY,
     TASK_DELAY_KEY,
 } from '../../utils/constant';
-import { delay, getSecReffKey } from '../../utils/utils';
-import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 import { useEffect, useRef, useState } from 'react';
 
 import HCGateway from '../../utils/HCGateway';
 import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
+import { getItemAsync } from 'expo-secure-store';
+import { getSecReffKey } from '../../utils/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 

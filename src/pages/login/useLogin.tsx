@@ -9,13 +9,18 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
+import {
+    getGrantedPermissions,
+    initialize,
+    requestPermission,
+} from 'react-native-health-connect';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
-import { initialize, requestPermission } from 'react-native-health-connect';
 import { useEffect, useState } from 'react';
 
 import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
 import { GetOtpResponse } from './types/GetOtpResponse';
+import HCGateway from '../../utils/HCGateway';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Platform } from 'react-native';
 import { RootStackParamList } from '../../../type';
@@ -125,29 +130,22 @@ export default function useLogin(
         },
     });
 
-    function handleLogin() {
+    async function handleLogin() {
+        const isAllPermissionsEnable = await askForHealthConnectPermissions();
+
+        if (Platform.OS === 'android' && !isAllPermissionsEnable) return;
+
+        if (Platform.OS === 'ios' && !iosHealthPermission) {
+            askForHealthConnectPermissionsIOS();
+            return;
+        }
+
         if (isNikValid) return;
 
         if (!form?.nik) {
             Toast.show({
                 type: 'error',
                 text1: 'NIK is empty!',
-            });
-            return;
-        }
-
-        if (Platform.OS === 'ios' && !iosHealthPermission) {
-            Toast.show({
-                type: 'error',
-                text1: 'Health permissions not granted yet!',
-            });
-            return;
-        }
-
-        if (Platform.OS === 'android' && !androidHealthPermission) {
-            Toast.show({
-                type: 'error',
-                text1: 'Health permissions not granted yet!',
             });
             return;
         }
@@ -162,6 +160,78 @@ export default function useLogin(
 
         getOtpMutate.mutate();
     }
+
+    async function askForHealthConnectPermissions(): Promise<boolean> {
+        const isHealthConnectInstalled =
+            HCGateway.isHealthConnectAppInstalled();
+        console.log(isHealthConnectInstalled);
+
+        if (!isHealthConnectInstalled) {
+            Toast.show({
+                type: 'error',
+                text1: 'HealthConnect app not installed!',
+            });
+            return false;
+        }
+
+        if (androidHealthPermission) return true;
+
+        const isInitialize = await initialize();
+
+        if (!isInitialize) return false;
+
+        await requestPermission([
+            { accessType: 'read', recordType: 'BodyTemperature' },
+            { accessType: 'read', recordType: 'Distance' },
+            { accessType: 'read', recordType: 'HeartRate' },
+            { accessType: 'read', recordType: 'Height' },
+            { accessType: 'read', recordType: 'Speed' },
+            { accessType: 'read', recordType: 'Steps' },
+            { accessType: 'read', recordType: 'StepsCadence' },
+            { accessType: 'read', recordType: 'Weight' },
+        ]);
+
+        const grantedPermissions = await getGrantedPermissions();
+
+        setAndroidHealthPermission(grantedPermissions.length >= 8);
+
+        if (grantedPermissions.length < 8) {
+            Toast.show({
+                type: 'error',
+                text1: 'Permissions not granted',
+                text2: 'Please visit settings to grant all permissions.',
+            });
+        }
+
+        return grantedPermissions.length >= 8;
+    }
+
+    const askForHealthConnectPermissionsIOS = () => {
+        const permissions: HealthKitPermissions = {
+            permissions: {
+                read: [
+                    Permissions.BodyTemperature,
+                    Permissions.DistanceWalkingRunning,
+                    Permissions.HeartRate,
+                    Permissions.Height,
+                    Permissions.RunningSpeed,
+                    Permissions.Steps,
+                    Permissions.StepCount,
+                    Permissions.Weight,
+                ],
+                write: [],
+            },
+        };
+
+        AppleHealthKit.initHealthKit(permissions, (err) => {
+            if (err) {
+                console.log('Error getting permissions, err: ', err);
+                return;
+            }
+
+            setIosHealthPermission(true);
+        });
+    };
 
     useEffect(() => {
         async function allowsNotificationsAsync() {
@@ -179,66 +249,12 @@ export default function useLogin(
             }
         }
 
-        const askForHealthConnectPermissions = async () => {
-            await initialize();
-
-            const grantedPermissions = await requestPermission([
-                { accessType: 'read', recordType: 'BodyTemperature' },
-                { accessType: 'read', recordType: 'Distance' },
-                { accessType: 'read', recordType: 'HeartRate' },
-                { accessType: 'read', recordType: 'Height' },
-                { accessType: 'read', recordType: 'Speed' },
-                { accessType: 'read', recordType: 'Steps' },
-                { accessType: 'read', recordType: 'StepsCadence' },
-                { accessType: 'read', recordType: 'Weight' },
-            ]);
-
-            setAndroidHealthPermission(grantedPermissions.length >= 8);
-
-            if (grantedPermissions.length < 8) {
-                Toast.show({
-                    type: 'error',
-                    text1: 'Permissions not granted',
-                    text2: 'Please visit settings to grant all permissions.',
-                });
-            }
-        };
-
-        const askForHealthConnectPermissionsIOS = () => {
-            const permissions: HealthKitPermissions = {
-                permissions: {
-                    read: [
-                        Permissions.BodyTemperature,
-                        Permissions.DistanceWalkingRunning,
-                        Permissions.HeartRate,
-                        Permissions.Height,
-                        Permissions.RunningSpeed,
-                        Permissions.Steps,
-                        Permissions.StepCount,
-                        Permissions.Weight,
-                    ],
-                    write: [],
-                },
-            };
-
-            AppleHealthKit.initHealthKit(permissions, (err) => {
-                if (err) {
-                    console.log('Error getting permissions, err: ', err);
-                    return;
-                }
-
-                setIosHealthPermission(true);
-            });
-        };
-
         if (Platform.OS === 'android') {
             askForHealthConnectPermissions();
         }
 
         if (Platform.OS === 'ios') {
             askForHealthConnectPermissionsIOS();
-
-            // requestHealthPermissions();
         }
 
         allowsNotificationsAsync();

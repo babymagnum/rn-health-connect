@@ -259,6 +259,10 @@ export async function sync() {
                     valstr: '',
                     valnum: 0,
                     unit: '',
+                    datestart: formatHealthConnectDate(
+                        new Date().toISOString()
+                    ),
+                    dateend: formatHealthConnectDate(new Date().toISOString()),
                 };
 
                 if ('startTime' in record) {
@@ -322,6 +326,10 @@ export async function sync() {
                     valstr: '',
                     valnum: 0,
                     unit: '',
+                    datestart: formatHealthConnectDate(
+                        new Date().toISOString()
+                    ),
+                    dateend: formatHealthConnectDate(new Date().toISOString()),
                 };
 
                 if ('startTime' in record) {

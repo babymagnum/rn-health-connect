@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 import android.content.SharedPreferences
 import android.content.Context
+import android.content.pm.PackageManager
 
 class HCGatewayModule(private val reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
@@ -44,6 +45,17 @@ class HCGatewayModule(private val reactContext: ReactApplicationContext) :
         stopServiceIntent.action = "STOP_FOREGROUND_SERVICE"
         reactApplicationContext.startService(stopServiceIntent)
     }
+    
+    @ReactMethod    
+    fun isHealthConnectAppInstalled(): Boolean {
+        return try {
+            val packageInfo = reactApplicationContext.packageManager.getPackageInfo("com.google.android.apps.healthdata", 0)
+            packageInfo != null
+        } catch (e: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
     
     private fun saveInterval(interval: Int) {
         val sharedPreferences: SharedPreferences = reactApplicationContext.getSharedPreferences(

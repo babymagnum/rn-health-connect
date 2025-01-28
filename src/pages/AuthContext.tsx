@@ -18,6 +18,7 @@ import { Platform, View } from 'react-native';
 import { deleteItemAsync } from 'expo-secure-store';
 import Toast from 'react-native-toast-message';
 import HCGateway from '../utils/HCGateway';
+import { logout } from '../utils/utils';
 
 type TAuthContext = {
     isLogin: boolean | null;
@@ -59,28 +60,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
                 isLogin: isLogin === 'true',
                 baseUrl: baseUrl,
                 logout: async (onSuccessLogout: () => void) => {
-                    // remove last sync related
-                    await deleteItemAsync(BODY_TEMP_LAST_SYNC_KEY);
-                    await deleteItemAsync(DISTANCE_LAST_SYNC_KEY);
-                    await deleteItemAsync(HEART_RATE_LAST_SYNC_KEY);
-                    await deleteItemAsync(HEIGHT_LAST_SYNC_KEY);
-                    await deleteItemAsync(SPEED_LAST_SYNC_KEY);
-                    await deleteItemAsync(STEPS_LAST_SYNC_KEY);
-                    await deleteItemAsync(STEPS_CADENCE_LAST_SYNC_KEY);
-                    await deleteItemAsync(WEIGHT_LAST_SYNC_KEY);
+                    await logout();
 
-                    await deleteItemAsync(TOKEN_KEY);
-                    await deleteItemAsync(REFF_KEY);
                     await setIsLogin(null);
-
-                    if (Platform.OS === 'android') {
-                        HCGateway.cancelPeriodicBackgroundWorker();
-                    }
-
-                    Toast.show({
-                        type: 'success',
-                        text1: 'Logged out successfully',
-                    });
 
                     onSuccessLogout();
                 },

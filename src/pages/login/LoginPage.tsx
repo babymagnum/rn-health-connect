@@ -1,6 +1,5 @@
 import {
     Image,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -10,7 +9,6 @@ import {
 } from 'react-native';
 import React, { useEffect } from 'react';
 
-import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
@@ -99,7 +97,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                             gap: 16,
                         },
                         placeholderTextStyle: {
-                            marginTop: 8,
+                            marginTop: 4,
                             fontFamily: 'Nunito500',
                             fontSize: 28,
                         },
@@ -150,6 +148,7 @@ const styles = StyleSheet.create({
         borderRadius: 6,
         fontSize: 16,
         paddingHorizontal: 16,
+        paddingBottom: 6,
         fontFamily: 'Nunito500',
     },
 });

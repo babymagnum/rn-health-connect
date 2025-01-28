@@ -1,8 +1,23 @@
 import * as CRC32 from 'crc-32';
 
-import { REFF_KEY, TOKEN_KEY } from './constant';
+import {
+    BODY_TEMP_LAST_SYNC_KEY,
+    DISTANCE_LAST_SYNC_KEY,
+    HEART_RATE_LAST_SYNC_KEY,
+    HEIGHT_LAST_SYNC_KEY,
+    IS_LOGIN_KEY,
+    REFF_KEY,
+    SPEED_LAST_SYNC_KEY,
+    STEPS_CADENCE_LAST_SYNC_KEY,
+    STEPS_LAST_SYNC_KEY,
+    TOKEN_KEY,
+    WEIGHT_LAST_SYNC_KEY,
+} from './constant';
+import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 
-import { getItemAsync } from 'expo-secure-store';
+import HCGateway from './HCGateway';
+import { Platform } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 type TDebounceTextChange = {
     ref: React.MutableRefObject<NodeJS.Timeout | null>;
@@ -14,8 +29,12 @@ export function delay(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function formatHealthConnectDate(dateString: string): string {
-    const date = new Date(dateString);
+export function formatHealthConnectDate(dateString?: string): string {
+    let date = new Date(dateString ?? new Date().toISOString());
+
+    if (isNaN(date.getTime())) {
+        date = new Date(new Date().toISOString());
+    }
 
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
@@ -113,4 +132,28 @@ export async function getSecReffKey() {
     const unsignedSecKey = secKey >>> 0;
 
     return { reffkey, unsignedSecKey } as const;
+}
+
+export async function logout() {
+    // remove last sync related
+    await deleteItemAsync(BODY_TEMP_LAST_SYNC_KEY);
+    await deleteItemAsync(DISTANCE_LAST_SYNC_KEY);
+    await deleteItemAsync(HEART_RATE_LAST_SYNC_KEY);
+    await deleteItemAsync(HEIGHT_LAST_SYNC_KEY);
+    await deleteItemAsync(SPEED_LAST_SYNC_KEY);
+    await deleteItemAsync(STEPS_LAST_SYNC_KEY);
+    await deleteItemAsync(STEPS_CADENCE_LAST_SYNC_KEY);
+    await deleteItemAsync(WEIGHT_LAST_SYNC_KEY);
+    await deleteItemAsync(IS_LOGIN_KEY);
+    await deleteItemAsync(TOKEN_KEY);
+    await deleteItemAsync(REFF_KEY);
+
+    if (Platform.OS === 'android') {
+        HCGateway.cancelPeriodicBackgroundWorker();
+    }
+
+    Toast.show({
+        type: 'success',
+        text1: 'Logged out successfully',
+    });
 }

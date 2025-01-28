@@ -6,31 +6,27 @@ import axios, {
     AxiosResponse,
     InternalAxiosRequestConfig,
 } from 'axios';
+import { isValidJSON, logout } from '../utils';
 
 import { getItemAsync } from 'expo-secure-store';
-import { isValidJSON } from '../utils';
+import { navigationRefDispatch } from '../../App';
 
 export const onRequest = (
     config: InternalAxiosRequestConfig
 ): InternalAxiosRequestConfig => {
-    const { method, baseURL, url, data } = config;
+    const { data } = config;
 
     // Set Headers Here
     // Check Authentication Here
     // Set Loading Start Here
     if (data) {
-        // console.log(`🚀 [API] ${method?.toUpperCase()} ${url}`);
-        // console.log(`Headers: ${JSON.stringify(config.headers)}`);
         console.log(`Request: ${JSON.stringify(data)}`);
     }
 
-    // if (method === 'get') {
-    //   config.timeout = 15000;
-    // }
     return config;
 };
 
-export const onErrorResponse = (
+export const onErrorResponse = async (
     error: AxiosError | Error
 ): Promise<AxiosError> => {
     if (axios.isAxiosError(error)) {
@@ -45,35 +41,15 @@ export const onErrorResponse = (
 
         if (isValidJSON(JSON.stringify(response?.data))) {
             console.log(response?.data);
-        }
-
-        console.log(response?.data);
-
-        switch (status) {
-            case 401: {
-                // "Login required"
-                break;
-            }
-            case 403: {
-                // "Permission denied"
-                break;
-            }
-            case 404: {
-                // "Invalid request"
-                break;
-            }
-            case 500: {
-                // "Server error"
-                break;
-            }
-            default: {
-                // "Unknown error occurred"
-                break;
-            }
+        } else {
+            console.log(response?.data);
         }
 
         if (status === 401) {
             // Delete Token & Go To Login Page if you required.
+            await logout();
+
+            navigationRefDispatch('Login');
         }
     } else {
         console.log(`🚨 [API] | Error ${error.message}`);
