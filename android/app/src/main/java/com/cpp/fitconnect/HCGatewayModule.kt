@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit
 import android.content.SharedPreferences
 import android.content.Context
 import android.content.pm.PackageManager
+import com.facebook.react.bridge.Promise
 
 class HCGatewayModule(private val reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
@@ -46,13 +47,16 @@ class HCGatewayModule(private val reactContext: ReactApplicationContext) :
         reactApplicationContext.startService(stopServiceIntent)
     }
     
-    @ReactMethod    
-    fun isHealthConnectAppInstalled(): Boolean {
-        return try {
-            val packageInfo = reactApplicationContext.packageManager.getPackageInfo("com.google.android.apps.healthdata", 0)
-            packageInfo != null
+    @ReactMethod
+    fun isAppInstalled(packageName: String, promise: Promise) {
+        try {
+            val packageManager = reactApplicationContext.packageManager
+            packageManager.getPackageInfo(packageName, 0)
+            promise.resolve(true)
         } catch (e: PackageManager.NameNotFoundException) {
-            false
+            promise.resolve(false)
+        } catch (e: Exception) {
+            promise.reject("ERROR", "Failed to check app installation: ${e.message}")
         }
     }
 

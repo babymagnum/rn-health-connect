@@ -161,16 +161,29 @@ export default function useLogin(
         getOtpMutate.mutate();
     }
 
-    async function askForHealthConnectPermissions(): Promise<boolean> {
-        const isHealthConnectInstalled =
-            HCGateway.isHealthConnectAppInstalled();
-        console.log(isHealthConnectInstalled);
+    async function isHealthConnectInstalled(): Promise<boolean> {
+        try {
+            const isHealthConnectInstalled = await HCGateway.isAppInstalled(
+                'com.google.android.apps.healthdata'
+            );
 
-        if (!isHealthConnectInstalled) {
-            Toast.show({
-                type: 'error',
-                text1: 'HealthConnect app not installed!',
-            });
+            console.log(`isHealthConnectInstalled ${isHealthConnectInstalled}`);
+
+            if (!isHealthConnectInstalled) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'HealthConnect app not installed!',
+                });
+            }
+
+            return isHealthConnectInstalled;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    async function askForHealthConnectPermissions(): Promise<boolean> {
+        if (Platform.OS === 'android' && !(await isHealthConnectInstalled())) {
             return false;
         }
 
