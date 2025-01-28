@@ -13,10 +13,10 @@ import {
     TOKEN_KEY,
     WEIGHT_LAST_SYNC_KEY,
 } from './constant';
+import { Dimensions, Platform } from 'react-native';
 import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 
 import HCGateway from './HCGateway';
-import { Platform } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 type TDebounceTextChange = {
@@ -157,3 +157,11 @@ export async function logout() {
         text1: 'Logged out successfully',
     });
 }
+
+// Function to scale font size based on screen width
+export const scaleFontSize = (size: number) => {
+    const { width } = Dimensions.get('window');
+
+    const scaleFactor = width / 720; // 720 is design width based on Figma, you can adjust it to your design scale
+    return Math.round(size * scaleFactor); // Apply the scale factor
+};

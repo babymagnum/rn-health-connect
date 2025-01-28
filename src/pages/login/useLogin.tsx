@@ -167,8 +167,6 @@ export default function useLogin(
                 'com.google.android.apps.healthdata'
             );
 
-            console.log(`isHealthConnectInstalled ${isHealthConnectInstalled}`);
-
             if (!isHealthConnectInstalled) {
                 Toast.show({
                     type: 'error',

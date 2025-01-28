@@ -1,6 +1,8 @@
 import React, { ComponentPropsWithoutRef } from 'react';
 import { Text, View } from 'react-native';
 
+import { scaleFontSize } from '../utils/utils';
+
 type TCustomErrorProps = {
     onRetry?: () => void;
     error?: string;
@@ -19,7 +21,7 @@ export default function CustomError({
                     onPress={onRetry}
                     style={{
                         fontFamily: 'Nunito700',
-                        fontSize: 16,
+                        fontSize: scaleFontSize(28),
                         color: '#B33B3B',
                     }}
                 >

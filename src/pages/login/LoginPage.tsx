@@ -12,6 +12,7 @@ import React, { useEffect } from 'react';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
+import { scaleFontSize } from '../../utils/utils';
 import useLogin from './useLogin';
 
 interface LoginProps

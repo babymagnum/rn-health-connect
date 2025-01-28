@@ -2,13 +2,14 @@ import {
     Dimensions,
     Image,
     Platform,
+    RefreshControl,
+    ScrollView,
     Text,
     TouchableOpacity,
     View,
-    useWindowDimensions,
 } from 'react-native';
-import React, { useState } from 'react';
-import { delay, formatDate } from '../../utils/utils';
+import React, { useCallback, useState } from 'react';
+import { delay, formatDate, scaleFontSize } from '../../utils/utils';
 import { sync, syncIos } from '../../utils/services/hc-services';
 
 import { CommonActions } from '@react-navigation/native';
@@ -30,6 +31,24 @@ export default function DashboardPage({ navigation }: DashboardProps) {
     const { lastSync, nik, email, name, eventQuery: event } = useDashboard();
     const screen = Dimensions.get('screen');
 
+    const [refreshing, setRefreshing] = useState(false);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+
+        if (Platform.OS === 'android') {
+            sync();
+        }
+
+        if (Platform.OS === 'ios') {
+            syncIos();
+        }
+
+        await event.refetch();
+
+        setRefreshing(false);
+    }, []);
+
     return (
         <View
             style={{
@@ -38,13 +57,13 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 position: 'relative',
             }}
         >
-            {/* background */}
+            {/* top background */}
             <Image
                 source={require('../../../assets/icons/dashboard-top.png')}
                 resizeMode='contain'
                 style={{
                     width: screen.width,
-                    height: screen.height * 0.195,
+                    height: screen.height * 0.19,
                     position: 'relative',
                     resizeMode: 'stretch',
                     zIndex: 0,
@@ -72,7 +91,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             flexDirection: 'row',
                             justifyContent: 'flex-start',
                             paddingHorizontal: 16,
-                            paddingTop: screen.width * 0.025,
+                            paddingTop: screen.width * 0.03,
                         }}
                     >
                         <View
@@ -84,7 +103,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <Text
                                 style={{
                                     fontFamily: 'Nunito700',
-                                    fontSize: 24,
+                                    fontSize: scaleFontSize(48),
                                     color: '#263238',
                                 }}
                             >
@@ -93,7 +112,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <Text
                                 style={{
                                     fontFamily: 'Nunito400',
-                                    fontSize: 14,
+                                    fontSize: scaleFontSize(26),
                                     color: '#263238',
                                 }}
                             >
@@ -102,7 +121,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <Text
                                 style={{
                                     fontFamily: 'Nunito400',
-                                    fontSize: 14,
+                                    fontSize: scaleFontSize(26),
                                     color: '#263238',
                                 }}
                             >
@@ -140,7 +159,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         <Text
                                             style={{
                                                 fontFamily: 'Nunito500',
-                                                fontSize: 16,
+                                                fontSize: scaleFontSize(28),
                                                 color: '#263238',
                                                 paddingVertical: 8,
                                                 paddingHorizontal: 14,
@@ -179,7 +198,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                                 paddingVertical: 8,
                                                 paddingHorizontal: 14,
                                                 fontFamily: 'Nunito500',
-                                                fontSize: 16,
+                                                fontSize: scaleFontSize(28),
                                                 color: '#B33B3B',
                                             }}
                                         >
@@ -192,13 +211,20 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     </View>
 
                     {/* mid content */}
-                    <View
-                        style={{
+                    <ScrollView
+                        contentContainerStyle={{
                             flex: 1,
                             flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
                         }}
+                        scrollEnabled={false}
+                        refreshControl={
+                            <RefreshControl
+                                refreshing={refreshing}
+                                onRefresh={onRefresh}
+                            />
+                        }
                     >
                         {event.isLoading && <EventLoading />}
 
@@ -224,7 +250,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito700',
-                                        fontSize: 20,
+                                        fontSize: scaleFontSize(34),
                                         color: '#263238',
                                         marginTop: 12,
                                     }}
@@ -235,7 +261,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito400',
-                                        fontSize: 14,
+                                        fontSize: scaleFontSize(22),
                                         color: '#263238',
                                     }}
                                 >
@@ -251,8 +277,8 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Image
                                     source={require('../../../assets/icons/material-symbols_crown.png')}
                                     style={{
-                                        width: screen.width * 0.15,
-                                        height: screen.width * 0.12,
+                                        width: screen.width * 0.16,
+                                        height: screen.width * 0.13,
                                         marginTop: 20,
                                     }}
                                 />
@@ -260,7 +286,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito700',
-                                        fontSize: 40,
+                                        fontSize: scaleFontSize(96),
                                         color: '#263238',
                                     }}
                                 >
@@ -270,9 +296,9 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 <Text
                                     style={{
                                         fontFamily: 'Nunito300',
-                                        fontSize: 14,
+                                        fontSize: scaleFontSize(22),
                                         color: '#263238',
-                                        marginTop: -6,
+                                        marginTop: -8,
                                     }}
                                 >
                                     Participants
@@ -296,7 +322,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                     <Text
                                         style={{
                                             fontFamily: 'Nunito700',
-                                            fontSize: 20,
+                                            fontSize: scaleFontSize(34),
                                             color: '#263238',
                                             marginTop: 12,
                                         }}
@@ -306,7 +332,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                     <Text
                                         style={{
                                             fontFamily: 'Nunito400',
-                                            fontSize: 14,
+                                            fontSize: scaleFontSize(22),
                                             color: '#263238',
                                         }}
                                     >
@@ -314,7 +340,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                     </Text>
                                 </>
                             )}
-                    </View>
+                    </ScrollView>
 
                     {/* bottom */}
                     <View
@@ -326,7 +352,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     >
                         <Text
                             style={{
-                                fontSize: 14,
+                                fontSize: scaleFontSize(22),
                                 fontFamily: 'Nunito200',
                                 color: '#263238',
                                 textAlign: 'center',
@@ -363,7 +389,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             >
                                 <Text
                                     style={{
-                                        fontSize: 18,
+                                        fontSize: scaleFontSize(34),
                                         color: '#fff',
                                         textAlign: 'center',
                                         fontFamily: 'Nunito700',
