@@ -1,6 +1,11 @@
 import * as Notifications from 'expo-notifications';
+import * as TaskManager from 'expo-task-manager';
 
 import { AppState, AppStateStatus, Platform } from 'react-native';
+import {
+    BACKGROUND_FETCH_TASK,
+    unregisterBackgroundFetchAsync,
+} from './ios-background-fetch-utils';
 import {
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
@@ -29,6 +34,16 @@ export default function useDashboard() {
 
     // const { HealthKitManager } = NativeModules;
     // const healthKitEmitter = new NativeEventEmitter(HealthKitManager);
+
+    const checkStatusAsync = async () => {
+        const isRegistered = await TaskManager.isTaskRegisteredAsync(
+            BACKGROUND_FETCH_TASK
+        );
+
+        if (!isRegistered) {
+            await unregisterBackgroundFetchAsync();
+        }
+    };
 
     const [appState, setAppState] = useState<AppStateStatus>(
         AppState.currentState
@@ -60,11 +75,16 @@ export default function useDashboard() {
             HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay));
         }
 
+        async function initWorkManagerIos() {
+            await checkStatusAsync();
+        }
+
         if (Platform.OS === 'android') {
             initWorkManager();
         }
 
         if (Platform.OS === 'ios') {
+            initWorkManagerIos();
         }
 
         notificationListener.current =

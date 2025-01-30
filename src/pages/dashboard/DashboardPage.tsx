@@ -218,7 +218,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             alignItems: 'center',
                             justifyContent: 'center',
                         }}
-                        scrollEnabled={false}
                         refreshControl={
                             <RefreshControl
                                 refreshing={refreshing}
