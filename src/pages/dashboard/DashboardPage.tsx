@@ -91,7 +91,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             flexDirection: 'row',
                             justifyContent: 'flex-start',
                             paddingHorizontal: 16,
-                            paddingTop: screen.width * 0.03,
+                            paddingTop: screen.width * 0.015,
                         }}
                     >
                         <View
@@ -218,7 +218,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             alignItems: 'center',
                             justifyContent: 'center',
                         }}
-                        scrollEnabled={false}
                         refreshControl={
                             <RefreshControl
                                 refreshing={refreshing}
