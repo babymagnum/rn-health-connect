@@ -14,15 +14,13 @@ class HCGatewayWorkerService : Service() {
     private fun createNotificationChannel() {
         // Create the NotificationChannel, but only on API 26+ because
         // the NotificationChannel class is new and not in the support library
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
-            val channel = NotificationChannel(HCGatewayWorker.CHANNEL_ID, "HEARTBEAT", importance).apply {
-                description = "CHANNEL DESCRIPTION"
-            }
-            val notificationManager: NotificationManager =
-                getSystemService(NotificationManager::class.java)
-            notificationManager.createNotificationChannel(channel)
+        val importance = NotificationManager.IMPORTANCE_DEFAULT
+        val channel = NotificationChannel(HCGatewayWorker.CHANNEL_ID, "HEARTBEAT", importance).apply {
+            description = "CHANNEL DESCRIPTION"
         }
+        val notificationManager: NotificationManager =
+            getSystemService(NotificationManager::class.java)
+        notificationManager.createNotificationChannel(channel)
     }
 
     override fun onBind(intent: Intent?): IBinder? {
@@ -40,7 +38,7 @@ class HCGatewayWorkerService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {           
         if (intent?.action == "STOP_FOREGROUND_SERVICE") {
             // Stop the foreground service and dismiss the notification
-            stopForeground(true)
+            stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }

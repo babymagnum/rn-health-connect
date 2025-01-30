@@ -24,7 +24,7 @@ class HCGatewayWorker(
     override fun doWork(): Result {    
       val service = Intent(context, HCGatewayWorkerService::class.java)    
 
-      createChannel();
+      createChannel()
 
       context.startForegroundService(service)
 
@@ -35,15 +35,13 @@ class HCGatewayWorker(
     private fun createChannel() {
         // Create the NotificationChannel, but only on API 26+ because
         // the NotificationChannel class is new and not in the support library
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
-            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
-                description = CHANNEL_DESCRIPTION
-            }
-            val notificationManager: NotificationManager =
-                applicationContext.getSystemService(NotificationManager::class.java)
-            notificationManager.createNotificationChannel(channel)
+        val importance = NotificationManager.IMPORTANCE_DEFAULT
+        val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
+            description = CHANNEL_DESCRIPTION
         }
+        val notificationManager: NotificationManager =
+            applicationContext.getSystemService(NotificationManager::class.java)
+        notificationManager.createNotificationChannel(channel)
     }
 
 }
