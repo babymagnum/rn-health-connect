@@ -13,7 +13,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import com.facebook.react.bridge.Promise
 
-class HCGatewayModule(reactContext: ReactApplicationContext) :
+class HCGatewayModule(private val reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
 
     companion object {
@@ -29,10 +29,10 @@ class HCGatewayModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
-    fun startPeriodicBackgroundWorker(period: Int) {
-        saveInterval(period)
+    fun startPeriodicBackgroundWorker(periode: Int) {
+        saveInterval(periode)
 
-        val workRequest = PeriodicWorkRequest.Builder(HCGatewayWorker::class.java, period.toLong(), TimeUnit.MINUTES).build()
+        val workRequest = PeriodicWorkRequest.Builder(HCGatewayWorker::class.java, periode.toLong(), TimeUnit.MINUTES).build()
 
         WorkManager.getInstance(reactApplicationContext).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, workRequest)
     }
@@ -46,7 +46,7 @@ class HCGatewayModule(reactContext: ReactApplicationContext) :
         stopServiceIntent.action = "STOP_FOREGROUND_SERVICE"
         reactApplicationContext.startService(stopServiceIntent)
     }
-    
+
     @ReactMethod
     fun isAppInstalled(packageName: String, promise: Promise) {
         try {
@@ -60,7 +60,7 @@ class HCGatewayModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    
+
     private fun saveInterval(interval: Int) {
         val sharedPreferences: SharedPreferences = reactApplicationContext.getSharedPreferences(
             PREF_NAME,
