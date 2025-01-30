@@ -101,14 +101,18 @@ async function pushRecordsToServer(
 }
 
 async function showNotificationSyncProgress(title: string, message: string) {
-    await Notifications.cancelScheduledNotificationAsync(HCGATEWAY_IDENTIFIER);
+    if (Platform.OS === 'android') {
+        await Notifications.cancelScheduledNotificationAsync(
+            HCGATEWAY_IDENTIFIER
+        );
+    }
 
     await Notifications.scheduleNotificationAsync({
         content: {
             title: title,
             body: message,
         },
-        identifier: HCGATEWAY_IDENTIFIER,
+        identifier: Platform.OS === 'ios' ? undefined : HCGATEWAY_IDENTIFIER,
         trigger: null,
     });
 }
@@ -437,6 +441,11 @@ async function showSyncedResultNotification(
         await showNotificationSyncProgress(
             `FitConnect ${recordType} Sync`,
             `Successfully synced ${insertedRecords} records at ${new Date().toLocaleString()}`
+        );
+    } else {
+        await showNotificationSyncProgress(
+            `FitConnect ${recordType} Sync`,
+            `No records to be synced at ${new Date().toLocaleString()}`
         );
     }
 }

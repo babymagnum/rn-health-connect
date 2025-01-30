@@ -1,5 +1,6 @@
 import {
     Image,
+    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -98,7 +99,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                             gap: 16,
                         },
                         placeholderTextStyle: {
-                            marginTop: 4,
+                            marginTop: Platform.OS === 'android' ? 4 : 8,
                             fontFamily: 'Nunito500',
                             fontSize: 28,
                         },
