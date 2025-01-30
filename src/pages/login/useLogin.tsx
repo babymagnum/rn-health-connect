@@ -131,9 +131,11 @@ export default function useLogin(
     });
 
     async function handleLogin() {
-        const isAllPermissionsEnable = await askForHealthConnectPermissions();
-
-        if (Platform.OS === 'android' && !isAllPermissionsEnable) return;
+        if (
+            Platform.OS === 'android' &&
+            !(await askForHealthConnectPermissions())
+        )
+            return;
 
         if (Platform.OS === 'ios' && !iosHealthPermission) {
             askForHealthConnectPermissionsIOS();
