@@ -13,7 +13,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import com.facebook.react.bridge.Promise
 
-class HCGatewayModule(private val reactContext: ReactApplicationContext) :
+class HCGatewayModule(reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
 
     companion object {
@@ -29,10 +29,10 @@ class HCGatewayModule(private val reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
-    fun startPeriodicBackgroundWorker(periode: Int) {
-        saveInterval(periode)
+    fun startPeriodicBackgroundWorker(period: Int) {
+        saveInterval(period)
 
-        val workRequest = PeriodicWorkRequest.Builder(HCGatewayWorker::class.java, periode.toLong(), TimeUnit.MINUTES).build()
+        val workRequest = PeriodicWorkRequest.Builder(HCGatewayWorker::class.java, period.toLong(), TimeUnit.MINUTES).build()
 
         WorkManager.getInstance(reactApplicationContext).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, workRequest)
     }
