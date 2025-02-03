@@ -113,7 +113,7 @@ export default function SettingPage({ navigation }: LoginProps) {
                             if (isLogin) {
                                 HCGateway.cancelPeriodicBackgroundWorker();
 
-                                await delay(1000 * 10);
+                                await delay(1000 * 2);
 
                                 HCGateway.startPeriodicBackgroundWorker(
                                     Number(value)

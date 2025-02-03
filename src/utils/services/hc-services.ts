@@ -34,11 +34,7 @@ import {
     getWeight,
 } from './ios-hc-functions';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
-import {
-    initialize,
-    insertRecords,
-    readRecords,
-} from 'react-native-health-connect';
+import { initialize, readRecords } from 'react-native-health-connect';
 
 import { AxiosError } from 'axios';
 import { Platform } from 'react-native';
@@ -47,16 +43,7 @@ import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../networking/axios-logger';
 
-const recordTypes = [
-    'BodyTemperature',
-    'Distance',
-    'HeartRate',
-    'Height',
-    'Speed',
-    'Steps',
-    'StepsCadence',
-    'Weight',
-] as const;
+const recordTypes = ['Distance', 'Speed', 'Steps'] as const;
 
 async function pushRecordsToServer(
     records: TDataRecords[]
@@ -294,29 +281,6 @@ export async function sync() {
                     newRecord.unit = 'kilometersPerHour';
                 }
 
-                // StepsCadence
-                if ('samples' in record && recordTypes[i] === 'StepsCadence') {
-                    const samples = record.samples as StepsCadenceSample[];
-                    const totalSteps = samples.reduce(
-                        (acc, sample) => (acc += sample.rate),
-                        0
-                    );
-
-                    newRecord.valnum = Math.round(totalSteps / samples.length);
-                }
-
-                // HeartRate
-                if ('samples' in record && recordTypes[i] === 'HeartRate') {
-                    const samples = record.samples as HeartRateSample[];
-                    const totalBeats = samples.reduce(
-                        (acc, sample) => (acc += sample.beatsPerMinute),
-                        0
-                    );
-
-                    newRecord.valnum = Math.round(totalBeats / samples.length);
-                    newRecord.unit = 'beatsPerMinute';
-                }
-
                 console.log(newRecord);
 
                 return newRecord;
@@ -479,45 +443,12 @@ export async function syncIos() {
                     showSyncedResultNotification(recordType, data);
                 });
                 break;
-            case 'BodyTemperature':
-                getBodyTemperature(
-                    options,
-                    recordType,
-                    async (bodyTemperature) => {
-                        const data = await wrapperPushRecordsToServerIos(
-                            bodyTemperature,
-                            i
-                        );
-                        showSyncedResultNotification(recordType, data);
-                    }
-                );
             case 'Distance':
                 getDistance(options, recordType, async (distance) => {
                     const data = await wrapperPushRecordsToServerIos(
                         distance,
                         i
                     );
-                    showSyncedResultNotification(recordType, data);
-                });
-                break;
-            case 'HeartRate':
-                getHeartRate(options, recordType, async (heartRate) => {
-                    const data = await wrapperPushRecordsToServerIos(
-                        heartRate,
-                        i
-                    );
-                    showSyncedResultNotification(recordType, data);
-                });
-                break;
-            case 'Height':
-                getHeight(options, recordType, async (height) => {
-                    const data = await wrapperPushRecordsToServerIos(height, i);
-                    showSyncedResultNotification(recordType, data);
-                });
-                break;
-            case 'Weight':
-                getWeight(options, recordType, async (weight) => {
-                    const data = await wrapperPushRecordsToServerIos(weight, i);
                     showSyncedResultNotification(recordType, data);
                 });
                 break;

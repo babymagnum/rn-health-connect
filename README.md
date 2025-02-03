@@ -11,3 +11,8 @@
 
 1. visit this url <https://youtu.be/QSNkU7v0MPc?si=jGIRKGvhZKNzobNF>
 2. <https://www.figma.com/design/Rn8gQkJMfcrRut1as1MV5p/Expo-App-Icon-%26-Splash-(Community)?node-id=0-1&p=f&t=OaJo3FWSOVmPCdvw-0>
+
+## Build Android .apk or .aab
+
+1. cd android/ && ./gradlew assembleRelease
+2. cd android/ && ./gradlew bundleRelease

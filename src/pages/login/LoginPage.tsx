@@ -1,5 +1,6 @@
 import {
     Image,
+    Linking,
     Platform,
     ScrollView,
     StyleSheet,
@@ -13,6 +14,7 @@ import React, { useEffect } from 'react';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
+import Toast from 'react-native-toast-message';
 import { scaleFontSize } from '../../utils/utils';
 import useLogin from './useLogin';
 
@@ -60,13 +62,20 @@ export default function LoginPage({ navigation }: LoginProps) {
     }, []);
 
     return (
-        <ScrollView
-            keyboardShouldPersistTaps='handled'
-            contentContainerStyle={{
+        <View
+            // keyboardShouldPersistTaps='handled'
+            // contentContainerStyle={{
+            //     padding: 16,
+            //     gap: 12,
+            //     flex: 1
+            // }}
+            style={{
+                flex: 1,
+                backgroundColor: '#fff',
                 padding: 16,
                 gap: 12,
+                flexDirection: 'column',
             }}
-            style={{ flex: 1, backgroundColor: '#fff' }}
         >
             <TextInput
                 style={styles.input}
@@ -139,7 +148,44 @@ export default function LoginPage({ navigation }: LoginProps) {
                     </Text>
                 </View>
             </TouchableOpacity>
-        </ScrollView>
+
+            <View
+                style={{
+                    flex: 1,
+                    flexDirection: 'column',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                }}
+            >
+                <TouchableOpacity
+                    onPress={async () => {
+                        const url = 'https://app.cpp.co.id/privacy-policy.html';
+
+                        const supported = await Linking.canOpenURL(url);
+
+                        if (supported) {
+                            await Linking.openURL(url);
+                        } else {
+                            Toast.show({
+                                type: 'error',
+                                text1: `Unable to open the URL: ${url}`,
+                            });
+                        }
+                    }}
+                >
+                    <Text
+                        style={{
+                            color: '#263238',
+                            fontWeight: '600',
+                            fontSize: 16,
+                            fontFamily: 'Nunito700',
+                        }}
+                    >
+                        Privacy Policy
+                    </Text>
+                </TouchableOpacity>
+            </View>
+        </View>
     );
 }
 
