@@ -37,13 +37,9 @@
       },
       "package": "com.cpp.fitconnect",
       "permissions": [
-        "android.permission.health.READ_BODY_TEMPERATURE",
         "android.permission.health.READ_DISTANCE",
-        "android.permission.health.READ_HEART_RATE",
-        "android.permission.health.READ_HEIGHT",
         "android.permission.health.READ_SPEED",
         "android.permission.health.READ_STEPS",
-        "android.permission.health.READ_WEIGHT",
         "android.permission.POST_NOTIFICATIONS"
       ]
     },

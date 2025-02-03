@@ -10,6 +10,7 @@ import {
     TOKEN_KEY,
 } from '../../utils/constant';
 import {
+    Permission,
     getGrantedPermissions,
     initialize,
     requestPermission,
@@ -41,8 +42,6 @@ export default function useLogin(
     const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
     const [iosHealthPermission, setIosHealthPermission] = useState(false);
-    const [androidHealthPermission, setAndroidHealthPermission] =
-        useState(false);
     const [isNikValid, setIsNikValid] = useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
@@ -134,8 +133,9 @@ export default function useLogin(
         if (
             Platform.OS === 'android' &&
             !(await askForHealthConnectPermissions())
-        )
+        ) {
             return;
+        }
 
         if (Platform.OS === 'ios' && !iosHealthPermission) {
             askForHealthConnectPermissionsIOS();
@@ -187,28 +187,25 @@ export default function useLogin(
             return false;
         }
 
-        if (androidHealthPermission) return true;
-
         const isInitialize = await initialize();
 
         if (!isInitialize) return false;
 
-        await requestPermission([
-            { accessType: 'read', recordType: 'BodyTemperature' },
+        const permissionsArray: Permission[] = [
             { accessType: 'read', recordType: 'Distance' },
-            { accessType: 'read', recordType: 'HeartRate' },
-            { accessType: 'read', recordType: 'Height' },
             { accessType: 'read', recordType: 'Speed' },
             { accessType: 'read', recordType: 'Steps' },
-            { accessType: 'read', recordType: 'StepsCadence' },
-            { accessType: 'read', recordType: 'Weight' },
-        ]);
+        ];
+
+        console.log(`permissionsArray: ${permissionsArray.length}`);
+
+        await requestPermission(permissionsArray);
 
         const grantedPermissions = await getGrantedPermissions();
 
-        setAndroidHealthPermission(grantedPermissions.length >= 8);
+        console.log(`grantedPermissions: ${grantedPermissions.length}`);
 
-        if (grantedPermissions.length < 8) {
+        if (grantedPermissions.length < permissionsArray.length) {
             Toast.show({
                 type: 'error',
                 text1: 'Permissions not granted',
@@ -216,21 +213,17 @@ export default function useLogin(
             });
         }
 
-        return grantedPermissions.length >= 8;
+        return grantedPermissions.length >= permissionsArray.length;
     }
 
     const askForHealthConnectPermissionsIOS = () => {
         const permissions: HealthKitPermissions = {
             permissions: {
                 read: [
-                    Permissions.BodyTemperature,
                     Permissions.DistanceWalkingRunning,
-                    Permissions.HeartRate,
-                    Permissions.Height,
                     Permissions.RunningSpeed,
                     Permissions.Steps,
                     Permissions.StepCount,
-                    Permissions.Weight,
                 ],
                 write: [],
             },
