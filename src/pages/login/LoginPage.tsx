@@ -2,7 +2,6 @@ import {
     Image,
     Linking,
     Platform,
-    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -15,7 +14,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
 import Toast from 'react-native-toast-message';
-import { scaleFontSize } from '../../utils/utils';
 import useLogin from './useLogin';
 
 interface LoginProps

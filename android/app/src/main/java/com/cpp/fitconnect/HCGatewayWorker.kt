@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import com.facebook.react.HeadlessJsTaskService
 
 class HCGatewayWorker(
     val context: Context, workerParams: WorkerParameters,
@@ -20,8 +19,7 @@ class HCGatewayWorker(
     override fun doWork(): Result {
         val service = Intent(context, HCGatewayWorkerService::class.java)
 
-        context.startForegroundService(service)
-        HeadlessJsTaskService.acquireWakeLockNow(context)
+        context.startForegroundService(service)        
 
         return Result.success()
     }
