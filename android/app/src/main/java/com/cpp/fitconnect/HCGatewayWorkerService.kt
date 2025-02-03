@@ -48,6 +48,8 @@ class HCGatewayWorkerService : Service() {
             .setOngoing(true)
             .build()
 
+        // here we use startForeground to show the notification in the foreground
+        // this is mandatory for android level >= 26
         startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification)
     }
 

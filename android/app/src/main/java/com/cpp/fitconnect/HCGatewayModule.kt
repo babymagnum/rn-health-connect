@@ -41,9 +41,13 @@ class HCGatewayModule(private val reactContext: ReactApplicationContext) :
     fun cancelPeriodicBackgroundWorker() {
         WorkManager.getInstance(reactApplicationContext).cancelUniqueWork(WORK_NAME)
 
-        // Send a broadcast to stop the foreground service
+        // start service with intent data to notify the service to stop
         val stopServiceIntent = Intent(reactApplicationContext, HCGatewayWorkerService::class.java)
         stopServiceIntent.action = "STOP_FOREGROUND_SERVICE"
+
+        // here because the service is started in the background, we can use startService
+        // when startService is called, it will trigger the onStartCommand method of the service
+        // there we will check for the intent action and if it is STOP_FOREGROUND_SERVICE, we will stop the service
         reactApplicationContext.startService(stopServiceIntent)
     }
 

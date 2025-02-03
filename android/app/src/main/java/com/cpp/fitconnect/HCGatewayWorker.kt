@@ -19,6 +19,9 @@ class HCGatewayWorker(
     override fun doWork(): Result {
         val service = Intent(context, HCGatewayWorkerService::class.java)
 
+        // here we use startForegroundService to start the service in the foreground
+        // later if we want to stop the service, we will use the intent action to stop the service
+        // after calling startForegroundService, we should call startForeground in the onCreate when the firstime service is created
         context.startForegroundService(service)        
 
         return Result.success()
