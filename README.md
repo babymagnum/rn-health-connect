@@ -21,3 +21,53 @@
 ## Local App Compilation
 
 1. npx expo run:android/ios --device "choose your device id via adb devices"
+
+## Manually uploading dSYM files for crash reporting in firebase crashlytics (iOS only)
+
+1. run this command in terminal:
+   mdfind -name .dSYM | while read -r line; do dwarfdump -u "$line"; done
+
+2. you will likely get list of this:
+   UUID: 9BF2DB44-FCCD-3EF8-9958-3A3288C1B59F (arm64) /Users/arief/Library/Developer/Xcode/DerivedDataFitConnect-cjrkxfcsqfzsefbnpuquadchrsoz/Build/Products/Release-iphonesimulator/FitConnect.app.dSYM/ContentsResources/DWARF/FitConnect
+
+UUID: 270CF443-25DD-36CD-8403-355EAEE2D154 (x86_64) /Users/arief/Library/Developer/Xcode/DerivedData/FitConnect-cjrkxfcsqfzsefbnpuquadchrsoz/Build/Products/Debug-iphonesimulator/FitConnect.app.dSYM/Contents/Resources/DWARF/FitConnect.debug.dylib
+
+3. you can then choose which one you want to upload to firebase crashlytics, typically we will upload for the Release-iphonesimulator
+
+4. after that you can run this command in terminal to upload the file:
+
+/your_project_path/ios/Pods/FirebaseCrashlytics/upload-symbols
+-gsp /your_project_path/GoogleService-Info.plist -p ios /dsym_file_path(find file with .dSYM)
+
+full command example:
+
+/Users/arief/Documents/Project/React-Native/HealthConnect-Android/ios/Pods/FirebaseCrashlytics/upload-symbols -gsp /Users/arief/Documents/Project/React-Native/HealthConnect-Android/ios/FitConnect/GoogleService-Info.plist -p ios /Users/arief/Library/Developer/Xcode/DerivedData/FitConnect-cjrkxfcsqfzsefbnpuquadchrsoz/Build/Products/Release-iphonesimulator/FitConnect.app.dSYM
+
+5. if process is successful, you will likely get this:
+
+Successfully submitted symbols for architecture arm64 with UUID 9bf2db44fccd3ef899583a3288c1b59f in dSYM: /dsym_file_path
+
+## If you have uploading the apps to app store, follow this guide to get the dsym file
+
+1. Download the dSYMs File from Appstore
+
+-   go to <https://appstoreconnect.apple.com/>
+-   Click on My Apps
+-   From the left sidebar choose the app version you would like to get its dSYM
+-   Scroll down to the Build section then click on the build version
+-   then Build Metadata
+-   On the new page, look for "Includes Symbols"
+-   Click on Download dSYM
+-   If not found please use the below method
+
+2. Download the dSYMs File from Xcode (Skip, if the previous step is done)
+
+-   Open Xcode
+-   On the top bar choose Window then Organizer
+-   Tap on "Download Debug Symbols" button
+-   Right click on the wanted archive then Show in finder
+-   On the new opened window, Right click on the archive file then Show package content
+-   You should locate the dSYMs folder there with one or many dSYMs files.
+-   Copy the wanted dSYM file to desktop
+
+3. use previous command to upload the dSYM file to firebase crashlytics

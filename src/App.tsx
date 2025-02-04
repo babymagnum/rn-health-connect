@@ -64,14 +64,17 @@ export default function App() {
                 await firebase.initializeApp(
                     {
                         projectId: 'fit-connect-125e1',
-                        apiKey: 'AIzaSyCDKObed2UKjatCiUmrHULCxj1lBB8HaUI',
+                        apiKey:
+                            Platform.OS === 'android'
+                                ? 'AIzaSyCDKObed2UKjatCiUmrHULCxj1lBB8HaUI'
+                                : 'AIzaSyCaHlCj24DIE8ulzL_1jHLt8M3ggfirrec',
                         appId:
                             Platform.OS === 'ios'
                                 ? '1:385778486996:ios:4c2b75fdf49faefe1eb541'
                                 : '1:385778486996:android:d55c6130d2d9c74a1eb541',
                         messagingSenderId: '385778486996',
                         databaseURL: '',
-                        storageBucket: '',
+                        storageBucket: 'fit-connect-125e1.firebasestorage.app',
                     },
                     {
                         name: 'FitConnect',

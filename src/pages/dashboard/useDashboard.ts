@@ -4,7 +4,7 @@ import * as TaskManager from 'expo-task-manager';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 import {
     BACKGROUND_FETCH_TASK,
-    unregisterBackgroundFetchAsync,
+    registerBackgroundFetchAsync,
 } from './ios-background-fetch-utils';
 import {
     EMAIL_KEY,
@@ -41,7 +41,7 @@ export default function useDashboard() {
         );
 
         if (!isRegistered) {
-            await unregisterBackgroundFetchAsync();
+            await registerBackgroundFetchAsync();
         }
     };
 

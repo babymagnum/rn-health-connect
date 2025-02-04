@@ -27,6 +27,7 @@ import { Platform } from 'react-native';
 import { RootStackParamList } from '../../../type';
 import { TLoginForm } from './types/LoginForm';
 import Toast from 'react-native-toast-message';
+import crashlytics from '@react-native-firebase/crashlytics';
 import { generateRandomNumbers } from '../../utils/utils';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { useAuth } from '../AuthContext';
@@ -102,6 +103,12 @@ export default function useLogin(
             await setItemAsync(REFF_KEY, generateRandomNumbers(64));
             await setItemAsync(TOKEN_KEY, response?.data?.token ?? '');
             await setIsLogin('true');
+
+            await crashlytics().setUserId(response?.data?.email ?? '');
+            await crashlytics().setAttributes({
+                email: response?.data?.email ?? '',
+                nik: response?.data?.nik ?? '',
+            });
 
             const taskDelay = await getItemAsync(TASK_DELAY_KEY);
 

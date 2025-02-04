@@ -17,7 +17,8 @@
             "minSdkVersion": 26
           },
           "ios": {
-            "deploymentTarget": "14.0"
+            "deploymentTarget": "14.0",
+            "useFrameworks": "static"
           }
         }
       ],
