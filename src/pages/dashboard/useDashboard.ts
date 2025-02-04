@@ -32,9 +32,6 @@ export default function useDashboard() {
     const [[____, email]] = useStorageState(EMAIL_KEY);
     const [[_____, name]] = useStorageState(NAME_KEY);
 
-    // const { HealthKitManager } = NativeModules;
-    // const healthKitEmitter = new NativeEventEmitter(HealthKitManager);
-
     const checkStatusAsync = async () => {
         const isRegistered = await TaskManager.isTaskRegisteredAsync(
             BACKGROUND_FETCH_TASK
