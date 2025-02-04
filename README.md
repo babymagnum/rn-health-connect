@@ -16,3 +16,7 @@
 
 1. cd android/ && ./gradlew assembleRelease
 2. cd android/ && ./gradlew bundleRelease
+
+## Local App Compilation
+
+1. npx expo run:android/ios --device "choose your device id via adb devices"
