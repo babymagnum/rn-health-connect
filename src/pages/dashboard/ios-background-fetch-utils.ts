@@ -31,5 +31,13 @@ export async function registerBackgroundFetchAsync() {
 // This will cancel any future background fetch calls that match the given name
 // Note: This does NOT need to be in the global scope and CAN be used in your React components!
 export async function unregisterBackgroundFetchAsync() {
+    const isRegistered = await TaskManager.isTaskRegisteredAsync(
+        BACKGROUND_FETCH_TASK
+    );
+
+    if (!isRegistered) {
+        return;
+    }
+
     return await BackgroundFetch.unregisterTaskAsync(BACKGROUND_FETCH_TASK);
 }
