@@ -1,5 +1,5 @@
 <resources>
-  <item name="blue" type="color">#00C4D1&#xD;&#xD;
+  <item name="blue" type="color">#00C4D1&#xD;&#xD;&#xD;
     </item>
   <integer-array name="androidcolors">
     <item>@color/blue</item>
