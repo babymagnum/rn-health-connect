@@ -4,5 +4,6 @@
   "ios.deploymentTarget": "14.0",
   "apple.extraPods": "[]",
   "apple.ccacheEnabled": "false",
-  "apple.privacyManifestAggregationEnabled": "true"
+  "apple.privacyManifestAggregationEnabled": "true",
+  "ios.useFrameworks": "static"
 }

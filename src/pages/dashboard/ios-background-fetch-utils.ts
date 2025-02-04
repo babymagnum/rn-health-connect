@@ -22,7 +22,7 @@ TaskManager.defineTask(BACKGROUND_FETCH_TASK, async () => {
 export async function registerBackgroundFetchAsync() {
     const taskDelay = Number((await getItemAsync(TASK_DELAY_KEY)) ?? '0');
 
-    return BackgroundFetch.registerTaskAsync(BACKGROUND_FETCH_TASK, {
+    return await BackgroundFetch.registerTaskAsync(BACKGROUND_FETCH_TASK, {
         minimumInterval: 60 * taskDelay, // n minutes
     });
 }
@@ -31,5 +31,5 @@ export async function registerBackgroundFetchAsync() {
 // This will cancel any future background fetch calls that match the given name
 // Note: This does NOT need to be in the global scope and CAN be used in your React components!
 export async function unregisterBackgroundFetchAsync() {
-    return BackgroundFetch.unregisterTaskAsync(BACKGROUND_FETCH_TASK);
+    return await BackgroundFetch.unregisterTaskAsync(BACKGROUND_FETCH_TASK);
 }

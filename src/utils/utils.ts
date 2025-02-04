@@ -18,6 +18,7 @@ import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 
 import HCGateway from './HCGateway';
 import Toast from 'react-native-toast-message';
+import { unregisterBackgroundFetchAsync } from '../pages/dashboard/ios-background-fetch-utils';
 
 type TDebounceTextChange = {
     ref: React.MutableRefObject<NodeJS.Timeout | null>;
@@ -150,6 +151,10 @@ export async function logout() {
 
     if (Platform.OS === 'android') {
         HCGateway.cancelPeriodicBackgroundWorker();
+    }
+
+    if (Platform.OS === 'ios') {
+        await unregisterBackgroundFetchAsync();
     }
 
     Toast.show({
