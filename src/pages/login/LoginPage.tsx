@@ -144,23 +144,25 @@ export default function LoginPage({ navigation }: LoginProps) {
                 </View>
             </TouchableOpacity>
 
-            <TouchableOpacity
-                onPress={() => {
-                    crashlytics().crash();
-                }}
-            >
-                <View style={{ borderRadius: 6, padding: 16 }}>
-                    <Text
-                        style={{
-                            fontFamily: 'Nunito700',
-                            textAlign: 'center',
-                            fontSize: 16,
-                        }}
-                    >
-                        Test Crash
-                    </Text>
-                </View>
-            </TouchableOpacity>
+            {__DEV__ && (
+                <TouchableOpacity
+                    onPress={() => {
+                        crashlytics().crash();
+                    }}
+                >
+                    <View style={{ borderRadius: 6, padding: 16 }}>
+                        <Text
+                            style={{
+                                fontFamily: 'Nunito700',
+                                textAlign: 'center',
+                                fontSize: 16,
+                            }}
+                        >
+                            Test Crash
+                        </Text>
+                    </View>
+                </TouchableOpacity>
+            )}
 
             <View
                 style={{
