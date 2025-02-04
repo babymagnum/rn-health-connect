@@ -6,6 +6,8 @@
     "plugins": [
       "expo-health-connect",
       "expo-secure-store",
+      "@react-native-firebase/app",
+      "@react-native-firebase/crashlytics",
       [
         "expo-build-properties",
         {
@@ -36,6 +38,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.cpp.fitconnect",
+      "googleServicesFile": "./firebase/google-services.json",
       "permissions": [
         "android.permission.health.READ_DISTANCE",
         "android.permission.health.READ_SPEED",
@@ -44,7 +47,8 @@
       ]
     },
     "ios": {
-      "bundleIdentifier": "com.cpp.fitconnect.ios"
+      "bundleIdentifier": "com.cpp.fitconnect.ios",
+      "googleServicesFile": "./firebase/GoogleService-Info.plist"
     },
     "extra": {
       "eas": {

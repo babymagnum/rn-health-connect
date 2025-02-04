@@ -1,6 +1,7 @@
 # Take Notes
 
 1. When you are cloning the react native project, don't place the project in spaced folder like "React Native" the correct folder is "React-Native" so without space
+2. When you are testing the app in real device via usb cable, it is better to use usb tethering to make sure that your pc is using same connection as your phone, if you are not using usb tethering, you will likely get error "Failed to connect to /192.168.0.141 (port 8081) from /192.168.1.4 (port 37668) after 10000ms".
 
 ## After you are installing the package that need native code, you need to run the following command
 

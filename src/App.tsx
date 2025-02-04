@@ -11,6 +11,8 @@ import { LogBox } from 'react-native';
 import { RootStackParamList } from '../type';
 import Route from './pages/Routes';
 import Toast from 'react-native-toast-message';
+import { firebase } from '@react-native-firebase/crashlytics';
+import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
 
 LogBox.ignoreLogs(['Require cycle:']);
@@ -53,6 +55,34 @@ export default function App() {
         Nunito300: require('../assets/fonts/Nunito-Light.ttf'),
         Nunito200: require('../assets/fonts/Nunito-ExtraLight.ttf'),
     });
+
+    useEffect(() => {
+        async function initializeFirebase() {
+            if (firebase.apps.length) {
+                console.log('Firebase already initialized!');
+            } else {
+                await firebase.initializeApp(
+                    {
+                        projectId: 'fit-connect-125e1',
+                        apiKey: 'AIzaSyCDKObed2UKjatCiUmrHULCxj1lBB8HaUI',
+                        appId:
+                            Platform.OS === 'ios'
+                                ? '1:385778486996:ios:4c2b75fdf49faefe1eb541'
+                                : '1:385778486996:android:d55c6130d2d9c74a1eb541',
+                        messagingSenderId: '385778486996',
+                        databaseURL: '',
+                        storageBucket: '',
+                    },
+                    {
+                        name: 'FitConnect',
+                        automaticDataCollectionEnabled: true,
+                    }
+                );
+            }
+        }
+
+        initializeFirebase();
+    }, []);
 
     if (!loaded) {
         return <View />;

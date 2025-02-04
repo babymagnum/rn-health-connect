@@ -2,6 +2,7 @@ import {
     Image,
     Linking,
     Platform,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -14,6 +15,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
 import Toast from 'react-native-toast-message';
+import crashlytics from '@react-native-firebase/crashlytics';
 import useLogin from './useLogin';
 
 interface LoginProps
@@ -60,19 +62,14 @@ export default function LoginPage({ navigation }: LoginProps) {
     }, []);
 
     return (
-        <View
-            // keyboardShouldPersistTaps='handled'
-            // contentContainerStyle={{
-            //     padding: 16,
-            //     gap: 12,
-            //     flex: 1
-            // }}
-            style={{
-                flex: 1,
-                backgroundColor: '#fff',
+        <ScrollView
+            keyboardShouldPersistTaps='handled'
+            contentContainerStyle={{
                 padding: 16,
                 gap: 12,
+                flex: 1,
                 flexDirection: 'column',
+                backgroundColor: '#fff',
             }}
         >
             <TextInput
@@ -147,6 +144,24 @@ export default function LoginPage({ navigation }: LoginProps) {
                 </View>
             </TouchableOpacity>
 
+            <TouchableOpacity
+                onPress={() => {
+                    crashlytics().crash();
+                }}
+            >
+                <View style={{ borderRadius: 6, padding: 16 }}>
+                    <Text
+                        style={{
+                            fontFamily: 'Nunito700',
+                            textAlign: 'center',
+                            fontSize: 16,
+                        }}
+                    >
+                        Test Crash
+                    </Text>
+                </View>
+            </TouchableOpacity>
+
             <View
                 style={{
                     flex: 1,
@@ -183,7 +198,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                     </Text>
                 </TouchableOpacity>
             </View>
-        </View>
+        </ScrollView>
     );
 }
 
