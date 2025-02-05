@@ -2,7 +2,7 @@
   "expo": {
     "name": "FitConnect",
     "slug": "rn-hcgateway",
-    "version": "0.1.0",
+    "version": "0.1.2",
     "plugins": [
       "expo-health-connect",
       "expo-secure-store",
