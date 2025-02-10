@@ -98,6 +98,7 @@ export default function SettingPage({ navigation }: LoginProps) {
             </Text>
             <DropdownMenu
                 leftPosition={16}
+                useTriggerWidth={true}
                 trigger={<DropDownTrigger taskDelay={taskDelay ?? '60'} />}
                 children={
                     <DropDownChildren
