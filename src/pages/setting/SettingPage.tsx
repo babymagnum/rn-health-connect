@@ -5,7 +5,6 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { debounceTextChange, delay } from '../../utils/utils';
 
 import { DEFAULT_BASE_URL } from '../../utils/constant';
 import DropdownMenu from '../../component/DropdownMenu';
@@ -14,6 +13,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React from 'react';
 import { RootStackParamList } from '../../../type';
 import Toast from 'react-native-toast-message';
+import { debounceTextChange } from '../../utils/utils';
 import { useAuth } from '../AuthContext';
 import useSetting from './useSetting';
 
@@ -98,6 +98,7 @@ export default function SettingPage({ navigation }: LoginProps) {
             </Text>
             <DropdownMenu
                 leftPosition={16}
+                useTriggerWidth={true}
                 trigger={<DropDownTrigger taskDelay={taskDelay ?? '60'} />}
                 children={
                     <DropDownChildren

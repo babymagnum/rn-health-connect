@@ -13,9 +13,10 @@ type DropdownMenuProps = {
     handleOpen: () => void;
     trigger: React.ReactNode;
     children: React.ReactNode;
-    dropdownWidth?: number;
     leftPosition?: number;
     rightPosition?: number;
+    dropdownWidth?: number;
+    useTriggerWidth?: boolean;
 };
 
 export default function DropdownMenu({
@@ -27,14 +28,20 @@ export default function DropdownMenu({
     leftPosition,
     rightPosition,
     dropdownWidth,
+    useTriggerWidth = false,
 }: DropdownMenuProps) {
     const triggerRef = useRef<View>(null);
+    const defaultContentRef = useRef<View>(null);
     const [position, setPosition] = useState({
         x: 0,
         y: 0,
         width: 0,
         height: 0,
     });
+
+    const [defaultContentWidth, setDefaultContentWidth] = useState<
+        number | undefined
+    >();
 
     useEffect(() => {
         if (triggerRef.current && visible) {
@@ -48,6 +55,12 @@ export default function DropdownMenu({
             });
         }
     }, [visible]);
+
+    useEffect(() => {
+        if (dropdownWidth) {
+            setDefaultContentWidth(dropdownWidth);
+        }
+    }, []);
 
     return (
         <View>
@@ -64,6 +77,7 @@ export default function DropdownMenu({
                     <TouchableWithoutFeedback onPress={handleClose}>
                         <View style={styles.modalOverlay}>
                             <View
+                                ref={defaultContentRef}
                                 style={[
                                     styles.menu,
                                     {
@@ -77,7 +91,9 @@ export default function DropdownMenu({
                                             : leftPosition ??
                                               position.x - position.width,
                                         right: rightPosition,
-                                        width: dropdownWidth,
+                                        width: useTriggerWidth
+                                            ? position.width
+                                            : defaultContentWidth,
                                     },
                                 ]}
                             >

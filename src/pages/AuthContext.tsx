@@ -1,23 +1,7 @@
 import { createContext, useContext, type PropsWithChildren } from 'react';
 import { useStorageState } from '../utils/hooks/useStorageState';
-import {
-    BASE_URL_KEY,
-    BODY_TEMP_LAST_SYNC_KEY,
-    DISTANCE_LAST_SYNC_KEY,
-    HEART_RATE_LAST_SYNC_KEY,
-    HEIGHT_LAST_SYNC_KEY,
-    IS_LOGIN_KEY,
-    REFF_KEY,
-    SPEED_LAST_SYNC_KEY,
-    STEPS_CADENCE_LAST_SYNC_KEY,
-    STEPS_LAST_SYNC_KEY,
-    TOKEN_KEY,
-    WEIGHT_LAST_SYNC_KEY,
-} from '../utils/constant';
-import { Platform, View } from 'react-native';
-import { deleteItemAsync } from 'expo-secure-store';
-import Toast from 'react-native-toast-message';
-import HCGateway from '../utils/HCGateway';
+import { BASE_URL_KEY, IS_LOGIN_KEY } from '../utils/constant';
+import { View } from 'react-native';
 import { logout } from '../utils/utils';
 
 type TAuthContext = {

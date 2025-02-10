@@ -45,7 +45,7 @@ export const onErrorResponse = async (
             console.log(response?.data);
         }
 
-        if (status === 401) {
+        if (status === 401 && (response?.data?.message ?? '') !== 'Maaf OTP tidak sesuai') {
             // Delete Token & Go To Login Page if you required.
             await logout();
 
