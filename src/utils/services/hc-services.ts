@@ -17,22 +17,13 @@ import {
     WEIGHT_LAST_SYNC_KEY,
 } from '../constant';
 import {
-    HeartRateSample,
     LengthResult,
     MassResult,
     SpeedSampleResult,
-    StepsCadenceSample,
     Temperature,
 } from 'react-native-health-connect/lib/typescript/types/base.types';
 import { formatHealthConnectDate, getSecReffKey } from '../utils';
-import {
-    getBodyTemperature,
-    getDistance,
-    getHeartRate,
-    getHeight,
-    getStepCount,
-    getWeight,
-} from './ios-hc-functions';
+import { getDistance, getStepCount } from './ios-hc-functions';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { initialize, readRecords } from 'react-native-health-connect';
 
@@ -431,6 +422,7 @@ export async function syncIos() {
         const options: HealthInputOptions = {
             startDate: _lastSync,
             endDate: new Date().toISOString(),
+            includeManuallyAdded: false,
         };
 
         switch (recordTypes[i]) {
