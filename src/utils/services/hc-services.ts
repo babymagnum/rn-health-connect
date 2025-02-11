@@ -56,7 +56,6 @@ export async function pushRecordsToServer(
             deviceid: `${
                 Platform.OS === 'android' ? 'A' : 'I'
             }${await getUniqueId()}`,
-            ...(Platform.OS === 'ios' && { ostype: 'ios' }),
         };
 
         const data = (await axios.post<TSendDataResponse>('/senddata', reqBody))

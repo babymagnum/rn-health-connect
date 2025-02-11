@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import { delay, formatDate, scaleFontSize } from '../../utils/utils';
-import { sync, syncIos } from '../../utils/services/hc-services';
 
 import { CommonActions } from '@react-navigation/native';
 import CustomError from '../../component/CustomError';
@@ -19,6 +18,9 @@ import EventLoading from './component/EventLoading';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { navigationRefDispatch } from '../../App';
+import { sync } from '../../utils/services/hc-services';
+import { syncIos } from '../../utils/services/ios-hc-services';
 import { useAuth } from '../AuthContext';
 import useDashboard from './useDashboard';
 
@@ -179,7 +181,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         onPress={async () => {
                                             setDropdownVisible(false);
 
-                                            await delay(400);
+                                            await delay(500);
 
                                             logout(() => {
                                                 navigation.dispatch(
