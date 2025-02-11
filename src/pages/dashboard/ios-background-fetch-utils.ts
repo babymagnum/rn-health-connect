@@ -3,7 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 
 import { TASK_DELAY_KEY } from '../../utils/constant';
 import { getItemAsync } from 'expo-secure-store';
-import { syncIos } from '../../utils/services/hc-services';
+import { syncIos } from '../../utils/services/ios-hc-services';
 
 export const BACKGROUND_FETCH_TASK = 'com.cpp.fitconnect.ios.syncHealthData';
 
