@@ -59,6 +59,10 @@
       <string>processing</string>
       <string>fetch</string>
     </array>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>com.cpp.fitconnect.ios.syncHealthData</string>
+    </array>
     <key>UILaunchStoryboardName</key>
     <string>SplashScreen</string>
     <key>UIRequiredDeviceCapabilities</key>

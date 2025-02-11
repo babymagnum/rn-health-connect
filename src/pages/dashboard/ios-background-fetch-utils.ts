@@ -5,7 +5,7 @@ import { TASK_DELAY_KEY } from '../../utils/constant';
 import { getItemAsync } from 'expo-secure-store';
 import { syncIos } from '../../utils/services/hc-services';
 
-export const BACKGROUND_FETCH_TASK = 'background-fetch';
+export const BACKGROUND_FETCH_TASK = 'com.cpp.fitconnect.ios.syncHealthData';
 
 // 1. Define the task by providing a name and the function that should be executed
 // Note: This needs to be called in the global scope (e.g outside of your React components)
