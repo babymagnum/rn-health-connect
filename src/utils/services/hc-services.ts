@@ -1,6 +1,5 @@
 import * as Notifications from 'expo-notifications';
 
-import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
 import {
     BODY_TEMP_LAST_SYNC_KEY,
     DISTANCE_LAST_SYNC_KEY,
@@ -22,10 +21,14 @@ import {
     SpeedSampleResult,
     Temperature,
 } from 'react-native-health-connect/lib/typescript/types/base.types';
+import {
+    RecordingMethod,
+    initialize,
+    readRecords,
+} from 'react-native-health-connect';
 import { formatHealthConnectDate, getSecReffKey } from '../utils';
-import { getDistance, getStepCount } from './ios-hc-functions';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
-import { initialize, readRecords } from 'react-native-health-connect';
+import { getUniqueId, getVersion } from 'react-native-device-info';
 
 import { AxiosError } from 'axios';
 import { Platform } from 'react-native';
@@ -34,9 +37,9 @@ import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../networking/axios-logger';
 
-const recordTypes = ['Distance', 'Speed', 'Steps'] as const;
+export const recordTypes = ['Distance', 'Speed', 'Steps'] as const;
 
-async function pushRecordsToServer(
+export async function pushRecordsToServer(
     records: TDataRecords[]
 ): Promise<TSendDataResponse | undefined> {
     try {
@@ -49,6 +52,11 @@ async function pushRecordsToServer(
             seckey: `${unsignedSecKey}`, // gunakan function CRC32 dengan parameter reffkey (generate random 64 char) + "-" + token (dari checkotp)
             reffkey: reffkey, // reffkey yg sama saat digunakan untuk generate CRC32
             items: records,
+            version: getVersion(),
+            deviceid: `${
+                Platform.OS === 'android' ? 'A' : 'I'
+            }${await getUniqueId()}`,
+            ...(Platform.OS === 'ios' && { ostype: 'ios' }),
         };
 
         const data = (await axios.post<TSendDataResponse>('/senddata', reqBody))
@@ -78,7 +86,10 @@ async function pushRecordsToServer(
     }
 }
 
-async function showNotificationSyncProgress(title: string, message: string) {
+export async function showNotificationSyncProgress(
+    title: string,
+    message: string
+) {
     if (Platform.OS === 'android') {
         await Notifications.cancelScheduledNotificationAsync(
             HCGATEWAY_IDENTIFIER
@@ -95,7 +106,7 @@ async function showNotificationSyncProgress(title: string, message: string) {
     });
 }
 
-async function getLastSync(type: string): Promise<string> {
+export async function getLastSync(type: string): Promise<string> {
     let lastSync = '';
 
     // default is midnight localtime
@@ -147,7 +158,7 @@ async function getLastSync(type: string): Promise<string> {
     return lastSync;
 }
 
-async function setLastSync(type: string) {
+export async function setLastSync(type: string) {
     let date = new Date(
         new Date().setUTCHours(new Date().getUTCHours() - 1)
     ).toISOString();
@@ -214,7 +225,13 @@ export async function sync() {
                         endTime: new Date().toISOString(),
                     },
                 })
-            ).records;
+            ).records.filter(
+                (record) =>
+                    record.metadata?.recordingMethod ===
+                        RecordingMethod.RECORDING_METHOD_ACTIVELY_RECORDED ||
+                    record.metadata?.recordingMethod ===
+                        RecordingMethod.RECORDING_METHOD_AUTOMATICALLY_RECORDED
+            );
         } catch (err) {
             console.log(err instanceof Error && err.message);
 
@@ -246,6 +263,9 @@ export async function sync() {
                     ),
                     dateend: formatHealthConnectDate(new Date().toISOString()),
                 };
+
+                record.metadata?.recordingMethod ==
+                    RecordingMethod.RECORDING_METHOD_ACTIVELY_RECORDED;
 
                 if ('startTime' in record) {
                     newRecord.datestart = formatHealthConnectDate(
@@ -366,86 +386,6 @@ export async function sync() {
                     ? 'No records to sync!'
                     : `Successfully synced ${succesfullyInsertedRecords} records at ${new Date().toLocaleString()}`
             );
-        }
-    }
-}
-
-async function wrapperPushRecordsToServerIos(
-    records: TDataRecords[],
-    i: number
-) {
-    if (records.length === 0) return 0;
-
-    const result = await pushRecordsToServer(records);
-
-    await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
-
-    // only if the push data success, set the [LAST_SYNC_KEY] for every type
-    if (result) {
-        await setLastSync(recordTypes[i]);
-    }
-
-    return result?.insertedrecords ?? 0;
-}
-
-async function showSyncedResultNotification(
-    recordType: string,
-    insertedRecords: number
-) {
-    if (insertedRecords > 0) {
-        await showNotificationSyncProgress(
-            `FitConnect ${recordType} Sync`,
-            `Successfully synced ${insertedRecords} records at ${new Date().toLocaleString()}`
-        );
-    } else {
-        await showNotificationSyncProgress(
-            `FitConnect ${recordType} Sync`,
-            `No records to be synced at ${new Date().toLocaleString()}`
-        );
-    }
-}
-
-export async function syncIos() {
-    if (!AppleHealthKit.isAvailable) return;
-
-    for (let i = 0; i < recordTypes.length; i++) {
-        const _lastSync = await getLastSync(recordTypes[i]);
-
-        console.log(
-            `Fetch date range ${
-                recordTypes[i]
-            }: ${_lastSync} - ${new Date().toISOString()}`
-        );
-
-        const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
-
-        const options: HealthInputOptions = {
-            startDate: _lastSync,
-            endDate: new Date().toISOString(),
-            includeManuallyAdded: false,
-        };
-
-        switch (recordTypes[i]) {
-            case 'Steps':
-                getStepCount(options, recordType, async (stepCount) => {
-                    const data = await wrapperPushRecordsToServerIos(
-                        stepCount,
-                        i
-                    );
-                    showSyncedResultNotification(recordType, data);
-                });
-                break;
-            case 'Distance':
-                getDistance(options, recordType, async (distance) => {
-                    const data = await wrapperPushRecordsToServerIos(
-                        distance,
-                        i
-                    );
-                    showSyncedResultNotification(recordType, data);
-                });
-                break;
-            default:
-                break;
         }
     }
 }

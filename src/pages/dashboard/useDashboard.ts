@@ -14,6 +14,7 @@ import {
     NIK_KEY,
     TASK_DELAY_KEY,
 } from '../../utils/constant';
+import { getDeviceId, getUniqueId, getVersion } from 'react-native-device-info';
 import { useEffect, useRef, useState } from 'react';
 
 import HCGateway from '../../utils/HCGateway';
