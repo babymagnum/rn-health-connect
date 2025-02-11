@@ -29,6 +29,7 @@
     "expo-system-ui": "^3.0.7",
     "react": "18.2.0",
     "react-native": "0.74.5",
+    "react-native-device-info": "^14.0.4",
     "react-native-health": "^1.19.0",
     "react-native-health-connect": "^3.3.2",
     "react-native-otp-entry": "^1.8.2",

@@ -16,6 +16,7 @@ import {
     requestPermission,
 } from 'react-native-health-connect';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
+import { getUniqueId, getVersion } from 'react-native-device-info';
 import { useEffect, useState } from 'react';
 
 import { AxiosError } from 'axios';
@@ -55,7 +56,16 @@ export default function useLogin(
         mutationKey: [],
         mutationFn: async () => {
             const axios = await getAxiosInstance();
-            return (await axios.post<GetOtpResponse>('/auth/getotp', form))
+
+            const body = {
+                ...form,
+                version: getVersion(),
+                deviceid: `${
+                    Platform.OS === 'android' ? 'A' : 'I'
+                }${await getUniqueId()}`,
+            };
+
+            return (await axios.post<GetOtpResponse>('/auth/getotp', body))
                 .data;
         },
         onSuccess: async (response) => {
@@ -90,6 +100,10 @@ export default function useLogin(
             const _form = {
                 nik: form?.nik,
                 otp: otp,
+                version: getVersion(),
+                deviceid: `${
+                    Platform.OS === 'android' ? 'A' : 'I'
+                }${await getUniqueId()}`,
             };
 
             const axios = await getAxiosInstance();

@@ -14,6 +14,8 @@ import {
     NIK_KEY,
     TASK_DELAY_KEY,
 } from '../../utils/constant';
+import { getDeviceId, getUniqueId, getVersion } from 'react-native-device-info';
+import { getSecReffKey, reffKeyDate } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
 import HCGateway from '../../utils/HCGateway';
@@ -21,7 +23,6 @@ import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { getItemAsync } from 'expo-secure-store';
-import { getSecReffKey } from '../../utils/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
@@ -60,6 +61,10 @@ export default function useDashboard() {
                     seckey: unsignedSecKey,
                     reffkey: reffkey,
                     withinfo: true,
+                    version: getVersion(),
+                    deviceid: `${
+                        Platform.OS === 'android' ? 'A' : 'I'
+                    }${await getUniqueId()}`,
                 })
             ).data;
         },

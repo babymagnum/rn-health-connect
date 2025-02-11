@@ -48,6 +48,21 @@ export function formatHealthConnectDate(dateString?: string): string {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
+export function reffKeyDate(): string {
+    let date = new Date(new Date().toISOString());
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+    const day = String(date.getDate()).padStart(2, '0');
+
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    const milliseconds = String(date.getMilliseconds()).padStart(3, '0');
+
+    return `${year}${month}${day}${hours}${minutes}${seconds}${milliseconds}`;
+}
+
 export const formatDate = (dateString: string) => {
     // Parse the input date string
     const date = new Date(dateString);
@@ -94,14 +109,6 @@ export function debounceTextChange({
     }, debounceTime); // Debounce delay in milliseconds
 }
 
-export function fahrenheitToCelsius(fahrenheit: number): number {
-    return ((fahrenheit - 32) * 5) / 9;
-}
-
-export function celsiusToFahrenheit(celsius: number): number {
-    return (celsius * 9) / 5 + 32;
-}
-
 export function generateRandomNumbers(length: number): string {
     let result = '';
     const characters = '0123456789';
@@ -127,7 +134,7 @@ export function isValidJSON(response: string): boolean {
 }
 
 export async function getSecReffKey() {
-    const reffkey = await getItemAsync(REFF_KEY);
+    const reffkey = `${reffKeyDate()}${await getItemAsync(REFF_KEY)}`;
 
     const secKey = CRC32.str(`${reffkey}-${await getItemAsync(TOKEN_KEY)}`);
     const unsignedSecKey = secKey >>> 0;
@@ -135,7 +142,7 @@ export async function getSecReffKey() {
     return { reffkey, unsignedSecKey } as const;
 }
 
-export async function logout() {
+export async function logout(customMessage?: string) {
     // remove last sync related
     await deleteItemAsync(BODY_TEMP_LAST_SYNC_KEY);
     await deleteItemAsync(DISTANCE_LAST_SYNC_KEY);
@@ -159,7 +166,7 @@ export async function logout() {
 
     Toast.show({
         type: 'success',
-        text1: 'Logged out successfully',
+        text1: customMessage ?? 'Logged out successfully',
     });
 }
 

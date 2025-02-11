@@ -8,17 +8,21 @@ import axios, {
 } from 'axios';
 import { isValidJSON, logout } from '../utils';
 
+import Toast from 'react-native-toast-message';
 import { getItemAsync } from 'expo-secure-store';
 import { navigationRefDispatch } from '../../App';
 
 export const onRequest = (
     config: InternalAxiosRequestConfig
 ): InternalAxiosRequestConfig => {
-    const { data } = config;
+    const { data, headers } = config;
 
     // Set Headers Here
     // Check Authentication Here
     // Set Loading Start Here
+
+    // console.log(`Headers: ${JSON.stringify(headers)}`);
+
     if (data) {
         console.log(`Request: ${JSON.stringify(data)}`);
     }
@@ -45,11 +49,24 @@ export const onErrorResponse = async (
             console.log(response?.data);
         }
 
-        if (status === 401 && (response?.data?.message ?? '') !== 'Maaf OTP tidak sesuai') {
+        if (
+            (status === 401 &&
+                (response?.data?.message ?? '') !== 'Maaf OTP tidak sesuai') ||
+            status === 403
+        ) {
             // Delete Token & Go To Login Page if you required.
-            await logout();
+            await logout(
+                status === 401
+                    ? 'Your session is over, please login again!'
+                    : response?.data?.message ?? ''
+            );
 
             navigationRefDispatch('Login');
+        } else {
+            Toast.show({
+                type: 'error',
+                text1: response?.data?.message ?? '',
+            });
         }
     } else {
         console.log(`🚨 [API] | Error ${error.message}`);

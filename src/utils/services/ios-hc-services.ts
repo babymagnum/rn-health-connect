@@ -1,7 +1,16 @@
 import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
+import {
+    getLastSync,
+    pushRecordsToServer,
+    recordTypes,
+    setLastSync,
+    showNotificationSyncProgress,
+} from './hc-services';
 
+import { LAST_SYNC_KEY } from '../constant';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { formatHealthConnectDate } from '../utils';
+import { setItemAsync } from 'expo-secure-store';
 
 export function getWeight(
     options: HealthInputOptions,
@@ -160,4 +169,84 @@ export function getBodyTemperature(
             }))
         );
     });
+}
+
+export async function syncIos() {
+    if (!AppleHealthKit.isAvailable) return;
+
+    for (let i = 0; i < recordTypes.length; i++) {
+        const _lastSync = await getLastSync(recordTypes[i]);
+
+        console.log(
+            `Fetch date range ${
+                recordTypes[i]
+            }: ${_lastSync} - ${new Date().toISOString()}`
+        );
+
+        const recordType = recordTypes[i].replace(/([A-Z])/g, ' $1').trim();
+
+        const options: HealthInputOptions = {
+            startDate: _lastSync,
+            endDate: new Date().toISOString(),
+            includeManuallyAdded: false,
+        };
+
+        switch (recordTypes[i]) {
+            case 'Steps':
+                getStepCount(options, recordType, async (stepCount) => {
+                    const data = await wrapperPushRecordsToServerIos(
+                        stepCount,
+                        i
+                    );
+                    showSyncedResultNotification(recordType, data);
+                });
+                break;
+            case 'Distance':
+                getDistance(options, recordType, async (distance) => {
+                    const data = await wrapperPushRecordsToServerIos(
+                        distance,
+                        i
+                    );
+                    showSyncedResultNotification(recordType, data);
+                });
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+async function wrapperPushRecordsToServerIos(
+    records: TDataRecords[],
+    i: number
+) {
+    if (records.length === 0) return 0;
+
+    const result = await pushRecordsToServer(records);
+
+    await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
+
+    // only if the push data success, set the [LAST_SYNC_KEY] for every type
+    if (result) {
+        await setLastSync(recordTypes[i]);
+    }
+
+    return result?.insertedrecords ?? 0;
+}
+
+async function showSyncedResultNotification(
+    recordType: string,
+    insertedRecords: number
+) {
+    if (insertedRecords > 0) {
+        await showNotificationSyncProgress(
+            `FitConnect ${recordType} Sync`,
+            `Successfully synced ${insertedRecords} records at ${new Date().toLocaleString()}`
+        );
+    } else {
+        await showNotificationSyncProgress(
+            `FitConnect ${recordType} Sync`,
+            `No records to be synced at ${new Date().toLocaleString()}`
+        );
+    }
 }
