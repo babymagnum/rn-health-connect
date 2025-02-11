@@ -62,12 +62,12 @@ export const onErrorResponse = async (
             );
 
             navigationRefDispatch('Login');
+        } else {
+            Toast.show({
+                type: 'error',
+                text1: response?.data?.message ?? '',
+            });
         }
-
-        Toast.show({
-            type: 'error',
-            text1: response?.data?.message ?? '',
-        });
     } else {
         console.log(`🚨 [API] | Error ${error.message}`);
     }
