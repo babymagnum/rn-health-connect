@@ -7,10 +7,10 @@ import axios, {
     InternalAxiosRequestConfig,
 } from 'axios';
 import { isValidJSON, logout } from '../utils';
+import { navigationRef, navigationRefDispatch } from '../../App';
 
 import Toast from 'react-native-toast-message';
 import { getItemAsync } from 'expo-secure-store';
-import { navigationRefDispatch } from '../../App';
 
 export const onRequest = (
     config: InternalAxiosRequestConfig
@@ -45,8 +45,6 @@ export const onErrorResponse = async (
 
         if (isValidJSON(JSON.stringify(response?.data))) {
             console.log(response?.data);
-        } else {
-            console.log(response?.data);
         }
 
         if (
@@ -55,13 +53,10 @@ export const onErrorResponse = async (
             status === 403
         ) {
             // Delete Token & Go To Login Page if you required.
-            await logout(
-                status === 401
-                    ? 'Your session is over, please login again!'
-                    : response?.data?.message ?? ''
-            );
+            await logout(response?.data?.message ?? 'Error!');
 
-            navigationRefDispatch('Login');
+            if (navigationRef.current?.getCurrentRoute()?.name !== 'Login')
+                navigationRefDispatch('Login');
         } else {
             Toast.show({
                 type: 'error',

@@ -227,7 +227,7 @@ async function wrapperPushRecordsToServerIos(
     await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
 
     // only if the push data success, set the [LAST_SYNC_KEY] for every type
-    if (result) {
+    if ((result?.insertedrecords ?? 0) > 0) {
         await setLastSync(recordTypes[i]);
     }
 

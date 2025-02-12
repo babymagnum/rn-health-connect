@@ -282,8 +282,6 @@ export async function sync() {
                     newRecord.unit = 'kilometersPerHour';
                 }
 
-                console.log(newRecord);
-
                 return newRecord;
             });
 
@@ -349,8 +347,6 @@ export async function sync() {
                     newRecord.unit = 'kilograms';
                 }
 
-                console.log(newRecord);
-
                 return newRecord;
             });
 
@@ -364,8 +360,8 @@ export async function sync() {
 
             succesfullyInsertedRecords += result?.insertedrecords ?? 0;
 
-            // only if the push data success, set the [LAST_SYNC_KEY] for every type
-            if (result) {
+            // only if the push data success (any inserted items), set the [LAST_SYNC_KEY] for every type
+            if ((result?.insertedrecords ?? 0) > 0) {
                 await setLastSync(recordTypes[i]);
             }
         }
