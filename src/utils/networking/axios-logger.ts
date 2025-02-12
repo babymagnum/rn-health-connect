@@ -1,4 +1,9 @@
-import { BASE_URL_KEY, DEFAULT_BASE_URL, TOKEN_KEY } from '../constant';
+import {
+    BASE_URL_KEY,
+    DEFAULT_BASE_URL,
+    IS_LOGIN_KEY,
+    TOKEN_KEY,
+} from '../constant';
 import axios, {
     AxiosError,
     AxiosInstance,
@@ -47,20 +52,29 @@ export const onErrorResponse = async (
             console.log(response?.data);
         }
 
-        if (
-            (status === 401 &&
-                (response?.data?.message ?? '') !== 'Maaf OTP tidak sesuai') ||
-            status === 403
-        ) {
+        /*
+            if user has been login, the value of isLogin will be true
+        */
+        const isLogin = (await getItemAsync(IS_LOGIN_KEY)) ?? 'false';
+        const isInLogin =
+            navigationRef.current?.getCurrentRoute()?.name === 'Login' ||
+            isLogin === 'false';
+
+        /*
+            dont show toast or any action if in login
+            login state will handle by itself
+        */
+        if (isInLogin) return Promise.reject(error);
+
+        if (status === 401 || status === 403) {
             // Delete Token & Go To Login Page if you required.
             await logout(response?.data?.message ?? 'Error!');
 
-            if (navigationRef.current?.getCurrentRoute()?.name !== 'Login')
-                navigationRefDispatch('Login');
+            navigationRefDispatch('Login');
         } else {
             Toast.show({
                 type: 'error',
-                text1: response?.data?.message ?? '',
+                text1: response?.data?.message ?? 'Error!',
             });
         }
     } else {
@@ -73,9 +87,7 @@ export const onErrorResponse = async (
 export const onResponse = (response: AxiosResponse): AxiosResponse => {
     const { method, url } = response.config;
     const { status } = response;
-    // Set Loading End Here
-    // Handle Response Data Here
-    // Error Handling When Return Success with Error Code Here
+
     console.log(
         `🚀 [API] ${method?.toUpperCase()} ${url} |\nResponse ${status} => ${JSON.stringify(
             response.data

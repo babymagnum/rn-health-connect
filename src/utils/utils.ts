@@ -144,6 +144,7 @@ export async function getSecReffKey() {
 
 export async function logout(customMessage?: string) {
     // remove last sync related
+    await deleteItemAsync(IS_LOGIN_KEY);
     await deleteItemAsync(BODY_TEMP_LAST_SYNC_KEY);
     await deleteItemAsync(DISTANCE_LAST_SYNC_KEY);
     await deleteItemAsync(HEART_RATE_LAST_SYNC_KEY);
@@ -152,7 +153,6 @@ export async function logout(customMessage?: string) {
     await deleteItemAsync(STEPS_LAST_SYNC_KEY);
     await deleteItemAsync(STEPS_CADENCE_LAST_SYNC_KEY);
     await deleteItemAsync(WEIGHT_LAST_SYNC_KEY);
-    await deleteItemAsync(IS_LOGIN_KEY);
     await deleteItemAsync(TOKEN_KEY);
     await deleteItemAsync(REFF_KEY);
 
