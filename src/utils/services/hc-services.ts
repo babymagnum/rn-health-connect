@@ -158,8 +158,10 @@ export async function getLastSync(type: string): Promise<string> {
 }
 
 export async function setLastSync(type: string) {
+    const substracted = Platform.OS === 'android' ? 1 : 0;
+
     let date = new Date(
-        new Date().setUTCHours(new Date().getUTCHours() - 1)
+        new Date().setUTCHours(new Date().getUTCHours() - substracted)
     ).toISOString();
 
     switch (type) {
@@ -210,12 +212,6 @@ export async function sync() {
             // if [SUCCESS_LAST_SYNC_KEY] is null then we set the date to 00:00 local time of the current day
             const _lastSync = await getLastSync(recordTypes[i]);
 
-            console.log(
-                `Fetch date range ${
-                    recordTypes[i]
-                }: ${_lastSync} - ${new Date().toISOString()}`
-            );
-
             records = (
                 await readRecords(recordTypes[i], {
                     timeRangeFilter: {
@@ -257,6 +253,7 @@ export async function sync() {
                     valstr: '',
                     valnum: 0,
                     unit: '',
+                    source: record.metadata?.device?.type ?? 0,
                     datestart: formatHealthConnectDate(
                         new Date().toISOString()
                     ),
@@ -304,6 +301,7 @@ export async function sync() {
                     valstr: '',
                     valnum: 0,
                     unit: '',
+                    source: record.metadata?.device?.type ?? 0,
                     datestart: formatHealthConnectDate(
                         new Date().toISOString()
                     ),
