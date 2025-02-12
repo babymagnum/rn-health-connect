@@ -204,7 +204,7 @@ export default function useLogin(
     }
 
     async function askForHealthConnectPermissions(): Promise<boolean> {
-        if (Platform.OS === 'android' && !(await isHealthConnectInstalled())) {
+        if (!(await isHealthConnectInstalled())) {
             return false;
         }
 

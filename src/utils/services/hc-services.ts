@@ -220,13 +220,7 @@ export async function sync() {
                         endTime: new Date().toISOString(),
                     },
                 })
-            ).records.filter(
-                (record) =>
-                    record.metadata?.recordingMethod ===
-                        RecordingMethod.RECORDING_METHOD_ACTIVELY_RECORDED ||
-                    record.metadata?.recordingMethod ===
-                        RecordingMethod.RECORDING_METHOD_AUTOMATICALLY_RECORDED
-            );
+            ).records;
         } catch (err) {
             console.log(err instanceof Error && err.message);
 

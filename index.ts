@@ -31,8 +31,6 @@ if (Platform.OS === 'android') {
                 return;
             }
 
-            await initialize();
-
             sync();
         }
     );
