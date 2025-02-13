@@ -5,5 +5,5 @@ export type TDataRecords = {
     type?: string;
     datestart?: string;
     dateend?: string;
-    source?: number;
+    source: number;
 };

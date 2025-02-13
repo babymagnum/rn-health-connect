@@ -31,6 +31,7 @@ export function getWeight(
                 valstr: '',
                 unit: '',
                 type: recordType,
+                source: 0,
                 datestart: formatHealthConnectDate(sample.startDate),
                 dateend: formatHealthConnectDate(sample.endDate),
             }))
@@ -57,6 +58,7 @@ export function getHeight(
                 valstr: '',
                 unit: '',
                 type: recordType,
+                source: 0,
                 datestart: formatHealthConnectDate(sample.startDate),
                 dateend: formatHealthConnectDate(sample.endDate),
             }))
@@ -83,6 +85,7 @@ export function getHeartRate(
                 valstr: '',
                 unit: '',
                 type: recordType,
+                source: 0,
                 datestart: formatHealthConnectDate(sample.startDate),
                 dateend: formatHealthConnectDate(sample.endDate),
             }))
@@ -111,6 +114,7 @@ export function getDistance(
                     valstr: '',
                     unit: '',
                     type: recordType,
+                    source: 0,
                     datestart: formatHealthConnectDate(sample.startDate),
                     dateend: formatHealthConnectDate(sample.endDate),
                 }))
@@ -138,6 +142,7 @@ export function getStepCount(
                 valstr: '',
                 unit: '',
                 type: recordType,
+                source: 0,
                 datestart: formatHealthConnectDate(sample.startDate),
                 dateend: formatHealthConnectDate(sample.endDate),
             }))
@@ -164,6 +169,7 @@ export function getBodyTemperature(
                 valstr: '',
                 unit: '',
                 type: recordType,
+                source: 0,
                 datestart: formatHealthConnectDate(sample.startDate),
                 dateend: formatHealthConnectDate(sample.endDate),
             }))
