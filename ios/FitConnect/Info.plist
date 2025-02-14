@@ -42,7 +42,7 @@
       </dict>
     </array>
     <key>CFBundleVersion</key>
-    <string>2</string>
+    <string>3</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSAppTransportSecurity</key>
@@ -58,6 +58,8 @@
     <string>Allow $(PRODUCT_NAME) to check health info</string>
     <key>NSHealthUpdateUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to update health info</string>
+    <key>NSUserTrackingUsageDescription</key>
+    <string>We use your data to provide personalized fitness campaigns and achievements. Your data will not be shared with third parties without your consent.</string>
     <key>UIBackgroundModes</key>
     <array>
       <string>processing</string>

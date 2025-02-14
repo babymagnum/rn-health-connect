@@ -22,6 +22,12 @@
           }
         }
       ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "We use your data to provide personalized fitness campaigns and achievements. Your data will not be shared with third parties without your consent."
+        }
+      ],
       "react-native-health",
       "expo-font"
     ],
@@ -51,7 +57,7 @@
     "ios": {
       "bundleIdentifier": "com.cpp.fitconnect.ios",
       "googleServicesFile": "./firebase/GoogleService-Info.plist",
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "extra": {
       "eas": {
