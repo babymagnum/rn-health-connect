@@ -29,7 +29,13 @@
     "preview4": {
       "distribution": "internal"
     },
-    "production": {}
+    "production": {
+      "ios": {
+        "buildArtifactPaths": [
+          "ios/build/*"
+        ]
+      }
+    }
   },
   "cli": {
     "version": ">= 0.52.0"

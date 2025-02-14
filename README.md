@@ -2,6 +2,7 @@
 
 1. When you are cloning the react native project, don't place the project in spaced folder like "React Native" the correct folder is "React-Native" so without space
 2. When you are testing the app in real device via usb cable, it is better to use usb tethering to make sure that your pc is using same connection as your phone, if you are not using usb tethering, you will likely get error "Failed to connect to /192.168.0.141 (port 8081) from /192.168.1.4 (port 37668) after 10000ms".
+3. If you want to build and deploy the ios app to appstore connect using expo app service, please create eas account first <https://expo.dev/eas> its free to use
 
 ## After you are installing the package that need native code, you need to run the following command
 
@@ -21,12 +22,13 @@
 ## Build iOS & deploy to appstore connect
 
 1. follow along this guide <https://docs.expo.dev/build/setup/>
-2. after success build via eas, its time to submit the build to appstore connect
-3. you can use this command to submit the build "eas submit -p ios"
-4. if you are asking about .p12 file, first you need to download ios_distribution.cer from apple developer portal, then double click on it to install to keychain access
-5. after that open keychain access, open tab login on left menu, open tab certificates, then searching for "iPhone Distribution: Firstname Lastname (XXXXXXXXXX)"
-6. then right click on the certificate, select Export, then select Personal Information Exchange (.p12) file, then save it to your desktop
-7. if you are asking for mobile provisioning file, select expo to handle it, it will use current mobile provision in the project
+2. everytime you want to build dont forget to run "eas build:configure --platform ios" to update eas configuration to match with app.json
+3. after success build via eas, its time to submit the build to appstore connect
+4. you can use this command to submit the build "eas submit -p ios"
+5. if you are asking about .p12 file, first you need to download ios_distribution.cer from apple developer portal, then double click on it to install to keychain access
+6. after that open keychain access, open tab login on left menu, open tab certificates, then searching for "iPhone Distribution: Firstname Lastname (XXXXXXXXXX)"
+7. then right click on the certificate, select Export, then select Personal Information Exchange (.p12) file, then save it to your desktop
+8. if you are asking for mobile provisioning file, select expo to handle it, it will use current mobile provision in the project
 
 ## Local App Compilation
 
@@ -57,7 +59,27 @@ full command example:
 
 Successfully submitted symbols for architecture arm64 with UUID 9bf2db44fccd3ef899583a3288c1b59f in dSYM: /dsym_file_path
 
-## If you have uploading the apps to app store, follow this guide to get the dsym file
+## Get dSYMs file from expo.dev
+
+1. please look at the eas.json file at production, if the buildArtifactPaths is not exist, please copy and paste below code
+
+"production": {
+"ios": {
+"buildArtifactPaths": [
+"ios/build/*"
+]
+}
+}
+
+2. after build process is successful, open the expo.dev and and go to the build section, and choose your latest build
+
+3. in "Build artifact" section, you will see "Download Artifacts" button, you can click on it to download the artifacts
+
+4. after downloading, open the artifact .tar.gz to find the dSYMs file
+
+5. use previous command to upload the dSYM file to firebase crashlytics
+
+## Get dSYMs file from appstore connect
 
 1. Download the dSYMs File from Appstore
 
