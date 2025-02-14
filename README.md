@@ -21,10 +21,12 @@
 ## Build iOS & deploy to appstore connect
 
 1. follow along this guide <https://docs.expo.dev/build/setup/>
-2. if you are asking about .p12 file, first you need to download ios_distribution.cer from apple developer portal, then double click on it to install to keychain access
-3. after that open keychain access, open tab login on left menu, open tab certificates, then searching for "iPhone Distribution: Firstname Lastname (XXXXXXXXXX)"
-4. then right click on the certificate, select Export, then select Personal Information Exchange (.p12) file, then save it to your desktop
-5. if you are asking for mobile provisioning file, select expo to handle it, it will use current mobile provision in the project
+2. after success build via eas, its time to submit the build to appstore connect
+3. you can use this command to submit the build "eas submit -p ios"
+4. if you are asking about .p12 file, first you need to download ios_distribution.cer from apple developer portal, then double click on it to install to keychain access
+5. after that open keychain access, open tab login on left menu, open tab certificates, then searching for "iPhone Distribution: Firstname Lastname (XXXXXXXXXX)"
+6. then right click on the certificate, select Export, then select Personal Information Exchange (.p12) file, then save it to your desktop
+7. if you are asking for mobile provisioning file, select expo to handle it, it will use current mobile provision in the project
 
 ## Local App Compilation
 

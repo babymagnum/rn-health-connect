@@ -17,6 +17,10 @@ import {
 } from 'react-native-health-connect';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { getUniqueId, getVersion } from 'react-native-device-info';
+import {
+    requestTrackingPermissionsAsync,
+    useTrackingPermissions,
+} from 'expo-tracking-transparency';
 import { useEffect, useState } from 'react';
 
 import { AxiosError } from 'axios';
@@ -47,6 +51,9 @@ export default function useLogin(
     const [isNikValid, setIsNikValid] = useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
+
+    const [trackingPermissionStatus, requestTrackingPermission] =
+        useTrackingPermissions();
 
     const handleChange = (key: keyof TLoginForm, value: string) => {
         setForm({ ...form, [key]: value });
@@ -163,6 +170,14 @@ export default function useLogin(
             return;
         }
 
+        if (
+            Platform.OS === 'ios' &&
+            trackingPermissionStatus?.status !== 'granted'
+        ) {
+            await askIosTrackingPermission();
+            return;
+        }
+
         if (isNikValid) return;
 
         if (!form?.nik) {
@@ -260,6 +275,25 @@ export default function useLogin(
         });
     };
 
+    async function askIosTrackingPermission() {
+        if (Platform.OS !== 'ios') {
+            return;
+        }
+
+        if (trackingPermissionStatus?.status === 'granted') {
+            return;
+        }
+
+        const data = await requestTrackingPermission();
+
+        if (data.status !== 'granted') {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enable tracking in order to use this app!',
+            });
+        }
+    }
+
     useEffect(() => {
         async function allowsNotificationsAsync() {
             const permissionStatus = await Notifications.getPermissionsAsync();
@@ -284,7 +318,11 @@ export default function useLogin(
             askForHealthConnectPermissionsIOS();
         }
 
-        allowsNotificationsAsync();
+        (async () => {
+            await allowsNotificationsAsync();
+
+            askIosTrackingPermission();
+        })();
     }, []);
 
     return {
