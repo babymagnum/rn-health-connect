@@ -59,7 +59,27 @@ full command example:
 
 Successfully submitted symbols for architecture arm64 with UUID 9bf2db44fccd3ef899583a3288c1b59f in dSYM: /dsym_file_path
 
-## If you have uploading the apps to app store, follow this guide to get the dsym file
+## Get dSYMs file from expo.dev
+
+1. please look at the eas.json file at production, if the buildArtifactPaths is not exist, please copy and paste below code
+
+"production": {
+"ios": {
+"buildArtifactPaths": [
+"ios/build/*"
+]
+}
+}
+
+2. after build process is successful, open the expo.dev and and go to the build section, and choose your latest build
+
+3. in "Build artifact" section, you will see "Download Artifacts" button, you can click on it to download the artifacts
+
+4. after downloading, open the artifact .tar.gz to find the dSYMs file
+
+5. use previous command to upload the dSYM file to firebase crashlytics
+
+## Get dSYMs file from appstore connect
 
 1. Download the dSYMs File from Appstore
 
