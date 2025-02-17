@@ -16,6 +16,7 @@ import {
 import { Dimensions, Platform } from 'react-native';
 import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 
+import Constants from 'expo-constants';
 import HCGateway from './HCGateway';
 import Toast from 'react-native-toast-message';
 import { unregisterBackgroundFetchAsync } from '../pages/dashboard/ios-background-fetch-utils';
@@ -167,6 +168,7 @@ export async function logout(customMessage?: string) {
     Toast.show({
         type: 'success',
         text1: customMessage ?? 'Logged out successfully',
+        topOffset: Constants.statusBarHeight + 16,
     });
 }
 

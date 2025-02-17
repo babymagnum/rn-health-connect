@@ -17,6 +17,7 @@ import {
 import { getUniqueId, getVersion } from 'react-native-device-info';
 import { useEffect, useRef, useState } from 'react';
 
+import Constants from 'expo-constants';
 import HCGateway from '../../utils/HCGateway';
 import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
@@ -97,6 +98,7 @@ export default function useDashboard() {
                     Toast.show({
                         type: 'success',
                         text1: 'Sync completed successfully',
+                        topOffset: Constants.statusBarHeight + 16,
                     });
                 }
             });

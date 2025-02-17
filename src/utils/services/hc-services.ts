@@ -31,6 +31,7 @@ import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { getUniqueId, getVersion } from 'react-native-device-info';
 
 import { AxiosError } from 'axios';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
@@ -200,6 +201,7 @@ export async function sync() {
     Toast.show({
         type: 'info',
         text1: 'Syncing data...',
+        topOffset: Constants.statusBarHeight + 16,
     });
 
     let succesfullyInsertedRecords = 0;

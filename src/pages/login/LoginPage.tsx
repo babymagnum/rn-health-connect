@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import React, { useEffect } from 'react';
 
+import Constants from 'expo-constants';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
@@ -112,6 +113,9 @@ export default function LoginPage({ navigation }: LoginProps) {
                         },
                         pinCodeContainerStyle: {
                             flex: 1,
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            paddingBottom: Platform.OS === 'android' ? 4 : 8,
                         },
                     }}
                 />
@@ -153,7 +157,10 @@ export default function LoginPage({ navigation }: LoginProps) {
             >
                 <TouchableOpacity
                     onPress={async () => {
-                        const url = 'https://app.cpp.co.id/privacy-policy.html';
+                        const url =
+                            Platform.OS === 'android'
+                                ? 'https://app.cpp.co.id/privacy-policy.html'
+                                : 'https://app.cpp.co.id/fitconnect-privacy-policy.html';
 
                         const supported = await Linking.canOpenURL(url);
 
@@ -163,6 +170,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                             Toast.show({
                                 type: 'error',
                                 text1: `Unable to open the URL: ${url}`,
+                                topOffset: Constants.statusBarHeight + 16,
                             });
                         }
                     }}
