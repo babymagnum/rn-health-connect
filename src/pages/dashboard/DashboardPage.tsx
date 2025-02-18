@@ -359,7 +359,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 textAlign: 'center',
                             }}
                         >
-                            Last updated data at {lastSync}
+                            Last updated data at {lastSync ?? '-'}
                         </Text>
 
                         <TouchableOpacity
