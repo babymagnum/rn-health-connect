@@ -199,6 +199,12 @@ export async function sync() {
     const isAvailable = await initialize();
 
     if (!isAvailable) {
+        Toast.show({
+            type: 'error',
+            text1: 'Health Connect is not available on this device!',
+            topOffset: Constants.statusBarHeight + 16,
+        });
+
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'Health Connect',

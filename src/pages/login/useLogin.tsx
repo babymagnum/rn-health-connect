@@ -286,13 +286,9 @@ export default function useLogin(
         if (data.status !== 'granted') {
             Toast.show({
                 type: 'error',
-<<<<<<< HEAD
-                text1: 'Please enable tracking in order to use this app!',
-                topOffset: Constants.statusBarHeight + 16,
-=======
                 text1: 'Tracking Permission Required',
                 text2: 'Tracking permission not granted, please allow the permission in settings.',
->>>>>>> 5b7a81bad0bcd3f6c97ff8efa8d5a81d1a7fc469
+                topOffset: Constants.statusBarHeight + 16,
             });
         }
     }
