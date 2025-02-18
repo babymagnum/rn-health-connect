@@ -23,6 +23,7 @@ import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { getItemAsync } from 'expo-secure-store';
 import { getSecReffKey } from '../../utils/utils';
+import { syncIos } from '../../utils/services/ios-hc-services';
 import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
@@ -77,16 +78,13 @@ export default function useDashboard() {
             HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay));
         }
 
-        async function initWorkManagerIos() {
-            await checkStatusAsync();
-        }
-
         if (Platform.OS === 'android') {
             initWorkManager();
         }
 
         if (Platform.OS === 'ios') {
-            initWorkManagerIos();
+            checkStatusAsync();
+            syncIos();
         }
 
         notificationListener.current =
