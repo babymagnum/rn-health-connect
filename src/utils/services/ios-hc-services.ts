@@ -1,3 +1,5 @@
+import * as Notifications from 'expo-notifications';
+
 import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
 import {
     getLastSync,
@@ -9,7 +11,9 @@ import {
 
 import { LAST_SYNC_KEY } from '../constant';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
+import Toast from 'react-native-toast-message';
 import { formatHealthConnectDate } from '../utils';
+import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { setItemAsync } from 'expo-secure-store';
 
 export function getWeight(
@@ -178,7 +182,36 @@ export function getBodyTemperature(
 }
 
 export async function syncIos() {
-    if (!AppleHealthKit.isAvailable) return;
+    const trackingPermissionStatus = await requestTrackingPermissionsAsync();
+
+    if (trackingPermissionStatus.status !== 'granted') {
+        Toast.show({
+            type: 'error',
+            text1: 'Tracking Permission Required',
+            text2: 'Tracking permission not granted, please allow the permission in settings.',
+        });
+
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title: 'Tracking Permission',
+                body: 'Please allow tracking permission to be able to sync health kit data!',
+            },
+            trigger: null,
+        });
+        return;
+    }
+
+    if (!AppleHealthKit.isAvailable) {
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title: 'Apple Health Kit',
+                body: 'Apple Health Kit is not available on this device!',
+            },
+            trigger: null,
+        });
+
+        return;
+    }
 
     for (let i = 0; i < recordTypes.length; i++) {
         const _lastSync = await getLastSync(recordTypes[i]);

@@ -1,6 +1,9 @@
 import * as Notifications from 'expo-notifications';
 
-import AppleHealthKit, { HealthKitPermissions } from 'react-native-health';
+import AppleHealthKit, {
+    HealthInputOptions,
+    HealthKitPermissions,
+} from 'react-native-health';
 import {
     EMAIL_KEY,
     NAME_KEY,
@@ -17,10 +20,6 @@ import {
 } from 'react-native-health-connect';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { getUniqueId, getVersion } from 'react-native-device-info';
-import {
-    requestTrackingPermissionsAsync,
-    useTrackingPermissions,
-} from 'expo-tracking-transparency';
 import { useEffect, useState } from 'react';
 
 import { AxiosError } from 'axios';
@@ -38,6 +37,7 @@ import { generateRandomNumbers } from '../../utils/utils';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { useAuth } from '../AuthContext';
 import { useMutation } from '@tanstack/react-query';
+import { useTrackingPermissions } from 'expo-tracking-transparency';
 
 export default function useLogin(
     navigation: NativeStackNavigationProp<
@@ -48,13 +48,11 @@ export default function useLogin(
 ) {
     const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
-    const [iosHealthPermission, setIosHealthPermission] = useState(false);
     const [isNikValid, setIsNikValid] = useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
 
-    const [trackingPermissionStatus, requestTrackingPermission] =
-        useTrackingPermissions();
+    const [_, requestTrackingPermission] = useTrackingPermissions();
 
     const handleChange = (key: keyof TLoginForm, value: string) => {
         setForm({ ...form, [key]: value });
@@ -170,19 +168,6 @@ export default function useLogin(
             return;
         }
 
-        if (Platform.OS === 'ios' && !iosHealthPermission) {
-            askForHealthConnectPermissionsIOS();
-            return;
-        }
-
-        if (
-            Platform.OS === 'ios' &&
-            trackingPermissionStatus?.status !== 'granted'
-        ) {
-            await askIosTrackingPermission();
-            return;
-        }
-
         if (isNikValid) return;
 
         if (!form?.nik) {
@@ -261,8 +246,10 @@ export default function useLogin(
         return grantedPermissions.length >= permissionsArray.length;
     }
 
-    const askForHealthConnectPermissionsIOS = () => {
-        const permissions: HealthKitPermissions = {
+    const askForHealthConnectPermissionsIOS = (
+        onPermissionShown: () => void
+    ) => {
+        const permissions = {
             permissions: {
                 read: [
                     Permissions.DistanceWalkingRunning,
@@ -272,15 +259,17 @@ export default function useLogin(
                 ],
                 write: [],
             },
-        };
+        } as HealthKitPermissions;
 
-        AppleHealthKit.initHealthKit(permissions, (err) => {
+        AppleHealthKit.initHealthKit(permissions, (err, value) => {
+            onPermissionShown();
+
             if (err) {
                 console.log('Error getting permissions, err: ', err);
                 return;
             }
 
-            setIosHealthPermission(true);
+            console.log('healthkit permissions granted');
         });
     };
 
@@ -289,17 +278,21 @@ export default function useLogin(
             return;
         }
 
-        if (trackingPermissionStatus?.status === 'granted') {
-            return;
-        }
-
         const data = await requestTrackingPermission();
+
+        data.status === 'granted' &&
+            console.log('iosTrackingPermission granted');
 
         if (data.status !== 'granted') {
             Toast.show({
                 type: 'error',
+<<<<<<< HEAD
                 text1: 'Please enable tracking in order to use this app!',
                 topOffset: Constants.statusBarHeight + 16,
+=======
+                text1: 'Tracking Permission Required',
+                text2: 'Tracking permission not granted, please allow the permission in settings.',
+>>>>>>> 5b7a81bad0bcd3f6c97ff8efa8d5a81d1a7fc469
             });
         }
     }
@@ -308,7 +301,10 @@ export default function useLogin(
         async function allowsNotificationsAsync() {
             const permissionStatus = await Notifications.getPermissionsAsync();
 
-            if (permissionStatus.granted) return;
+            if (permissionStatus.granted) {
+                console.log('Notification permission granted');
+                return;
+            }
 
             const settings = await Notifications.requestPermissionsAsync();
 
@@ -321,18 +317,18 @@ export default function useLogin(
             }
         }
 
-        if (Platform.OS === 'android') {
-            askForHealthConnectPermissions();
-        }
-
-        if (Platform.OS === 'ios') {
-            askForHealthConnectPermissionsIOS();
-        }
-
         (async () => {
             await allowsNotificationsAsync();
 
-            askIosTrackingPermission();
+            if (Platform.OS === 'android') {
+                askForHealthConnectPermissions();
+            }
+
+            if (Platform.OS === 'ios') {
+                askForHealthConnectPermissionsIOS(() => {
+                    askIosTrackingPermission();
+                });
+            }
         })();
     }, []);
 

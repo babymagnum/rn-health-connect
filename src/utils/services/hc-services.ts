@@ -196,7 +196,18 @@ export async function setLastSync(type: string) {
 }
 
 export async function sync() {
-    await initialize();
+    const isAvailable = await initialize();
+
+    if (!isAvailable) {
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title: 'Health Connect',
+                body: 'Health Connect is not available on this device!',
+            },
+            trigger: null,
+        });
+        return;
+    }
 
     Toast.show({
         type: 'info',
