@@ -52,6 +52,7 @@ export default function App() {
         Nunito600: require('../assets/fonts/Nunito-SemiBold.ttf'),
         Nunito500: require('../assets/fonts/Nunito-Medium.ttf'),
         Nunito400: require('../assets/fonts/Nunito-Regular.ttf'),
+        Nunito400Italic: require('../assets/fonts/Nunito-Regular-Italic.ttf'),
         Nunito300: require('../assets/fonts/Nunito-Light.ttf'),
         Nunito200: require('../assets/fonts/Nunito-ExtraLight.ttf'),
     });

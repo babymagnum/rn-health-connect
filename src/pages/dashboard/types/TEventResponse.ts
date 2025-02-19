@@ -4,6 +4,7 @@ export type TEventResponse = {
     subtitle?: string;
     event?: TEvent;
     info?: TInfo;
+    quotes?: string;
 };
 
 export type TEvent = {
@@ -15,7 +16,7 @@ export type TEvent = {
     created_at?: string;
     updated_at?: string;
     created_by?: string;
-    updated_by?: null;
+    updated_by?: string;
 };
 
 export type TInfo = {

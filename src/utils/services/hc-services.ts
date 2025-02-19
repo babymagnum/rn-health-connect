@@ -201,14 +201,14 @@ export async function sync() {
     if (!isAvailable) {
         Toast.show({
             type: 'error',
-            text1: 'Health Connect is not available on this device!',
+            text1: 'Failed to initialize Health Connect Service!',
             topOffset: Constants.statusBarHeight + 16,
         });
 
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'Health Connect',
-                body: 'Health Connect is not available on this device!',
+                body: 'Failed to initialize Health Connect Service!',
             },
             trigger: null,
         });

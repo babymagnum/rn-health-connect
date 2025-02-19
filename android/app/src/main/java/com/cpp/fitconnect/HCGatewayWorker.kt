@@ -57,7 +57,12 @@ class HCGatewayWorker(
 
         if (isNotificationAlreadyPresent) {
             // If the notification is already present, return without creating a new one
-            return ForegroundInfo(SERVICE_NOTIFICATION_ID, activeNotifications.first { it.id == SERVICE_NOTIFICATION_ID }.notification)
+
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ForegroundInfo(SERVICE_NOTIFICATION_ID, activeNotifications.first { it.id == SERVICE_NOTIFICATION_ID }.notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            } else {
+                ForegroundInfo(SERVICE_NOTIFICATION_ID, activeNotifications.first { it.id == SERVICE_NOTIFICATION_ID }.notification)
+            }
         }
 
         createNotificationChannel()

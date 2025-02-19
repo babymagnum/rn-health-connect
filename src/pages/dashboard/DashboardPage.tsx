@@ -103,6 +103,8 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             }}
                         >
                             <Text
+                                numberOfLines={1}
+                                ellipsizeMode='tail'
                                 style={{
                                     fontFamily: 'Nunito700',
                                     fontSize: scaleFontSize(48),
@@ -304,6 +306,23 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 >
                                     Participants
                                 </Text>
+
+                                {(event.data?.quotes ?? '') !== '' && (
+                                    <Text
+                                        numberOfLines={3}
+                                        ellipsizeMode='tail'
+                                        style={{
+                                            fontFamily: 'Nunito400Italic',
+                                            fontSize: scaleFontSize(30),
+                                            color: '#263238',
+                                            marginTop: 16,
+                                            paddingHorizontal: 16,
+                                            textAlign: 'center',
+                                        }}
+                                    >
+                                        {event.data?.quotes ?? ''}
+                                    </Text>
+                                )}
                             </>
                         )}
 
