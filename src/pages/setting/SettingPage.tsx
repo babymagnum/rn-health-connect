@@ -6,6 +6,7 @@ import {
     View,
 } from 'react-native';
 
+import Constants from 'expo-constants';
 import { DEFAULT_BASE_URL } from '../../utils/constant';
 import DropdownMenu from '../../component/DropdownMenu';
 import HCGateway from '../../utils/HCGateway';
@@ -72,6 +73,8 @@ export default function SettingPage({ navigation }: LoginProps) {
                                     Toast.show({
                                         type: 'success',
                                         text1: 'Base URL saved!',
+                                        topOffset:
+                                            Constants.statusBarHeight + 16,
                                     });
 
                                     if (text.trim() === '') {
@@ -109,6 +112,7 @@ export default function SettingPage({ navigation }: LoginProps) {
                             Toast.show({
                                 type: 'success',
                                 text1: 'Push Data Periodic changed!',
+                                topOffset: Constants.statusBarHeight + 16,
                             });
 
                             if (isLogin) {

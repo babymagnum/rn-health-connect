@@ -5,7 +5,6 @@ import { AppRegistry, Platform } from 'react-native';
 import App from './src/App';
 import { IS_LOGIN_KEY } from './src/utils/constant';
 import { getItemAsync } from 'expo-secure-store';
-import { initialize } from 'react-native-health-connect';
 import { registerRootComponent } from 'expo';
 import { sync } from './src/utils/services/hc-services';
 

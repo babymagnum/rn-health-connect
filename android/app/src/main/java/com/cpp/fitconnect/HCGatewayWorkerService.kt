@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.facebook.react.HeadlessJsTaskService
@@ -50,7 +52,12 @@ class HCGatewayWorkerService : Service() {
 
         // here we use startForeground to show the notification in the foreground
         // this is mandatory for android level >= 26
-        startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification)
+        }
     }
 
     override fun onDestroy() {

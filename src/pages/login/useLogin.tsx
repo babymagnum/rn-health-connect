@@ -24,6 +24,7 @@ import { useEffect, useState } from 'react';
 
 import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
+import Constants from 'expo-constants';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import HCGateway from '../../utils/HCGateway';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -81,6 +82,7 @@ export default function useLogin(
                 type: 'success',
                 text1: `OTP has been sent to ${response.data?.email ?? '-'}`,
                 visibilityTime: 6000,
+                topOffset: Constants.statusBarHeight + 16,
             });
 
             setIsNikValid(true);
@@ -95,6 +97,7 @@ export default function useLogin(
                         ? err.response?.data?.message ??
                           'Gagal mendapatkan OTP!'
                         : err.message,
+                topOffset: Constants.statusBarHeight + 16,
             });
         },
     });
@@ -138,6 +141,7 @@ export default function useLogin(
             Toast.show({
                 type: 'success',
                 text1: 'Logged in successfully',
+                topOffset: Constants.statusBarHeight + 16,
             });
 
             navigation.replace('Dashboard');
@@ -151,6 +155,7 @@ export default function useLogin(
                     err instanceof AxiosError
                         ? err.response?.data?.message ?? ''
                         : err.message,
+                topOffset: Constants.statusBarHeight + 16,
             });
         },
     });
@@ -169,6 +174,7 @@ export default function useLogin(
             Toast.show({
                 type: 'error',
                 text1: 'NIK is empty!',
+                topOffset: Constants.statusBarHeight + 16,
             });
             return;
         }
@@ -179,6 +185,7 @@ export default function useLogin(
             type: 'info',
             text1: 'Logging in...',
             autoHide: false,
+            topOffset: Constants.statusBarHeight + 16,
         });
 
         getOtpMutate.mutate();
@@ -194,6 +201,7 @@ export default function useLogin(
                 Toast.show({
                     type: 'error',
                     text1: 'HealthConnect app not installed!',
+                    topOffset: Constants.statusBarHeight + 16,
                 });
             }
 
@@ -231,6 +239,7 @@ export default function useLogin(
                 type: 'error',
                 text1: 'Permissions not granted',
                 text2: 'Please visit settings to grant all permissions.',
+                topOffset: Constants.statusBarHeight + 16,
             });
         }
 
@@ -279,6 +288,7 @@ export default function useLogin(
                 type: 'error',
                 text1: 'Tracking Permission Required',
                 text2: 'Tracking permission not granted, please allow the permission in settings.',
+                topOffset: Constants.statusBarHeight + 16,
             });
         }
     }
@@ -298,6 +308,7 @@ export default function useLogin(
                 Toast.show({
                     type: 'error',
                     text1: 'Please enable notifications in settings!',
+                    topOffset: Constants.statusBarHeight + 16,
                 });
             }
         }

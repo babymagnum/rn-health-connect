@@ -14,6 +14,7 @@ import axios, {
 import { isValidJSON, logout } from '../utils';
 import { navigationRef, navigationRefDispatch } from '../../App';
 
+import Constants from 'expo-constants';
 import Toast from 'react-native-toast-message';
 import { getItemAsync } from 'expo-secure-store';
 
@@ -75,6 +76,7 @@ export const onErrorResponse = async (
             Toast.show({
                 type: 'error',
                 text1: response?.data?.message ?? 'Error!',
+                topOffset: Constants.statusBarHeight + 16,
             });
         }
     } else {

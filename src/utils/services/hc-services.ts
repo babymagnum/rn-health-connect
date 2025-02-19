@@ -31,6 +31,7 @@ import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { getUniqueId, getVersion } from 'react-native-device-info';
 
 import { AxiosError } from 'axios';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
@@ -198,10 +199,16 @@ export async function sync() {
     const isAvailable = await initialize();
 
     if (!isAvailable) {
+        Toast.show({
+            type: 'error',
+            text1: 'Failed to initialize Health Connect Service!',
+            topOffset: Constants.statusBarHeight + 16,
+        });
+
         await Notifications.scheduleNotificationAsync({
             content: {
                 title: 'Health Connect',
-                body: 'Health Connect is not available on this device!',
+                body: 'Failed to initialize Health Connect Service!',
             },
             trigger: null,
         });
@@ -211,6 +218,7 @@ export async function sync() {
     Toast.show({
         type: 'info',
         text1: 'Syncing data...',
+        topOffset: Constants.statusBarHeight + 16,
     });
 
     let succesfullyInsertedRecords = 0;
