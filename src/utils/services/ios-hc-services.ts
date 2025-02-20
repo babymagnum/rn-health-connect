@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
 
+import { ALLOW_STEP_IOS, LAST_SYNC_KEY } from '../constant';
 import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
+import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import {
     getLastSync,
     pushRecordsToServer,
@@ -9,12 +11,10 @@ import {
     showNotificationSyncProgress,
 } from './hc-services';
 
-import { LAST_SYNC_KEY } from '../constant';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import Toast from 'react-native-toast-message';
 import { formatHealthConnectDate } from '../utils';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
-import { setItemAsync } from 'expo-secure-store';
 
 export function getWeight(
     options: HealthInputOptions,
@@ -182,6 +182,10 @@ export function getBodyTemperature(
 }
 
 export async function syncIos() {
+    const allowStepIos = (await getItemAsync(ALLOW_STEP_IOS)) ?? 'false';
+
+    if (allowStepIos !== 'true') return;
+
     const trackingPermissionStatus = await requestTrackingPermissionsAsync();
 
     if (trackingPermissionStatus.status !== 'granted') {

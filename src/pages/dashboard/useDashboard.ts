@@ -1,12 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 
-import { AppState, AppStateStatus, Platform } from 'react-native';
 import {
-    BACKGROUND_FETCH_TASK,
-    registerBackgroundFetchAsync,
-} from './ios-background-fetch-utils';
-import {
+    ALLOW_STEP_IOS,
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
@@ -14,6 +10,11 @@ import {
     NIK_KEY,
     TASK_DELAY_KEY,
 } from '../../utils/constant';
+import { AppState, AppStateStatus, Platform } from 'react-native';
+import {
+    BACKGROUND_FETCH_TASK,
+    registerBackgroundFetchAsync,
+} from './ios-background-fetch-utils';
 import { getUniqueId, getVersion } from 'react-native-device-info';
 import { useEffect, useRef, useState } from 'react';
 
@@ -34,6 +35,8 @@ export default function useDashboard() {
     const [[___, nik]] = useStorageState(NIK_KEY);
     const [[____, email]] = useStorageState(EMAIL_KEY);
     const [[_____, name]] = useStorageState(NAME_KEY);
+    const [[______, allowStepIos], setAllowStepIos] =
+        useStorageState(ALLOW_STEP_IOS);
 
     const checkStatusAsync = async () => {
         const isRegistered = await TaskManager.isTaskRegisteredAsync(
@@ -71,6 +74,14 @@ export default function useDashboard() {
             ).data;
         },
     });
+
+    function toggleAllowStepIos() {
+        if ((allowStepIos ?? 'false') === 'true') {
+            setAllowStepIos('false');
+        } else {
+            setAllowStepIos('true');
+        }
+    }
 
     useEffect(() => {
         async function initWorkManager() {
@@ -144,5 +155,7 @@ export default function useDashboard() {
         email,
         eventQuery,
         name,
+        allowStepIos,
+        toggleAllowStepIos,
     } as const;
 }
