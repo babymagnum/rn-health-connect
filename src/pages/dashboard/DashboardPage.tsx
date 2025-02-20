@@ -11,6 +11,7 @@ import {
 import React, { useCallback, useState } from 'react';
 import { delay, formatDate, scaleFontSize } from '../../utils/utils';
 
+import Checkbox from 'expo-checkbox';
 import { CommonActions } from '@react-navigation/native';
 import CustomError from '../../component/CustomError';
 import DropdownMenu from '../../component/DropdownMenu';
@@ -30,7 +31,15 @@ interface DashboardProps
 export default function DashboardPage({ navigation }: DashboardProps) {
     const { logout } = useAuth();
     const [dropdownVisible, setDropdownVisible] = useState(false);
-    const { lastSync, nik, email, name, eventQuery: event } = useDashboard();
+    const {
+        lastSync,
+        nik,
+        email,
+        name,
+        eventQuery: event,
+        toggleAllowStepIos,
+        allowStepIos,
+    } = useDashboard();
     const screen = Dimensions.get('screen');
 
     const [refreshing, setRefreshing] = useState(false);
@@ -154,6 +163,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         flexDirection: 'column',
                                     }}
                                 >
+                                    {/* Setting */}
                                     <TouchableOpacity
                                         onPress={() => {
                                             navigation.navigate('Setting');
@@ -179,6 +189,62 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                             backgroundColor: '#E6E6E6',
                                         }}
                                     />
+                                    {/* Allow iOS */}
+                                    {Platform.OS === 'ios' && (
+                                        <>
+                                            <TouchableOpacity
+                                                onPress={() => {
+                                                    toggleAllowStepIos();
+                                                }}
+                                            >
+                                                <View
+                                                    style={{
+                                                        flexDirection: 'row',
+                                                        alignItems: 'center',
+                                                        paddingHorizontal: 14,
+                                                        paddingVertical: 8,
+                                                        gap: 8,
+                                                    }}
+                                                >
+                                                    <Text
+                                                        style={{
+                                                            fontFamily:
+                                                                'Nunito500',
+                                                            fontSize:
+                                                                scaleFontSize(
+                                                                    28
+                                                                ),
+                                                            color: '#263238',
+                                                        }}
+                                                    >
+                                                        Allow
+                                                    </Text>
+                                                    <Checkbox
+                                                        style={{
+                                                            borderRadius: 4,
+                                                        }}
+                                                        value={
+                                                            (allowStepIos ??
+                                                                'false') ===
+                                                            'true'
+                                                        }
+                                                        onValueChange={() => {
+                                                            toggleAllowStepIos();
+                                                        }}
+                                                        color={'#000'}
+                                                    />
+                                                </View>
+                                            </TouchableOpacity>
+                                            <View
+                                                style={{
+                                                    height: 1,
+                                                    width: '100%',
+                                                    backgroundColor: '#E6E6E6',
+                                                }}
+                                            />
+                                        </>
+                                    )}
+                                    {/* Logout */}
                                     <TouchableOpacity
                                         onPress={async () => {
                                             setDropdownVisible(false);
@@ -383,6 +449,8 @@ export default function DashboardPage({ navigation }: DashboardProps) {
 
                         <TouchableOpacity
                             onPress={async () => {
+                                event.refetch();
+
                                 if (Platform.OS === 'android') {
                                     sync();
                                 }
@@ -390,8 +458,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 if (Platform.OS === 'ios') {
                                     syncIos();
                                 }
-
-                                event.refetch();
                             }}
                         >
                             <View
