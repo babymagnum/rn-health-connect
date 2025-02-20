@@ -19,6 +19,7 @@ class HCGatewayWorker(
         const val CHANNEL_NAME = "HCGateway_NAME"
         const val CHANNEL_DESCRIPTION = "HCGateway_DESCRIPTION"
         const val SERVICE_NOTIFICATION_ID = 2
+        const val ACTION_CLICK = "com.cpp.fitconnect.ACTION_CLICK"
     }
 
     override fun doWork(): Result {
@@ -67,19 +68,23 @@ class HCGatewayWorker(
 
         createNotificationChannel()
 
-        val notificationIntent = Intent(context, MainActivity::class.java)
-        val contentIntent = PendingIntent.getActivity(
+        val clickIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            action = ACTION_CLICK
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
             context,
             0,
-            notificationIntent,
-            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            clickIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle("FitConnect Service")
             .setContentText("Automatic sync running...")
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentIntent(contentIntent)
+            .setContentIntent(pendingIntent)
             .setOngoing(true)
             .build()
 
