@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
-import { AppRegistry, Platform } from 'react-native';
+import { AppRegistry, DeviceEventEmitter, Platform } from 'react-native';
 
 import App from './src/App';
 import { IS_LOGIN_KEY } from './src/utils/constant';
@@ -20,6 +20,11 @@ Notifications.setNotificationHandler({
     }),
 });
 
+const NotificationClickEvent = async (event: any) => {
+    console.log('Notification Clicked:', event);
+    // Perform any action here (e.g., navigate to a screen, trigger an API call)
+};
+
 if (Platform.OS === 'android') {
     AppRegistry.registerHeadlessTask(
         'HCGatewayTask',
@@ -33,6 +38,11 @@ if (Platform.OS === 'android') {
             sync();
         }
     );
+
+    DeviceEventEmitter.addListener('NotificationClickEvent', (event) => {
+        console.log('Notification Clicked:', event);
+        // Navigate to a specific screen if needed
+    });
 }
 
 registerRootComponent(App);

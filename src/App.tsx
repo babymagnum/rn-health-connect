@@ -44,7 +44,11 @@ export const navigationRefNavigate = (name: keyof RootStackParamList) => {
     }
 };
 
-export default function App() {
+interface AppProps {
+    notification_clicked?: boolean;
+}
+
+export default function App({ notification_clicked }: AppProps) {
     const [loaded, error] = useFonts({
         Nunito900: require('../assets/fonts/Nunito-Black.ttf'),
         Nunito800: require('../assets/fonts/Nunito-ExtraBold.ttf'),
@@ -56,6 +60,13 @@ export default function App() {
         Nunito300: require('../assets/fonts/Nunito-Light.ttf'),
         Nunito200: require('../assets/fonts/Nunito-ExtraLight.ttf'),
     });
+
+    useEffect(() => {
+        if (notification_clicked) {
+            console.log('App opened from notification click');
+            // Navigate to the Notification screen
+        }
+    }, [notification_clicked]);
 
     useEffect(() => {
         async function initializeFirebase() {
