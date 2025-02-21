@@ -1,3 +1,5 @@
+import * as FirebaseApp from '@react-native-firebase/app';
+import * as Installations from '@react-native-firebase/installations';
 import * as Notifications from 'expo-notifications';
 
 import AppleHealthKit, {
@@ -269,26 +271,6 @@ export default function useLogin(
         });
     };
 
-    async function askIosTrackingPermission() {
-        if (Platform.OS !== 'ios') {
-            return;
-        }
-
-        const data = await requestTrackingPermission();
-
-        data.status === 'granted' &&
-            console.log('iosTrackingPermission granted');
-
-        if (data.status !== 'granted') {
-            Toast.show({
-                type: 'error',
-                text1: 'Tracking Permission Required',
-                text2: 'Tracking permission not granted, please allow the permission in settings.',
-                topOffset: Constants.statusBarHeight + 16,
-            });
-        }
-    }
-
     useEffect(() => {
         async function allowsNotificationsAsync() {
             const permissionStatus = await Notifications.getPermissionsAsync();
@@ -310,6 +292,10 @@ export default function useLogin(
         }
 
         (async () => {
+            const uniqueId = await HCGateway.getWidevineID();
+
+            console.log(`uniqueId: ${uniqueId}`);
+
             await allowsNotificationsAsync();
 
             if (Platform.OS === 'android') {

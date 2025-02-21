@@ -37,7 +37,8 @@
     "react-native-screens": "^4.4.0",
     "react-native-toast-message": "^2.2.0",
     "expo-tracking-transparency": "~4.0.2",
-    "expo-checkbox": "~3.0.0"
+    "expo-checkbox": "~3.0.0",
+    "@react-native-firebase/installations": "21.7.1"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
