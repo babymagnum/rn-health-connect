@@ -25,11 +25,14 @@ import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { getItemAsync } from 'expo-secure-store';
 import { getSecReffKey } from '../../utils/utils';
+import { getTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
 export default function useDashboard() {
+    const [trackingPermissionsDialog, setTrackingPermissionsDialog] =
+        useState<boolean>(false);
     const [[_, lastSync], setLastSync] = useStorageState(LAST_SYNC_KEY);
     const [[__, taskDelay], setTaskDelay] = useStorageState(TASK_DELAY_KEY);
     const [[___, nik]] = useStorageState(NIK_KEY);
@@ -95,8 +98,17 @@ export default function useDashboard() {
         }
 
         if (Platform.OS === 'ios') {
-            checkStatusAsync();
-            syncIos();
+            (async () => {
+                const status = await getTrackingPermissionsAsync();
+
+                if (status.status !== 'granted') {
+                    await setAllowStepIos('false');
+                }
+
+                checkStatusAsync();
+
+                syncIos();
+            })();
         }
 
         notificationListener.current =
@@ -157,5 +169,7 @@ export default function useDashboard() {
         name,
         allowStepIos,
         toggleAllowStepIos,
+        trackingPermissionsDialog,
+        setTrackingPermissionsDialog,
     } as const;
 }

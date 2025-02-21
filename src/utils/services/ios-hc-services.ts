@@ -12,9 +12,7 @@ import {
 } from './hc-services';
 
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
-import Toast from 'react-native-toast-message';
 import { formatHealthConnectDate } from '../utils';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 
 export function getWeight(
     options: HealthInputOptions,
@@ -185,25 +183,6 @@ export async function syncIos() {
     const allowStepIos = (await getItemAsync(ALLOW_STEP_IOS)) ?? 'false';
 
     if (allowStepIos !== 'true') return;
-
-    const trackingPermissionStatus = await requestTrackingPermissionsAsync();
-
-    if (trackingPermissionStatus.status !== 'granted') {
-        Toast.show({
-            type: 'error',
-            text1: 'Tracking Permission Required',
-            text2: 'Tracking permission not granted, please allow the permission in settings.',
-        });
-
-        await Notifications.scheduleNotificationAsync({
-            content: {
-                title: 'Tracking Permission',
-                body: 'Please allow tracking permission to be able to sync health kit data!',
-            },
-            trigger: null,
-        });
-        return;
-    }
 
     if (!AppleHealthKit.isAvailable) {
         await Notifications.scheduleNotificationAsync({
