@@ -12,9 +12,7 @@ import {
 } from './hc-services';
 
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
-import Toast from 'react-native-toast-message';
 import { formatHealthConnectDate } from '../utils';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 
 export function getWeight(
     options: HealthInputOptions,

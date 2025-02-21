@@ -1,4 +1,4 @@
-import { Modal, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type TrackingPermissionsDialogProps = {
     visible: boolean;
@@ -11,6 +11,12 @@ export default function TrackingPermissionsDialog({
     onClose,
     onAllow,
 }: TrackingPermissionsDialogProps) {
+    const contents: string[] = [
+        'Steps – To measure your daily activity levels.',
+        'Distance – To track how far you’ve moved.',
+        'Speed – To provide insights on your pace.',
+    ];
+
     return (
         <Modal
             transparent
@@ -51,16 +57,37 @@ export default function TrackingPermissionsDialog({
                             paddingHorizontal: 12,
                             marginTop: 8,
                         }}
-                    >{`To help you track your fitness progress, FitConnect needs access to:
-✅ Steps – To measure your daily activity levels.
-✅ Distance – To track how far you’ve moved.
-✅ Speed – To provide insights on your pace.`}</Text>
+                    >{`To help you track your fitness progress, FitConnect needs access to:`}</Text>
+                    {contents.map((value, index) => {
+                        return (
+                            <View
+                                key={index}
+                                style={{
+                                    flexDirection: 'row',
+                                    gap: 8,
+                                    paddingHorizontal: 12,
+                                    marginTop: 8,
+                                }}
+                            >
+                                <Text style={styles.textContent}>{`✅`}</Text>
+                                <Text
+                                    style={{
+                                        ...styles.textContent,
+                                        flex: 1,
+                                        marginTop: 2,
+                                    }}
+                                >
+                                    {value}
+                                </Text>
+                            </View>
+                        );
+                    })}
                     <Text
                         style={{
                             fontFamily: 'Nunito400',
                             fontSize: 16,
                             paddingHorizontal: 12,
-                            marginTop: 4,
+                            marginTop: 8,
                         }}
                     >
                         We do not share your data with third parties, and all
@@ -71,7 +98,7 @@ export default function TrackingPermissionsDialog({
                             fontFamily: 'Nunito400',
                             fontSize: 16,
                             paddingHorizontal: 12,
-                            marginTop: 4,
+                            marginTop: 8,
                         }}
                     >
                         Tap "Allow" on the next screen to enable activity
@@ -128,3 +155,10 @@ export default function TrackingPermissionsDialog({
         </Modal>
     );
 }
+
+const styles = StyleSheet.create({
+    textContent: {
+        fontFamily: 'Nunito400',
+        fontSize: 16,
+    },
+});

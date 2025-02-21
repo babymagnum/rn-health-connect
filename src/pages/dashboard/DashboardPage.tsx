@@ -11,6 +11,10 @@ import {
 } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import { delay, formatDate, scaleFontSize } from '../../utils/utils';
+import {
+    getTrackingPermissionsAsync,
+    requestTrackingPermissionsAsync,
+} from 'expo-tracking-transparency';
 
 import Checkbox from 'expo-checkbox';
 import { CommonActions } from '@react-navigation/native';
@@ -22,8 +26,6 @@ import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import TrackingPermissionsDialog from './component/TrackingPermissionsDialog';
-import { navigationRefDispatch } from '../../App';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { sync } from '../../utils/services/hc-services';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useAuth } from '../AuthContext';
@@ -67,7 +69,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
     }, []);
 
     const showTrackingPermissionDialog = async () => {
-        const status = await requestTrackingPermissionsAsync();
+        const status = await getTrackingPermissionsAsync();
 
         if (status.status === 'granted') {
             toggleAllowStepIos();
@@ -78,11 +80,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
 
         await delay(100);
 
-        if ((allowStepIos ?? 'false') === 'true') {
-            toggleAllowStepIos();
-        } else {
-            setTrackingPermissionsDialog(true);
-        }
+        setTrackingPermissionsDialog(true);
     };
 
     return (
@@ -531,7 +529,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                 await Linking.openURL('app-settings:');
 
                                 const _trackingPermissionStatus =
-                                    await requestTrackingPermissionsAsync();
+                                    await getTrackingPermissionsAsync();
 
                                 if (
                                     _trackingPermissionStatus.status ===
