@@ -1,17 +1,19 @@
 package com.cpp.fitconnect
 
+import android.content.Context
 import android.content.Intent
-import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.bridge.ReactContextBaseJavaModule
-import com.facebook.react.bridge.ReactMethod
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.media.MediaDrm
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
-import android.content.SharedPreferences
-import android.content.Context
-import android.content.pm.PackageManager
 import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import java.util.concurrent.TimeUnit
+import java.util.*
 
 class HCGatewayModule(private val reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
@@ -26,6 +28,13 @@ class HCGatewayModule(private val reactContext: ReactApplicationContext) :
 
     override fun getName(): String {
         return REACT_CLASS
+    }
+
+    @ReactMethod
+    fun getWidevineID(promise: Promise) {
+        val wvDrm = MediaDrm(UUID.fromString("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed"))
+        val widevineID = wvDrm.getPropertyByteArray(MediaDrm.PROPERTY_DEVICE_UNIQUE_ID)
+        promise.resolve(widevineID.joinToString("") { "%02x".format(it) })
     }
 
     @ReactMethod
