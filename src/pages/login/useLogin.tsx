@@ -246,9 +246,7 @@ export default function useLogin(
         return grantedPermissions.length >= permissionsArray.length;
     }
 
-    const askForHealthConnectPermissionsIOS = (
-        onPermissionShown: () => void
-    ) => {
+    const askForHealthConnectPermissionsIOS = () => {
         const permissions = {
             permissions: {
                 read: [
@@ -262,8 +260,6 @@ export default function useLogin(
         } as HealthKitPermissions;
 
         AppleHealthKit.initHealthKit(permissions, (err, value) => {
-            onPermissionShown();
-
             if (err) {
                 console.log('Error getting permissions, err: ', err);
                 return;
@@ -321,9 +317,7 @@ export default function useLogin(
             }
 
             if (Platform.OS === 'ios') {
-                askForHealthConnectPermissionsIOS(() => {
-                    askIosTrackingPermission();
-                });
+                askForHealthConnectPermissionsIOS();
             }
         })();
     }, []);

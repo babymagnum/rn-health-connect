@@ -1,6 +1,7 @@
 import {
     Dimensions,
     Image,
+    Linking,
     Platform,
     RefreshControl,
     ScrollView,
@@ -19,7 +20,10 @@ import EventLoading from './component/EventLoading';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import TrackingPermissionsDialog from './component/TrackingPermissionsDialog';
 import { navigationRefDispatch } from '../../App';
+import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { sync } from '../../utils/services/hc-services';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useAuth } from '../AuthContext';
@@ -39,6 +43,8 @@ export default function DashboardPage({ navigation }: DashboardProps) {
         eventQuery: event,
         toggleAllowStepIos,
         allowStepIos,
+        trackingPermissionsDialog,
+        setTrackingPermissionsDialog,
     } = useDashboard();
     const screen = Dimensions.get('screen');
 
@@ -59,6 +65,25 @@ export default function DashboardPage({ navigation }: DashboardProps) {
 
         setRefreshing(false);
     }, []);
+
+    const showTrackingPermissionDialog = async () => {
+        const status = await requestTrackingPermissionsAsync();
+
+        if (status.status === 'granted') {
+            toggleAllowStepIos();
+            return;
+        }
+
+        setDropdownVisible(false);
+
+        await delay(100);
+
+        if ((allowStepIos ?? 'false') === 'true') {
+            toggleAllowStepIos();
+        } else {
+            setTrackingPermissionsDialog(true);
+        }
+    };
 
     return (
         <View
@@ -193,14 +218,15 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                     {Platform.OS === 'ios' && (
                                         <>
                                             <TouchableOpacity
-                                                onPress={() => {
-                                                    toggleAllowStepIos();
-                                                }}
+                                                onPress={
+                                                    showTrackingPermissionDialog
+                                                }
                                             >
                                                 <View
                                                     style={{
                                                         flexDirection: 'row',
-                                                        alignItems: 'center',
+                                                        alignItems:
+                                                            'flex-start',
                                                         paddingHorizontal: 14,
                                                         paddingVertical: 8,
                                                         gap: 8,
@@ -217,7 +243,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                                             color: '#263238',
                                                         }}
                                                     >
-                                                        Allow
+                                                        {`Allow Fitness\nTracking `}
                                                     </Text>
                                                     <Checkbox
                                                         style={{
@@ -228,9 +254,9 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                                                 'false') ===
                                                             'true'
                                                         }
-                                                        onValueChange={() => {
-                                                            toggleAllowStepIos();
-                                                        }}
+                                                        onValueChange={(_) =>
+                                                            showTrackingPermissionDialog()
+                                                        }
                                                         color={'#000'}
                                                     />
                                                 </View>
@@ -283,10 +309,10 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     {/* mid content */}
                     <ScrollView
                         contentContainerStyle={{
-                            flex: 1,
-                            flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            flexGrow: 1,
+                            paddingVertical: 16,
                         }}
                         refreshControl={
                             <RefreshControl
@@ -488,6 +514,58 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     </View>
                 </View>
             </SafeAreaView>
+
+            {Platform.OS === 'ios' && (
+                <TrackingPermissionsDialog
+                    visible={trackingPermissionsDialog}
+                    onAllow={async () => {
+                        setTrackingPermissionsDialog(false);
+
+                        const trackingPermissionStatus =
+                            await requestTrackingPermissionsAsync();
+
+                        console.log(trackingPermissionStatus);
+
+                        if (trackingPermissionStatus.status !== 'granted') {
+                            try {
+                                await Linking.openURL('app-settings:');
+
+                                const _trackingPermissionStatus =
+                                    await requestTrackingPermissionsAsync();
+
+                                if (
+                                    _trackingPermissionStatus.status ===
+                                    'granted'
+                                ) {
+                                    toggleAllowStepIos();
+                                    Toast.show({
+                                        type: 'success',
+                                        text1: 'App tracking permission granted',
+                                    });
+                                } else {
+                                    Toast.show({
+                                        type: 'error',
+                                        text1: 'App tracking permission denied',
+                                    });
+                                }
+                            } catch (error) {
+                                Toast.show({
+                                    type: 'error',
+                                    text1: 'Unable to open settings',
+                                });
+                            }
+                        } else {
+                            toggleAllowStepIos();
+
+                            Toast.show({
+                                type: 'success',
+                                text1: 'App tracking permission granted',
+                            });
+                        }
+                    }}
+                    onClose={() => setTrackingPermissionsDialog(false)}
+                />
+            )}
         </View>
     );
 }
