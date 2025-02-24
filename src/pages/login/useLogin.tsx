@@ -1,8 +1,7 @@
-import * as FirebaseApp from '@react-native-firebase/app';
-import * as Installations from '@react-native-firebase/installations';
 import * as Notifications from 'expo-notifications';
 
 import {
+    ALREADY_SHOW_TRACKING_PERMISSION,
     ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
     EMAIL_KEY,
     NAME_KEY,
@@ -11,10 +10,7 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
-import AppleHealthKit, {
-    HealthInputOptions,
-    HealthKitPermissions,
-} from 'react-native-health';
+import AppleHealthKit, { HealthKitPermissions } from 'react-native-health';
 import {
     Permission,
     getGrantedPermissions,
@@ -300,6 +296,10 @@ export default function useLogin(
                 (await getItemAsync(
                     ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN
                 )) ?? 'false';
+
+            console.log(
+                `alreadyShownTrackingDialog: ${alreadyShownTrackingDialog}`
+            );
 
             if (alreadyShownTrackingDialog === 'false') {
                 setTrackingPermissionsDialog(true);
