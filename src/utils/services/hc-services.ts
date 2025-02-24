@@ -26,9 +26,12 @@ import {
     initialize,
     readRecords,
 } from 'react-native-health-connect';
-import { formatHealthConnectDate, getSecReffKey } from '../utils';
+import {
+    formatHealthConnectDate,
+    getSecReffKey,
+    getUniqueDeviceId,
+} from '../utils';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
-import { getUniqueId, getVersion } from 'react-native-device-info';
 
 import { AxiosError } from 'axios';
 import Constants from 'expo-constants';
@@ -37,6 +40,7 @@ import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../networking/axios-logger';
+import { getVersion } from 'react-native-device-info';
 
 export const recordTypes = ['Distance', 'Speed', 'Steps'] as const;
 
@@ -56,7 +60,7 @@ export async function pushRecordsToServer(
             version: getVersion(),
             deviceid: `${
                 Platform.OS === 'android' ? 'A' : 'I'
-            }${await getUniqueId()}`,
+            }${await getUniqueDeviceId()}`,
         };
 
         const data = (await axios.post<TSendDataResponse>('/senddata', reqBody))

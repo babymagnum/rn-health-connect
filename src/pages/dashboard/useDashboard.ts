@@ -15,7 +15,7 @@ import {
     BACKGROUND_FETCH_TASK,
     registerBackgroundFetchAsync,
 } from './ios-background-fetch-utils';
-import { getUniqueId, getVersion } from 'react-native-device-info';
+import { getSecReffKey, getUniqueDeviceId } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
 import Constants from 'expo-constants';
@@ -24,8 +24,8 @@ import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { getItemAsync } from 'expo-secure-store';
-import { getSecReffKey } from '../../utils/utils';
 import { getTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import { getVersion } from 'react-native-device-info';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useQuery } from '@tanstack/react-query';
 import { useStorageState } from '../../utils/hooks/useStorageState';
@@ -72,7 +72,7 @@ export default function useDashboard() {
                     version: getVersion(),
                     deviceid: `${
                         Platform.OS === 'android' ? 'A' : 'I'
-                    }${await getUniqueId()}`,
+                    }${await getUniqueDeviceId()}`,
                 })
             ).data;
         },

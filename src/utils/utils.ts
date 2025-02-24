@@ -179,3 +179,9 @@ export const scaleFontSize = (size: number) => {
     const scaleFactor = width / 720; // 720 is design width based on Figma, you can adjust it to your design scale
     return Math.round(size * scaleFactor); // Apply the scale factor
 };
+
+export async function getUniqueDeviceId(): Promise<string> {
+    const uniqueId = await HCGateway.getWidevineID();
+
+    return uniqueId;
+}
