@@ -1,7 +1,6 @@
 import {
     Dimensions,
     Image,
-    Linking,
     Platform,
     RefreshControl,
     ScrollView,
@@ -11,10 +10,6 @@ import {
 } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import { delay, formatDate, scaleFontSize } from '../../utils/utils';
-import {
-    getTrackingPermissionsAsync,
-    requestTrackingPermissionsAsync,
-} from 'expo-tracking-transparency';
 
 import Checkbox from 'expo-checkbox';
 import { CommonActions } from '@react-navigation/native';
@@ -24,8 +19,8 @@ import EventLoading from './component/EventLoading';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import TrackingPermissionsDialog from './component/TrackingPermissionsDialog';
+import ShowTrackingPermissionDialog from '../../component/ShowTrackingPermissionDialog';
+import { getTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { sync } from '../../utils/services/hc-services';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useAuth } from '../AuthContext';
@@ -513,57 +508,12 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 </View>
             </SafeAreaView>
 
-            {Platform.OS === 'ios' && (
-                <TrackingPermissionsDialog
-                    visible={trackingPermissionsDialog}
-                    onAllow={async () => {
-                        setTrackingPermissionsDialog(false);
-
-                        const trackingPermissionStatus =
-                            await requestTrackingPermissionsAsync();
-
-                        console.log(trackingPermissionStatus);
-
-                        if (trackingPermissionStatus.status !== 'granted') {
-                            try {
-                                await Linking.openURL('app-settings:');
-
-                                const _trackingPermissionStatus =
-                                    await getTrackingPermissionsAsync();
-
-                                if (
-                                    _trackingPermissionStatus.status ===
-                                    'granted'
-                                ) {
-                                    toggleAllowStepIos();
-                                    Toast.show({
-                                        type: 'success',
-                                        text1: 'App tracking permission granted',
-                                    });
-                                } else {
-                                    Toast.show({
-                                        type: 'error',
-                                        text1: 'App tracking permission denied',
-                                    });
-                                }
-                            } catch (error) {
-                                Toast.show({
-                                    type: 'error',
-                                    text1: 'Unable to open settings',
-                                });
-                            }
-                        } else {
-                            toggleAllowStepIos();
-
-                            Toast.show({
-                                type: 'success',
-                                text1: 'App tracking permission granted',
-                            });
-                        }
-                    }}
-                    onClose={() => setTrackingPermissionsDialog(false)}
-                />
-            )}
+            <ShowTrackingPermissionDialog
+                trackingPermissionsDialog={trackingPermissionsDialog}
+                setTrackingPermissionsDialog={setTrackingPermissionsDialog}
+                grantedTriggered={() => toggleAllowStepIos()}
+                deniedTriggered={() => {}}
+            />
         </View>
     );
 }
