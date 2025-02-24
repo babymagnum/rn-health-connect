@@ -11,19 +11,30 @@ import {
 } from 'react-native';
 import React, { useEffect } from 'react';
 
+import { ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN } from '../../utils/constant';
 import Constants from 'expo-constants';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import ShowTrackingPermissionDialog from '../../component/ShowTrackingPermissionDialog';
 import Toast from 'react-native-toast-message';
+import { setItemAsync } from 'expo-secure-store';
 import useLogin from './useLogin';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Login'> {}
 
 export default function LoginPage({ navigation }: LoginProps) {
-    const { handleChange, handleLogin, isNikValid, checkOtpMutate } =
-        useLogin(navigation);
+    const {
+        handleChange,
+        handleLogin,
+        isNikValid,
+        checkOtpMutate,
+        trackingPermissionsDialog,
+        setTrackingPermissionsDialog,
+        askForHealthConnectPermissionsIOS,
+    } = useLogin(navigation);
 
     useEffect(() => {
         navigation.setOptions({
@@ -62,132 +73,153 @@ export default function LoginPage({ navigation }: LoginProps) {
     }, []);
 
     return (
-        <ScrollView
-            keyboardShouldPersistTaps='handled'
-            contentContainerStyle={{
-                padding: 16,
-                gap: 12,
-                flex: 1,
-                flexDirection: 'column',
-                backgroundColor: '#fff',
-            }}
-        >
-            <TextInput
-                style={styles.input}
-                editable={!isNikValid}
-                placeholder='NIK'
-                onChangeText={(text) => handleChange('nik', text)}
-            />
-
-            {isNikValid && (
-                <OtpInput
-                    numberOfDigits={4}
-                    focusColor='#64AE67'
-                    autoFocus={false}
-                    hideStick={true}
-                    placeholder='****'
-                    disabled={false}
-                    type='numeric'
-                    secureTextEntry={false}
-                    focusStickBlinkingDuration={500}
-                    onFocus={() => console.log('Focused')}
-                    onTextChange={(text) => console.log(text)}
-                    onFilled={(text) => checkOtpMutate.mutate(text)}
-                    textInputProps={{
-                        accessibilityLabel: 'One-Time Password',
-                    }}
-                    theme={{
-                        containerStyle: {
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            gap: 16,
-                        },
-                        placeholderTextStyle: {
-                            marginTop: Platform.OS === 'android' ? 4 : 8,
-                            fontFamily: 'Nunito500',
-                            fontSize: 28,
-                        },
-                        pinCodeTextStyle: {
-                            fontFamily: 'Nunito500',
-                            fontSize: 28,
-                        },
-                        pinCodeContainerStyle: {
-                            flex: 1,
-                            flexDirection: 'column',
-                            justifyContent: 'center',
-                            paddingBottom: Platform.OS === 'android' ? 4 : 8,
-                        },
-                    }}
-                />
-            )}
-
-            <TouchableOpacity onPress={() => handleLogin()}>
-                <View
-                    style={{
-                        flexDirection: 'row',
-                        height: 50,
-                        paddingHorizontal: 16,
-                        width: '100%',
-                        backgroundColor: isNikValid ? '#808080' : '#64AE67',
-                        borderRadius: 6,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Text
-                        style={{
-                            color: '#fff',
-                            fontWeight: '600',
-                            fontSize: 16,
-                            fontFamily: 'Nunito700',
-                        }}
-                    >
-                        Login
-                    </Text>
-                </View>
-            </TouchableOpacity>
-
-            <View
-                style={{
+        <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
+            <ScrollView
+                keyboardShouldPersistTaps='handled'
+                contentContainerStyle={{
+                    padding: 16,
+                    gap: 12,
                     flex: 1,
-                    flexDirection: 'column',
-                    justifyContent: 'flex-end',
-                    alignItems: 'center',
+                    backgroundColor: '#fff',
                 }}
             >
-                <TouchableOpacity
-                    onPress={async () => {
-                        const url =
-                            Platform.OS === 'android'
-                                ? 'https://app.cpp.co.id/privacy-policy.html'
-                                : 'https://app.cpp.co.id/fitconnect-privacy-policy.html';
+                <TextInput
+                    style={styles.input}
+                    editable={!isNikValid}
+                    placeholder='NIK'
+                    onChangeText={(text) => handleChange('nik', text)}
+                />
 
-                        const supported = await Linking.canOpenURL(url);
+                {isNikValid && (
+                    <OtpInput
+                        numberOfDigits={4}
+                        focusColor='#64AE67'
+                        autoFocus={false}
+                        hideStick={true}
+                        placeholder='****'
+                        disabled={false}
+                        type='numeric'
+                        secureTextEntry={false}
+                        focusStickBlinkingDuration={500}
+                        onFocus={() => console.log('Focused')}
+                        onTextChange={(text) => console.log(text)}
+                        onFilled={(text) => checkOtpMutate.mutate(text)}
+                        textInputProps={{
+                            accessibilityLabel: 'One-Time Password',
+                        }}
+                        theme={{
+                            containerStyle: {
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                gap: 16,
+                            },
+                            placeholderTextStyle: {
+                                marginTop: Platform.OS === 'android' ? 4 : 8,
+                                fontFamily: 'Nunito500',
+                                fontSize: 28,
+                            },
+                            pinCodeTextStyle: {
+                                fontFamily: 'Nunito500',
+                                fontSize: 28,
+                            },
+                            pinCodeContainerStyle: {
+                                flex: 1,
+                                flexDirection: 'column',
+                                justifyContent: 'center',
+                                paddingBottom:
+                                    Platform.OS === 'android' ? 4 : 8,
+                            },
+                        }}
+                    />
+                )}
 
-                        if (supported) {
-                            await Linking.openURL(url);
-                        } else {
-                            Toast.show({
-                                type: 'error',
-                                text1: `Unable to open the URL: ${url}`,
-                                topOffset: Constants.statusBarHeight + 16,
-                            });
-                        }
-                    }}
-                >
-                    <Text
+                <TouchableOpacity onPress={() => handleLogin()}>
+                    <View
                         style={{
-                            color: '#263238',
-                            fontWeight: '600',
-                            fontSize: 16,
-                            fontFamily: 'Nunito700',
+                            flexDirection: 'row',
+                            height: 50,
+                            paddingHorizontal: 16,
+                            width: '100%',
+                            backgroundColor: isNikValid ? '#808080' : '#64AE67',
+                            borderRadius: 6,
+                            alignItems: 'center',
+                            justifyContent: 'center',
                         }}
                     >
-                        Privacy Policy
-                    </Text>
+                        <Text
+                            style={{
+                                color: '#fff',
+                                fontWeight: '600',
+                                fontSize: 16,
+                                fontFamily: 'Nunito700',
+                            }}
+                        >
+                            Login
+                        </Text>
+                    </View>
                 </TouchableOpacity>
-            </View>
-        </ScrollView>
+
+                <View
+                    style={{
+                        flex: 1,
+                        flexDirection: 'column',
+                        justifyContent: 'flex-end',
+                        alignItems: 'center',
+                    }}
+                >
+                    <TouchableOpacity
+                        onPress={async () => {
+                            const url =
+                                Platform.OS === 'android'
+                                    ? 'https://app.cpp.co.id/privacy-policy.html'
+                                    : 'https://app.cpp.co.id/fitconnect-privacy-policy.html';
+
+                            const supported = await Linking.canOpenURL(url);
+
+                            if (supported) {
+                                await Linking.openURL(url);
+                            } else {
+                                Toast.show({
+                                    type: 'error',
+                                    text1: `Unable to open the URL: ${url}`,
+                                    topOffset: Constants.statusBarHeight + 16,
+                                });
+                            }
+                        }}
+                    >
+                        <Text
+                            style={{
+                                color: '#263238',
+                                fontWeight: '600',
+                                fontSize: 16,
+                                fontFamily: 'Nunito700',
+                            }}
+                        >
+                            Privacy Policy
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+
+                <ShowTrackingPermissionDialog
+                    trackingPermissionsDialog={trackingPermissionsDialog}
+                    setTrackingPermissionsDialog={setTrackingPermissionsDialog}
+                    grantedTriggered={async () => {
+                        await setItemAsync(
+                            ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
+                            'true'
+                        );
+                        askForHealthConnectPermissionsIOS();
+                    }}
+                    deniedTriggered={async () => {
+                        await setItemAsync(
+                            ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
+                            'true'
+                        );
+                        askForHealthConnectPermissionsIOS();
+                    }}
+                />
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 

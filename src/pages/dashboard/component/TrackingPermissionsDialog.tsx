@@ -101,8 +101,7 @@ export default function TrackingPermissionsDialog({
                             marginTop: 8,
                         }}
                     >
-                        Tap "Allow" on the next screen to enable activity
-                        tracking.
+                        Tap "Continue" to enable activity tracking.
                     </Text>
                     <View
                         style={{
@@ -146,7 +145,7 @@ export default function TrackingPermissionsDialog({
                                     paddingVertical: 8,
                                 }}
                             >
-                                Allow
+                                Continue
                             </Text>
                         </TouchableOpacity>
                     </View>

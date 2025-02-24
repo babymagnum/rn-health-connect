@@ -2,11 +2,8 @@ import * as FirebaseApp from '@react-native-firebase/app';
 import * as Installations from '@react-native-firebase/installations';
 import * as Notifications from 'expo-notifications';
 
-import AppleHealthKit, {
-    HealthInputOptions,
-    HealthKitPermissions,
-} from 'react-native-health';
 import {
+    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
     EMAIL_KEY,
     NAME_KEY,
     NIK_KEY,
@@ -14,6 +11,10 @@ import {
     TASK_DELAY_KEY,
     TOKEN_KEY,
 } from '../../utils/constant';
+import AppleHealthKit, {
+    HealthInputOptions,
+    HealthKitPermissions,
+} from 'react-native-health';
 import {
     Permission,
     getGrantedPermissions,
@@ -51,6 +52,8 @@ export default function useLogin(
     const { Permissions } = AppleHealthKit.Constants;
     const { setIsLogin } = useAuth();
     const [isNikValid, setIsNikValid] = useState(false);
+    const [trackingPermissionsDialog, setTrackingPermissionsDialog] =
+        useState(false);
 
     const [form, setForm] = useState<TLoginForm>();
 
@@ -272,38 +275,41 @@ export default function useLogin(
     };
 
     useEffect(() => {
-        async function allowsNotificationsAsync() {
-            const permissionStatus = await Notifications.getPermissionsAsync();
-
-            if (permissionStatus.granted) {
-                console.log('Notification permission granted');
-                return;
-            }
-
-            const settings = await Notifications.requestPermissionsAsync();
-
-            if (!settings.granted) {
-                Toast.show({
-                    type: 'error',
-                    text1: 'Please enable notifications in settings!',
-                    topOffset: Constants.statusBarHeight + 16,
-                });
-            }
-        }
-
         (async () => {
             const uniqueId = await HCGateway.getWidevineID();
 
             console.log(`uniqueId: ${uniqueId}`);
 
-            await allowsNotificationsAsync();
+            // request notification
+            const permissionStatus = await Notifications.getPermissionsAsync();
+
+            if (!permissionStatus.granted) {
+                const settings = await Notifications.requestPermissionsAsync();
+
+                if (!settings.granted) {
+                    Toast.show({
+                        type: 'error',
+                        text1: 'Please enable notifications in settings!',
+                        topOffset: Constants.statusBarHeight + 16,
+                    });
+                }
+            }
+
+            console.log('Notification permission granted');
 
             if (Platform.OS === 'android') {
                 askForHealthConnectPermissions();
+                return;
             }
 
-            if (Platform.OS === 'ios') {
-                askForHealthConnectPermissionsIOS();
+            // request app tracking permission
+            const alreadyShownTrackingDialog =
+                (await getItemAsync(
+                    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN
+                )) ?? 'false';
+
+            if (alreadyShownTrackingDialog === 'false') {
+                setTrackingPermissionsDialog(true);
             }
         })();
     }, []);
@@ -314,5 +320,8 @@ export default function useLogin(
         handleLogin,
         isNikValid,
         checkOtpMutate,
+        trackingPermissionsDialog,
+        setTrackingPermissionsDialog,
+        askForHealthConnectPermissionsIOS,
     } as const;
 }

@@ -3,7 +3,7 @@ import {
     NavigationContainer,
     createNavigationContainerRef,
 } from '@react-navigation/native';
-import { PermissionsAndroid, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { AuthProvider } from './pages/AuthContext';
@@ -16,12 +16,6 @@ import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
 
 LogBox.ignoreLogs(['Require cycle:']);
-
-if (Platform.OS === 'android') {
-    PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
-    );
-}
 
 const queryClient = new QueryClient();
 

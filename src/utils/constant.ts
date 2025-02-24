@@ -15,6 +15,8 @@ export const BASE_URL_KEY = 'baseUrlKey';
 export const LAST_SYNC_KEY = 'lastSync';
 export const ERROR_SYNC_KEY = 'errorSync';
 export const ALREADY_SHOW_TRACKING_PERMISSION = 'alreadyShowTrackingPermission';
+export const ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN =
+    'alreadyShowTrackingPermissionInLogin';
 
 // Last Sync
 export const BODY_TEMP_LAST_SYNC_KEY = 'bodyTempLastSync';
