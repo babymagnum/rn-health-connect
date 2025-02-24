@@ -21,8 +21,8 @@ import {
     initialize,
     requestPermission,
 } from 'react-native-health-connect';
+import { generateRandomNumbers, getUniqueDeviceId } from '../../utils/utils';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
-import { getUniqueId, getVersion } from 'react-native-device-info';
 import { useEffect, useState } from 'react';
 
 import { AxiosError } from 'axios';
@@ -36,11 +36,10 @@ import { RootStackParamList } from '../../../type';
 import { TLoginForm } from './types/LoginForm';
 import Toast from 'react-native-toast-message';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { generateRandomNumbers } from '../../utils/utils';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
+import { getVersion } from 'react-native-device-info';
 import { useAuth } from '../AuthContext';
 import { useMutation } from '@tanstack/react-query';
-import { useTrackingPermissions } from 'expo-tracking-transparency';
 
 export default function useLogin(
     navigation: NativeStackNavigationProp<
@@ -57,8 +56,6 @@ export default function useLogin(
 
     const [form, setForm] = useState<TLoginForm>();
 
-    const [_, requestTrackingPermission] = useTrackingPermissions();
-
     const handleChange = (key: keyof TLoginForm, value: string) => {
         setForm({ ...form, [key]: value });
     };
@@ -73,7 +70,7 @@ export default function useLogin(
                 version: getVersion(),
                 deviceid: `${
                     Platform.OS === 'android' ? 'A' : 'I'
-                }${await getUniqueId()}`,
+                }${await getUniqueDeviceId()}`,
             };
 
             return (await axios.post<GetOtpResponse>('/auth/getotp', body))
@@ -116,7 +113,7 @@ export default function useLogin(
                 version: getVersion(),
                 deviceid: `${
                     Platform.OS === 'android' ? 'A' : 'I'
-                }${await getUniqueId()}`,
+                }${await getUniqueDeviceId()}`,
             };
 
             const axios = await getAxiosInstance();
@@ -276,10 +273,6 @@ export default function useLogin(
 
     useEffect(() => {
         (async () => {
-            const uniqueId = await HCGateway.getWidevineID();
-
-            console.log(`uniqueId: ${uniqueId}`);
-
             // request notification
             const permissionStatus = await Notifications.getPermissionsAsync();
 
