@@ -2,7 +2,6 @@ import * as Notifications from 'expo-notifications';
 
 import { ALLOW_STEP_IOS, LAST_SYNC_KEY } from '../constant';
 import AppleHealthKit, { HealthInputOptions } from 'react-native-health';
-import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import {
     getLastSync,
     pushRecordsToServer,
@@ -11,6 +10,7 @@ import {
     showNotificationSyncProgress,
 } from './hc-services';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { formatHealthConnectDate } from '../utils';
 
@@ -180,7 +180,8 @@ export function getBodyTemperature(
 }
 
 export async function syncIos() {
-    const allowStepIos = (await getItemAsync(ALLOW_STEP_IOS)) ?? 'false';
+    const allowStepIos =
+        (await AsyncStorage.getItem(ALLOW_STEP_IOS)) ?? 'false';
 
     if (allowStepIos !== 'true') return;
 
@@ -246,7 +247,7 @@ async function wrapperPushRecordsToServerIos(
 
     const result = await pushRecordsToServer(records);
 
-    await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
+    await AsyncStorage.setItem(LAST_SYNC_KEY, new Date().toLocaleString());
 
     // only if the push data success, set the [LAST_SYNC_KEY] for every type
     if ((result?.insertedrecords ?? 0) > 0) {

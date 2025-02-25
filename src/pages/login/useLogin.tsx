@@ -18,9 +18,9 @@ import {
     requestPermission,
 } from 'react-native-health-connect';
 import { generateRandomNumbers, getUniqueDeviceId } from '../../utils/utils';
-import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { useEffect, useState } from 'react';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
 import Constants from 'expo-constants';
@@ -73,8 +73,8 @@ export default function useLogin(
                 .data;
         },
         onSuccess: async (response) => {
-            await setItemAsync(TOKEN_KEY, response?.data?.token ?? '');
-            await setItemAsync(NAME_KEY, response?.data?.name ?? '');
+            await AsyncStorage.setItem(TOKEN_KEY, response?.data?.token ?? '');
+            await AsyncStorage.setItem(NAME_KEY, response?.data?.name ?? '');
 
             Toast.show({
                 type: 'success',
@@ -118,10 +118,10 @@ export default function useLogin(
                 .data;
         },
         onSuccess: async (response) => {
-            await setItemAsync(NIK_KEY, response?.data?.nik ?? '');
-            await setItemAsync(EMAIL_KEY, response?.data?.email ?? '');
-            await setItemAsync(REFF_KEY, generateRandomNumbers(64));
-            await setItemAsync(TOKEN_KEY, response?.data?.token ?? '');
+            await AsyncStorage.setItem(NIK_KEY, response?.data?.nik ?? '');
+            await AsyncStorage.setItem(EMAIL_KEY, response?.data?.email ?? '');
+            await AsyncStorage.setItem(REFF_KEY, generateRandomNumbers(64));
+            await AsyncStorage.setItem(TOKEN_KEY, response?.data?.token ?? '');
             await setIsLogin('true');
 
             await crashlytics().setUserId(response?.data?.email ?? '');
@@ -130,10 +130,10 @@ export default function useLogin(
                 nik: response?.data?.nik ?? '',
             });
 
-            const taskDelay = await getItemAsync(TASK_DELAY_KEY);
+            const taskDelay = await AsyncStorage.getItem(TASK_DELAY_KEY);
 
             if (!taskDelay) {
-                await setItemAsync(TASK_DELAY_KEY, '60');
+                await AsyncStorage.setItem(TASK_DELAY_KEY, '60');
             }
 
             Toast.show({
@@ -293,7 +293,7 @@ export default function useLogin(
 
             // request app tracking permission
             const alreadyShownTrackingDialog =
-                (await getItemAsync(
+                (await AsyncStorage.getItem(
                     ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN
                 )) ?? 'false';
 

@@ -1,6 +1,6 @@
-import * as SecureStore from 'expo-secure-store';
-
 import { useCallback, useEffect, useReducer } from 'react';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type UseStateHook<T> = [[boolean, T | null], (value: T | null) => void];
 
@@ -18,14 +18,14 @@ function useAsyncState<T>(
 
 export async function setStorageItemAsync(key: string, value: string | null) {
     if (value == null) {
-        await SecureStore.deleteItemAsync(key);
+        await AsyncStorage.removeItem(key);
     } else {
-        await SecureStore.setItemAsync(key, value);
+        await AsyncStorage.setItem(key, value);
     }
 }
 
 export async function getStorageItemAsync(key: string) {
-    return await SecureStore.getItemAsync(key);
+    return await AsyncStorage.getItem(key);
 }
 
 export function useStorageState(
@@ -36,7 +36,7 @@ export function useStorageState(
 
     // Get
     useEffect(() => {
-        SecureStore.getItemAsync(key).then((value) => {
+        AsyncStorage.getItem(key).then((value) => {
             setState(value);
         });
     }, [key]);

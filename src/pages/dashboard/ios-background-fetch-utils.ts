@@ -1,8 +1,8 @@
 import * as BackgroundFetch from 'expo-background-fetch';
 import * as TaskManager from 'expo-task-manager';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TASK_DELAY_KEY } from '../../utils/constant';
-import { getItemAsync } from 'expo-secure-store';
 import { syncIos } from '../../utils/services/ios-hc-services';
 
 export const BACKGROUND_FETCH_TASK = 'com.cpp.fitconnect.ios.syncHealthData';
@@ -26,7 +26,9 @@ TaskManager.defineTask(BACKGROUND_FETCH_TASK, async () => {
 // and some configuration options for how the background fetch should behave
 // Note: This does NOT need to be in the global scope and CAN be used in your React components!
 export async function registerBackgroundFetchAsync() {
-    const taskDelay = Number((await getItemAsync(TASK_DELAY_KEY)) ?? '0');
+    const taskDelay = Number(
+        (await AsyncStorage.getItem(TASK_DELAY_KEY)) ?? '0'
+    );
 
     return await BackgroundFetch.registerTaskAsync(BACKGROUND_FETCH_TASK, {
         minimumInterval: 60 * taskDelay, // n minutes

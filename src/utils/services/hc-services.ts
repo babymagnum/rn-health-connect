@@ -31,8 +31,8 @@ import {
     getSecReffKey,
     getUniqueDeviceId,
 } from '../utils';
-import { getItemAsync, setItemAsync } from 'expo-secure-store';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AxiosError } from 'axios';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
@@ -53,7 +53,7 @@ export async function pushRecordsToServer(
         const { reffkey, unsignedSecKey } = await getSecReffKey();
 
         const reqBody = {
-            email: await getItemAsync(EMAIL_KEY),
+            email: await AsyncStorage.getItem(EMAIL_KEY),
             seckey: `${unsignedSecKey}`, // gunakan function CRC32 dengan parameter reffkey (generate random 64 char) + "-" + token (dari checkotp)
             reffkey: reffkey, // reffkey yg sama saat digunakan untuk generate CRC32
             items: records,
@@ -76,7 +76,8 @@ export async function pushRecordsToServer(
             _error = error.message;
         }
 
-        _error.length > 0 && (await setItemAsync(ERROR_SYNC_KEY, _error));
+        _error.length > 0 &&
+            (await AsyncStorage.setItem(ERROR_SYNC_KEY, _error));
 
         await Notifications.scheduleNotificationAsync({
             content: {
@@ -126,34 +127,43 @@ export async function getLastSync(type: string): Promise<string> {
     switch (type) {
         case 'BodyTemperature':
             lastSync =
-                (await getItemAsync(BODY_TEMP_LAST_SYNC_KEY)) ?? defaultDate;
+                (await AsyncStorage.getItem(BODY_TEMP_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         case 'Distance':
             lastSync =
-                (await getItemAsync(DISTANCE_LAST_SYNC_KEY)) ?? defaultDate;
+                (await AsyncStorage.getItem(DISTANCE_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         case 'HeartRate':
             lastSync =
-                (await getItemAsync(HEART_RATE_LAST_SYNC_KEY)) ?? defaultDate;
+                (await AsyncStorage.getItem(HEART_RATE_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         case 'Height':
             lastSync =
-                (await getItemAsync(HEIGHT_LAST_SYNC_KEY)) ?? defaultDate;
+                (await AsyncStorage.getItem(HEIGHT_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         case 'Speed':
-            lastSync = (await getItemAsync(SPEED_LAST_SYNC_KEY)) ?? defaultDate;
+            lastSync =
+                (await AsyncStorage.getItem(SPEED_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         case 'Steps':
-            lastSync = (await getItemAsync(STEPS_LAST_SYNC_KEY)) ?? defaultDate;
+            lastSync =
+                (await AsyncStorage.getItem(STEPS_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         case 'StepsCadence':
             lastSync =
-                (await getItemAsync(STEPS_CADENCE_LAST_SYNC_KEY)) ??
+                (await AsyncStorage.getItem(STEPS_CADENCE_LAST_SYNC_KEY)) ??
                 defaultDate;
             break;
         case 'Weight':
             lastSync =
-                (await getItemAsync(WEIGHT_LAST_SYNC_KEY)) ?? defaultDate;
+                (await AsyncStorage.getItem(WEIGHT_LAST_SYNC_KEY)) ??
+                defaultDate;
             break;
         default:
             break;
@@ -171,28 +181,28 @@ export async function setLastSync(type: string) {
 
     switch (type) {
         case 'BodyTemperature':
-            await setItemAsync(BODY_TEMP_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(BODY_TEMP_LAST_SYNC_KEY, date);
             break;
         case 'Distance':
-            await setItemAsync(DISTANCE_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(DISTANCE_LAST_SYNC_KEY, date);
             break;
         case 'HeartRate':
-            await setItemAsync(HEART_RATE_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(HEART_RATE_LAST_SYNC_KEY, date);
             break;
         case 'Height':
-            await setItemAsync(HEIGHT_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(HEIGHT_LAST_SYNC_KEY, date);
             break;
         case 'Speed':
-            await setItemAsync(SPEED_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(SPEED_LAST_SYNC_KEY, date);
             break;
         case 'Steps':
-            await setItemAsync(STEPS_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(STEPS_LAST_SYNC_KEY, date);
             break;
         case 'StepsCadence':
-            await setItemAsync(STEPS_CADENCE_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(STEPS_CADENCE_LAST_SYNC_KEY, date);
             break;
         case 'Weight':
-            await setItemAsync(WEIGHT_LAST_SYNC_KEY, date);
+            await AsyncStorage.setItem(WEIGHT_LAST_SYNC_KEY, date);
             break;
         default:
             break;
@@ -379,7 +389,10 @@ export async function sync() {
         if (dataRecords.length > 0) {
             const result = await pushRecordsToServer(dataRecords);
 
-            await setItemAsync(LAST_SYNC_KEY, new Date().toLocaleString());
+            await AsyncStorage.setItem(
+                LAST_SYNC_KEY,
+                new Date().toLocaleString()
+            );
 
             succesfullyInsertedRecords += result?.insertedrecords ?? 0;
 

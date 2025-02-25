@@ -2,10 +2,9 @@
   "expo": {
     "name": "FitConnect",
     "slug": "rn-hcgateway",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "plugins": [
       "expo-health-connect",
-      "expo-secure-store",
       "@react-native-firebase/app",
       "@react-native-firebase/crashlytics",
       [
@@ -56,7 +55,7 @@
         "android.permission.health.READ_STEPS",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 8
+      "versionCode": 9
     },
     "ios": {
       "bundleIdentifier": "com.cpp.fitconnect.ios",
