@@ -17,10 +17,10 @@ import {
     BACKGROUND_FETCH_TASK,
     registerBackgroundFetchAsync,
 } from './ios-background-fetch-utils';
-import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { getSecReffKey, getUniqueDeviceId } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import HCGateway from '../../utils/HCGateway';
 import { TEventResponse } from './types/TEventResponse';
@@ -90,7 +90,7 @@ export default function useDashboard() {
 
     useEffect(() => {
         async function initWorkManager() {
-            const _taskDelay = await getItemAsync(TASK_DELAY_KEY);
+            const _taskDelay = await AsyncStorage.getItem(TASK_DELAY_KEY);
 
             HCGateway.startPeriodicBackgroundWorker(Number(_taskDelay));
         }
@@ -101,7 +101,10 @@ export default function useDashboard() {
 
         if (Platform.OS === 'ios') {
             (async () => {
-                await setItemAsync(ALREADY_SHOW_TRACKING_PERMISSION, 'false');
+                await AsyncStorage.setItem(
+                    ALREADY_SHOW_TRACKING_PERMISSION,
+                    'false'
+                );
                 const status = await getTrackingPermissionsAsync();
 
                 if (status.status !== 'granted') {
@@ -142,7 +145,7 @@ export default function useDashboard() {
                 nextAppState === 'active'
             ) {
                 // App has come to the foreground!
-                const _lastSync = await getItemAsync(LAST_SYNC_KEY);
+                const _lastSync = await AsyncStorage.getItem(LAST_SYNC_KEY);
 
                 if (_lastSync) setLastSync(_lastSync);
             }

@@ -3,8 +3,8 @@ import * as Notifications from 'expo-notifications';
 import { AppRegistry, DeviceEventEmitter, Platform } from 'react-native';
 
 import App from './src/App';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IS_LOGIN_KEY } from './src/utils/constant';
-import { getItemAsync } from 'expo-secure-store';
 import { registerRootComponent } from 'expo';
 import { sync } from './src/utils/services/hc-services';
 
@@ -29,7 +29,7 @@ if (Platform.OS === 'android') {
     AppRegistry.registerHeadlessTask(
         'HCGatewayTask',
         () => async (taskData: any) => {
-            const isLogin = await getItemAsync(IS_LOGIN_KEY);
+            const isLogin = await AsyncStorage.getItem(IS_LOGIN_KEY);
 
             if (!isLogin) {
                 return;

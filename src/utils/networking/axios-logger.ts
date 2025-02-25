@@ -14,9 +14,9 @@ import axios, {
 import { isValidJSON, logout } from '../utils';
 import { navigationRef, navigationRefDispatch } from '../../App';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import Toast from 'react-native-toast-message';
-import { getItemAsync } from 'expo-secure-store';
 
 export const onRequest = (
     config: InternalAxiosRequestConfig
@@ -56,7 +56,7 @@ export const onErrorResponse = async (
         /*
             if user has been login, the value of isLogin will be true
         */
-        const isLogin = (await getItemAsync(IS_LOGIN_KEY)) ?? 'false';
+        const isLogin = (await AsyncStorage.getItem(IS_LOGIN_KEY)) ?? 'false';
         const isInLogin =
             navigationRef.current?.getCurrentRoute()?.name === 'Login' ||
             isLogin === 'false';
@@ -102,8 +102,9 @@ export const onResponse = (response: AxiosResponse): AxiosResponse => {
 let axiosInstance: AxiosInstance | null = null;
 
 export const getAxiosInstance = async () => {
-    const token = await getItemAsync(TOKEN_KEY);
-    const baseUrl = (await getItemAsync(BASE_URL_KEY)) ?? DEFAULT_BASE_URL;
+    const token = await AsyncStorage.getItem(TOKEN_KEY);
+    const baseUrl =
+        (await AsyncStorage.getItem(BASE_URL_KEY)) ?? DEFAULT_BASE_URL;
 
     if (!axiosInstance) {
         axiosInstance = axios.create({

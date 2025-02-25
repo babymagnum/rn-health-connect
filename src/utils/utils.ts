@@ -14,8 +14,8 @@ import {
     WEIGHT_LAST_SYNC_KEY,
 } from './constant';
 import { Dimensions, Platform } from 'react-native';
-import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import HCGateway from './HCGateway';
 import Toast from 'react-native-toast-message';
@@ -136,9 +136,11 @@ export function isValidJSON(response: string): boolean {
 }
 
 export async function getSecReffKey() {
-    const reffkey = `${reffKeyDate()}${await getItemAsync(REFF_KEY)}`;
+    const reffkey = `${reffKeyDate()}${await AsyncStorage.getItem(REFF_KEY)}`;
 
-    const secKey = CRC32.str(`${reffkey}-${await getItemAsync(TOKEN_KEY)}`);
+    const secKey = CRC32.str(
+        `${reffkey}-${await AsyncStorage.getItem(TOKEN_KEY)}`
+    );
     const unsignedSecKey = secKey >>> 0;
 
     return { reffkey, unsignedSecKey } as const;
@@ -146,17 +148,17 @@ export async function getSecReffKey() {
 
 export async function logout(customMessage?: string) {
     // remove last sync related
-    await deleteItemAsync(IS_LOGIN_KEY);
-    await deleteItemAsync(BODY_TEMP_LAST_SYNC_KEY);
-    await deleteItemAsync(DISTANCE_LAST_SYNC_KEY);
-    await deleteItemAsync(HEART_RATE_LAST_SYNC_KEY);
-    await deleteItemAsync(HEIGHT_LAST_SYNC_KEY);
-    await deleteItemAsync(SPEED_LAST_SYNC_KEY);
-    await deleteItemAsync(STEPS_LAST_SYNC_KEY);
-    await deleteItemAsync(STEPS_CADENCE_LAST_SYNC_KEY);
-    await deleteItemAsync(WEIGHT_LAST_SYNC_KEY);
-    await deleteItemAsync(TOKEN_KEY);
-    await deleteItemAsync(REFF_KEY);
+    await AsyncStorage.removeItem(IS_LOGIN_KEY);
+    await AsyncStorage.removeItem(BODY_TEMP_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(DISTANCE_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(HEART_RATE_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(HEIGHT_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(SPEED_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(STEPS_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(STEPS_CADENCE_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(WEIGHT_LAST_SYNC_KEY);
+    await AsyncStorage.removeItem(TOKEN_KEY);
+    await AsyncStorage.removeItem(REFF_KEY);
 
     if (Platform.OS === 'android') {
         HCGateway.cancelPeriodicBackgroundWorker();

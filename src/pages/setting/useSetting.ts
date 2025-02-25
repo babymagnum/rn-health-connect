@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TASK_DELAY_KEY } from '../../utils/constant';
-import { getItemAsync } from 'expo-secure-store';
 import { useStorageState } from '../../utils/hooks/useStorageState';
 
 export default function useSetting() {
@@ -13,7 +13,7 @@ export default function useSetting() {
 
     useEffect(() => {
         async function initDefaultValue() {
-            setTaskDelay((await getItemAsync(TASK_DELAY_KEY)) ?? '60');
+            setTaskDelay((await AsyncStorage.getItem(TASK_DELAY_KEY)) ?? '60');
         }
 
         initDefaultValue();
