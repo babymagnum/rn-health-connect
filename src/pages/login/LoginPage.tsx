@@ -1,4 +1,8 @@
 import {
+    ALLOW_STEP_IOS,
+    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
+} from '../../utils/constant';
+import {
     Image,
     Linking,
     Platform,
@@ -11,7 +15,6 @@ import {
 } from 'react-native';
 import React, { useEffect } from 'react';
 
-import { ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN } from '../../utils/constant';
 import Constants from 'expo-constants';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
@@ -203,11 +206,13 @@ export default function LoginPage({ navigation }: LoginProps) {
                 <ShowTrackingPermissionDialog
                     trackingPermissionsDialog={trackingPermissionsDialog}
                     setTrackingPermissionsDialog={setTrackingPermissionsDialog}
+                    isFromLogin={true}
                     grantedTriggered={async () => {
                         await setItemAsync(
                             ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
                             'true'
                         );
+                        await setItemAsync(ALLOW_STEP_IOS, 'true');
                         askForHealthConnectPermissionsIOS();
                     }}
                     deniedTriggered={async () => {

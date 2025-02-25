@@ -3,6 +3,8 @@ import * as TaskManager from 'expo-task-manager';
 
 import {
     ALLOW_STEP_IOS,
+    ALREADY_SHOW_TRACKING_PERMISSION,
+    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
@@ -15,6 +17,7 @@ import {
     BACKGROUND_FETCH_TASK,
     registerBackgroundFetchAsync,
 } from './ios-background-fetch-utils';
+import { getItemAsync, setItemAsync } from 'expo-secure-store';
 import { getSecReffKey, getUniqueDeviceId } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
@@ -23,7 +26,6 @@ import HCGateway from '../../utils/HCGateway';
 import { TEventResponse } from './types/TEventResponse';
 import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
-import { getItemAsync } from 'expo-secure-store';
 import { getTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { getVersion } from 'react-native-device-info';
 import { syncIos } from '../../utils/services/ios-hc-services';
@@ -99,6 +101,7 @@ export default function useDashboard() {
 
         if (Platform.OS === 'ios') {
             (async () => {
+                await setItemAsync(ALREADY_SHOW_TRACKING_PERMISSION, 'false');
                 const status = await getTrackingPermissionsAsync();
 
                 if (status.status !== 'granted') {

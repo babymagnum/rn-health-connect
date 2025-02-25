@@ -19,6 +19,7 @@ import { deleteItemAsync, getItemAsync } from 'expo-secure-store';
 import Constants from 'expo-constants';
 import HCGateway from './HCGateway';
 import Toast from 'react-native-toast-message';
+import { getUniqueId } from 'react-native-device-info';
 import { unregisterBackgroundFetchAsync } from '../pages/dashboard/ios-background-fetch-utils';
 
 type TDebounceTextChange = {
@@ -181,7 +182,9 @@ export const scaleFontSize = (size: number) => {
 };
 
 export async function getUniqueDeviceId(): Promise<string> {
-    const uniqueId = await HCGateway.getWidevineID();
+    if (Platform.OS === 'ios') {
+        return await getUniqueId();
+    }
 
-    return uniqueId;
+    return await HCGateway.getWidevineID();
 }
