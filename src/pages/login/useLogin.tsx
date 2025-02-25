@@ -297,10 +297,6 @@ export default function useLogin(
                     ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN
                 )) ?? 'false';
 
-            console.log(
-                `alreadyShownTrackingDialog: ${alreadyShownTrackingDialog}`
-            );
-
             if (alreadyShownTrackingDialog === 'false') {
                 setTrackingPermissionsDialog(true);
             }

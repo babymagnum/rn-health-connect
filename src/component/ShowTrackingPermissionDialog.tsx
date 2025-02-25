@@ -13,6 +13,7 @@ type ShowTrackingPermissionDialogProps = {
     setTrackingPermissionsDialog: (value: boolean) => void;
     grantedTriggered: () => void;
     deniedTriggered: () => void;
+    isFromLogin?: boolean;
 };
 
 export default function ShowTrackingPermissionDialog({
@@ -20,6 +21,7 @@ export default function ShowTrackingPermissionDialog({
     setTrackingPermissionsDialog,
     grantedTriggered,
     deniedTriggered,
+    isFromLogin = false,
 }: ShowTrackingPermissionDialogProps) {
     return (
         <>
@@ -31,6 +33,22 @@ export default function ShowTrackingPermissionDialog({
 
                         const trackingPermissionStatus =
                             await requestTrackingPermissionsAsync();
+
+                        if (isFromLogin) {
+                            Toast.show({
+                                type:
+                                    trackingPermissionStatus.status ===
+                                    'granted'
+                                        ? 'success'
+                                        : 'error',
+                                text1:
+                                    trackingPermissionStatus.status ===
+                                    'granted'
+                                        ? 'App tracking permission granted'
+                                        : 'App tracking permission denied',
+                            });
+                            return;
+                        }
 
                         if (trackingPermissionStatus.status !== 'granted') {
                             try {

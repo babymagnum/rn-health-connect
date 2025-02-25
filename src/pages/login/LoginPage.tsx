@@ -206,6 +206,7 @@ export default function LoginPage({ navigation }: LoginProps) {
                 <ShowTrackingPermissionDialog
                     trackingPermissionsDialog={trackingPermissionsDialog}
                     setTrackingPermissionsDialog={setTrackingPermissionsDialog}
+                    isFromLogin={true}
                     grantedTriggered={async () => {
                         await setItemAsync(
                             ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
