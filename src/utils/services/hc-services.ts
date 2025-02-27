@@ -30,6 +30,7 @@ import {
     formatHealthConnectDate,
     getSecReffKey,
     getUniqueDeviceId,
+    showToast,
 } from '../utils';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -213,10 +214,9 @@ export async function sync() {
     const isAvailable = await initialize();
 
     if (!isAvailable) {
-        Toast.show({
+        showToast({
+            title: 'Failed to initialize Health Connect Service!',
             type: 'error',
-            text1: 'Failed to initialize Health Connect Service!',
-            topOffset: Constants.statusBarHeight + 16,
         });
 
         await Notifications.scheduleNotificationAsync({
@@ -229,10 +229,9 @@ export async function sync() {
         return;
     }
 
-    Toast.show({
+    showToast({
+        title: 'Syncing data...',
         type: 'info',
-        text1: 'Syncing data...',
-        topOffset: Constants.statusBarHeight + 16,
     });
 
     let succesfullyInsertedRecords = 0;

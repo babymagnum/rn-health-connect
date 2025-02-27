@@ -11,7 +11,7 @@ import axios, {
     AxiosResponse,
     InternalAxiosRequestConfig,
 } from 'axios';
-import { isValidJSON, logout } from '../utils';
+import { isValidJSON, logout, showToast } from '../utils';
 import { navigationRef, navigationRefDispatch } from '../../App';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -73,10 +73,9 @@ export const onErrorResponse = async (
 
             navigationRefDispatch('Login');
         } else {
-            Toast.show({
+            showToast({
+                title: response?.data?.message ?? 'Error!',
                 type: 'error',
-                text1: response?.data?.message ?? 'Error!',
-                topOffset: Constants.statusBarHeight + 16,
             });
         }
     } else {

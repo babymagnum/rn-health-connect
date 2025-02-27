@@ -17,7 +17,11 @@ import {
     initialize,
     requestPermission,
 } from 'react-native-health-connect';
-import { generateRandomNumbers, getUniqueDeviceId } from '../../utils/utils';
+import {
+    generateRandomNumbers,
+    getUniqueDeviceId,
+    showToast,
+} from '../../utils/utils';
 import { useEffect, useState } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -76,11 +80,10 @@ export default function useLogin(
             await AsyncStorage.setItem(TOKEN_KEY, response?.data?.token ?? '');
             await AsyncStorage.setItem(NAME_KEY, response?.data?.name ?? '');
 
-            Toast.show({
+            showToast({
+                title: `OTP has been sent to ${response.data?.email ?? '-'}`,
                 type: 'success',
-                text1: `OTP has been sent to ${response.data?.email ?? '-'}`,
                 visibilityTime: 6000,
-                topOffset: Constants.statusBarHeight + 16,
             });
 
             setIsNikValid(true);
@@ -88,14 +91,13 @@ export default function useLogin(
         onError: async (err) => {
             Toast.hide();
 
-            Toast.show({
-                type: 'error',
-                text1:
+            showToast({
+                title:
                     err instanceof AxiosError
                         ? err.response?.data?.message ??
                           'Gagal mendapatkan OTP!'
                         : err.message,
-                topOffset: Constants.statusBarHeight + 16,
+                type: 'error',
             });
         },
     });
@@ -136,10 +138,9 @@ export default function useLogin(
                 await AsyncStorage.setItem(TASK_DELAY_KEY, '60');
             }
 
-            Toast.show({
+            showToast({
+                title: 'Logged in successfully',
                 type: 'success',
-                text1: 'Logged in successfully',
-                topOffset: Constants.statusBarHeight + 16,
             });
 
             navigation.replace('Dashboard');
@@ -147,13 +148,12 @@ export default function useLogin(
         onError: async (err) => {
             Toast.hide();
 
-            Toast.show({
-                type: 'error',
-                text1:
+            showToast({
+                title:
                     err instanceof AxiosError
                         ? err.response?.data?.message ?? ''
                         : err.message,
-                topOffset: Constants.statusBarHeight + 16,
+                type: 'error',
             });
         },
     });
@@ -169,21 +169,19 @@ export default function useLogin(
         if (isNikValid) return;
 
         if (!form?.nik) {
-            Toast.show({
+            showToast({
+                title: 'NIK is empty!',
                 type: 'error',
-                text1: 'NIK is empty!',
-                topOffset: Constants.statusBarHeight + 16,
             });
             return;
         }
 
         if (getOtpMutate.isPending) return;
 
-        Toast.show({
+        showToast({
+            title: 'Logging in...',
             type: 'info',
-            text1: 'Logging in...',
             autoHide: false,
-            topOffset: Constants.statusBarHeight + 16,
         });
 
         getOtpMutate.mutate();
@@ -196,10 +194,9 @@ export default function useLogin(
             );
 
             if (!isHealthConnectInstalled) {
-                Toast.show({
+                showToast({
+                    title: 'HealthConnect app not installed!',
                     type: 'error',
-                    text1: 'HealthConnect app not installed!',
-                    topOffset: Constants.statusBarHeight + 16,
                 });
             }
 
@@ -233,11 +230,10 @@ export default function useLogin(
         console.log(`grantedPermissions: ${grantedPermissions.length}`);
 
         if (grantedPermissions.length < permissionsArray.length) {
-            Toast.show({
+            showToast({
+                title: 'Permissions not granted',
                 type: 'error',
-                text1: 'Permissions not granted',
-                text2: 'Please visit settings to grant all permissions.',
-                topOffset: Constants.statusBarHeight + 16,
+                message: 'Please visit settings to grant all permissions.',
             });
         }
 
@@ -276,10 +272,9 @@ export default function useLogin(
                 const settings = await Notifications.requestPermissionsAsync();
 
                 if (!settings.granted) {
-                    Toast.show({
+                    showToast({
+                        title: 'Please enable notifications in settings!',
                         type: 'error',
-                        text1: 'Please enable notifications in settings!',
-                        topOffset: Constants.statusBarHeight + 16,
                     });
                 }
             }
@@ -298,6 +293,10 @@ export default function useLogin(
                 )) ?? 'false';
 
             if (alreadyShownTrackingDialog === 'false') {
+                await AsyncStorage.setItem(
+                    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
+                    'true'
+                );
                 setTrackingPermissionsDialog(true);
             }
         })();

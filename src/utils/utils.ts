@@ -14,11 +14,11 @@ import {
     WEIGHT_LAST_SYNC_KEY,
 } from './constant';
 import { Dimensions, Platform } from 'react-native';
+import Toast, { ToastType } from 'react-native-toast-message';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import HCGateway from './HCGateway';
-import Toast from 'react-native-toast-message';
 import { getUniqueId } from 'react-native-device-info';
 import { unregisterBackgroundFetchAsync } from '../pages/dashboard/ios-background-fetch-utils';
 
@@ -168,10 +168,9 @@ export async function logout(customMessage?: string) {
         await unregisterBackgroundFetchAsync();
     }
 
-    Toast.show({
+    showToast({
+        title: customMessage ?? 'Logged out successfully',
         type: 'success',
-        text1: customMessage ?? 'Logged out successfully',
-        topOffset: Constants.statusBarHeight + 16,
     });
 }
 
@@ -189,4 +188,37 @@ export async function getUniqueDeviceId(): Promise<string> {
     }
 
     return await HCGateway.getWidevineID();
+}
+
+export async function showToast({
+    title,
+    type,
+    message,
+    visibilityTime,
+    autoHide,
+}: {
+    title: string;
+    type: ToastType;
+    message?: string;
+    visibilityTime?: number;
+    autoHide?: boolean;
+}) {
+    Toast.show({
+        type: type,
+        text1: title,
+        text2: message,
+        autoHide: autoHide,
+        visibilityTime: visibilityTime,
+        topOffset: Constants.statusBarHeight + 16,
+        text1Style: {
+            fontFamily: 'Nunito700',
+            fontSize: scaleFontSize(28),
+            color: '#263238',
+        },
+        text2Style: {
+            fontFamily: 'Nunito400',
+            fontSize: scaleFontSize(24),
+            color: '#263238',
+        },
+    });
 }

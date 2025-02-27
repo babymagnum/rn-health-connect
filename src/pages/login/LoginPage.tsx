@@ -23,6 +23,7 @@ import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ShowTrackingPermissionDialog from '../../component/ShowTrackingPermissionDialog';
 import Toast from 'react-native-toast-message';
+import { showToast } from '../../utils/utils';
 import useLogin from './useLogin';
 
 interface LoginProps
@@ -182,10 +183,9 @@ export default function LoginPage({ navigation }: LoginProps) {
                             if (supported) {
                                 await Linking.openURL(url);
                             } else {
-                                Toast.show({
+                                showToast({
+                                    title: `Unable to open the URL: ${url}`,
                                     type: 'error',
-                                    text1: `Unable to open the URL: ${url}`,
-                                    topOffset: Constants.statusBarHeight + 16,
                                 });
                             }
                         }}
@@ -208,19 +208,10 @@ export default function LoginPage({ navigation }: LoginProps) {
                     setTrackingPermissionsDialog={setTrackingPermissionsDialog}
                     isFromLogin={true}
                     grantedTriggered={async () => {
-                        await AsyncStorage.setItem(
-                            ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
-                            'true'
-                        );
-                        await AsyncStorage.setItem(ALLOW_STEP_IOS, 'true');
                         askForHealthConnectPermissionsIOS();
                     }}
                     deniedTriggered={async () => {
-                        await AsyncStorage.setItem(
-                            ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
-                            'true'
-                        );
-                        askForHealthConnectPermissionsIOS();
+                        // close the apps
                     }}
                 />
             </ScrollView>
