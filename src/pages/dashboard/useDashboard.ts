@@ -3,8 +3,6 @@ import * as TaskManager from 'expo-task-manager';
 
 import {
     ALLOW_STEP_IOS,
-    ALREADY_SHOW_TRACKING_PERMISSION,
-    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
     EMAIL_KEY,
     HCGATEWAY_IDENTIFIER,
     LAST_SYNC_KEY,
@@ -99,10 +97,6 @@ export default function useDashboard() {
 
         if (Platform.OS === 'ios') {
             (async () => {
-                await AsyncStorage.setItem(
-                    ALREADY_SHOW_TRACKING_PERMISSION,
-                    'false'
-                );
                 const status = await getTrackingPermissionsAsync();
 
                 if (status.status !== 'granted') {

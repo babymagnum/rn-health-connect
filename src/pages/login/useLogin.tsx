@@ -1,7 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
 import {
-    ALREADY_SHOW_TRACKING_PERMISSION,
     ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
     EMAIL_KEY,
     NAME_KEY,

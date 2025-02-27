@@ -197,8 +197,8 @@ export async function showToast({
     visibilityTime,
     autoHide,
 }: {
-    title: string;
     type: ToastType;
+    title?: string;
     message?: string;
     visibilityTime?: number;
     autoHide?: boolean;

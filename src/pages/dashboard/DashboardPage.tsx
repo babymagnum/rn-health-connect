@@ -66,6 +66,26 @@ export default function DashboardPage({ navigation }: DashboardProps) {
     }, []);
 
     const handleAllowTracking = async () => {
+        const lastStatus = await getTrackingPermissionsAsync();
+
+        if (lastStatus.status === 'granted') {
+            toggleAllowStepIos();
+            return;
+        }
+
+        if (lastStatus.status === 'denied') {
+            setDropdownVisible(false);
+            showToast({
+                title: 'App tracking permission denied',
+                message: 'Please enable tracking permission in settings',
+                type: 'error',
+            });
+            return;
+        }
+
+        // status === undetermined / user has not yet made a choice
+        // show permission dialog
+
         const status = await requestTrackingPermissionsAsync();
 
         if (status.status === 'granted') {
