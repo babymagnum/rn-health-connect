@@ -53,10 +53,14 @@ class HCGatewayWorkerService : Service() {
         // here we use startForeground to show the notification in the foreground
         // this is mandatory for android level >= 26
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else {
-            startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            } else {
+                startForeground(HCGatewayWorker.SERVICE_NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            // do something
         }
     }
 

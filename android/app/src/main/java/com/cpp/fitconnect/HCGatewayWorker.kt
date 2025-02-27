@@ -23,7 +23,11 @@ class HCGatewayWorker(
     }
 
     override fun doWork(): Result {
-        setForegroundAsync(createForegroundInfo())
+        try {
+            setForegroundAsync(foregroundInfo)
+        } catch (_: Exception) {
+            // do something
+        }
 
         val service = Intent(context, HCGatewayWorkerService::class.java)
 
@@ -33,6 +37,10 @@ class HCGatewayWorker(
         context.startForegroundService(service)        
 
         return Result.success()
+    }
+
+    override fun getForegroundInfo(): ForegroundInfo {
+        return createForegroundInfo()
     }
 
     private fun createNotificationChannel() {
