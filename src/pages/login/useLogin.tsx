@@ -26,7 +26,6 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AxiosError } from 'axios';
 import { CheckOtpResponse } from './types/CheckOtpResponse';
-import Constants from 'expo-constants';
 import { GetOtpResponse } from './types/GetOtpResponse';
 import HCGateway from '../../utils/HCGateway';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
