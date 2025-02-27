@@ -9,7 +9,11 @@ import {
     View,
 } from 'react-native';
 import React, { useCallback, useState } from 'react';
-import { delay, formatDate, scaleFontSize } from '../../utils/utils';
+import { delay, formatDate, scaleFontSize, showToast } from '../../utils/utils';
+import {
+    getTrackingPermissionsAsync,
+    requestTrackingPermissionsAsync,
+} from 'expo-tracking-transparency';
 
 import Checkbox from 'expo-checkbox';
 import { CommonActions } from '@react-navigation/native';
@@ -20,7 +24,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ShowTrackingPermissionDialog from '../../component/ShowTrackingPermissionDialog';
-import { getTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import Toast from 'react-native-toast-message';
 import { sync } from '../../utils/services/hc-services';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useAuth } from '../AuthContext';
@@ -40,8 +44,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
         eventQuery: event,
         toggleAllowStepIos,
         allowStepIos,
-        trackingPermissionsDialog,
-        setTrackingPermissionsDialog,
     } = useDashboard();
     const screen = Dimensions.get('screen');
 
@@ -63,19 +65,40 @@ export default function DashboardPage({ navigation }: DashboardProps) {
         setRefreshing(false);
     }, []);
 
-    const showTrackingPermissionDialog = async () => {
-        const status = await getTrackingPermissionsAsync();
+    const handleAllowTracking = async () => {
+        const lastStatus = await getTrackingPermissionsAsync();
 
-        if (status.status === 'granted') {
+        if (lastStatus.status === 'granted') {
             toggleAllowStepIos();
             return;
         }
 
-        setDropdownVisible(false);
+        if (lastStatus.status === 'denied') {
+            setDropdownVisible(false);
+            showToast({
+                title: 'App tracking permission denied',
+                message: 'Please enable tracking permission in settings',
+                type: 'error',
+            });
+            return;
+        }
 
-        await delay(100);
+        // status === undetermined / user has not yet made a choice
+        // show permission dialog
 
-        setTrackingPermissionsDialog(true);
+        const status = await requestTrackingPermissionsAsync();
+
+        if (status.status === 'granted') {
+            toggleAllowStepIos();
+        } else {
+            setDropdownVisible(false);
+
+            showToast({
+                title: 'App tracking permission denied',
+                type: 'error',
+                message: 'Please enable tracking permission in settings',
+            });
+        }
     };
 
     return (
@@ -211,9 +234,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                     {Platform.OS === 'ios' && (
                                         <>
                                             <TouchableOpacity
-                                                onPress={
-                                                    showTrackingPermissionDialog
-                                                }
+                                                onPress={handleAllowTracking}
                                             >
                                                 <View
                                                     style={{
@@ -248,7 +269,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                                             'true'
                                                         }
                                                         onValueChange={(_) =>
-                                                            showTrackingPermissionDialog()
+                                                            handleAllowTracking()
                                                         }
                                                         color={'#000'}
                                                     />
@@ -507,13 +528,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     </View>
                 </View>
             </SafeAreaView>
-
-            <ShowTrackingPermissionDialog
-                trackingPermissionsDialog={trackingPermissionsDialog}
-                setTrackingPermissionsDialog={setTrackingPermissionsDialog}
-                grantedTriggered={() => toggleAllowStepIos()}
-                deniedTriggered={() => {}}
-            />
         </View>
     );
 }

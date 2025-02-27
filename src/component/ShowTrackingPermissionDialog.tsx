@@ -1,11 +1,4 @@
-import { Linking, Platform } from 'react-native';
-import {
-    getTrackingPermissionsAsync,
-    requestTrackingPermissionsAsync,
-} from 'expo-tracking-transparency';
-
-import Constants from 'expo-constants';
-import Toast from 'react-native-toast-message';
+import { Platform } from 'react-native';
 import TrackingPermissionsDialog from '../pages/dashboard/component/TrackingPermissionsDialog';
 
 type ShowTrackingPermissionDialogProps = {
@@ -31,76 +24,79 @@ export default function ShowTrackingPermissionDialog({
                     onAllow={async () => {
                         setTrackingPermissionsDialog(false);
 
-                        const trackingPermissionStatus =
-                            await requestTrackingPermissionsAsync();
+                        grantedTriggered();
 
-                        if (isFromLogin) {
-                            Toast.show({
-                                type:
-                                    trackingPermissionStatus.status ===
-                                    'granted'
-                                        ? 'success'
-                                        : 'error',
-                                text1:
-                                    trackingPermissionStatus.status ===
-                                    'granted'
-                                        ? 'App tracking permission granted'
-                                        : 'App tracking permission denied',
-                            });
-                            return;
-                        }
+                        // const trackingPermissionStatus =
+                        //     await requestTrackingPermissionsAsync();
 
-                        if (trackingPermissionStatus.status !== 'granted') {
-                            try {
-                                await Linking.openURL('app-settings:');
+                        // if (isFromLogin) {
+                        //     Toast.show({
+                        //         type:
+                        //             trackingPermissionStatus.status ===
+                        //             'granted'
+                        //                 ? 'success'
+                        //                 : 'error',
+                        //         text1:
+                        //             trackingPermissionStatus.status ===
+                        //             'granted'
+                        //                 ? 'App tracking permission granted'
+                        //                 : 'App tracking permission denied',
+                        //     });
+                        //     return;
+                        // }
 
-                                const _trackingPermissionStatus =
-                                    await getTrackingPermissionsAsync();
+                        // if (trackingPermissionStatus.status !== 'granted') {
+                        //     try {
+                        //         await Linking.openURL('app-settings:');
 
-                                if (
-                                    _trackingPermissionStatus.status ===
-                                    'granted'
-                                ) {
-                                    grantedTriggered();
+                        //         const _trackingPermissionStatus =
+                        //             await getTrackingPermissionsAsync();
 
-                                    Toast.show({
-                                        type: 'success',
-                                        text1: 'App tracking permission granted',
-                                        topOffset:
-                                            Constants.statusBarHeight + 16,
-                                    });
-                                } else {
-                                    deniedTriggered();
+                        //         if (
+                        //             _trackingPermissionStatus.status ===
+                        //             'granted'
+                        //         ) {
+                        //             grantedTriggered();
 
-                                    Toast.show({
-                                        type: 'error',
-                                        text1: 'App tracking permission denied',
-                                        topOffset:
-                                            Constants.statusBarHeight + 16,
-                                    });
-                                }
-                            } catch (error) {
-                                deniedTriggered();
+                        //             Toast.show({
+                        //                 type: 'success',
+                        //                 text1: 'App tracking permission granted',
+                        //                 topOffset:
+                        //                     Constants.statusBarHeight + 16,
+                        //             });
+                        //         } else {
+                        //             deniedTriggered();
 
-                                Toast.show({
-                                    type: 'error',
-                                    text1: 'Unable to open settings',
-                                    topOffset: Constants.statusBarHeight + 16,
-                                });
-                            }
-                        } else {
-                            grantedTriggered();
+                        //             Toast.show({
+                        //                 type: 'error',
+                        //                 text1: 'App tracking permission denied',
+                        //                 topOffset:
+                        //                     Constants.statusBarHeight + 16,
+                        //             });
+                        //         }
+                        //     } catch (error) {
+                        //         deniedTriggered();
 
-                            Toast.show({
-                                type: 'success',
-                                text1: 'App tracking permission granted',
-                                topOffset: Constants.statusBarHeight + 16,
-                            });
-                        }
+                        //         Toast.show({
+                        //             type: 'error',
+                        //             text1: 'Unable to open settings',
+                        //             topOffset: Constants.statusBarHeight + 16,
+                        //         });
+                        //     }
+                        // } else {
+                        //     grantedTriggered();
+
+                        //     Toast.show({
+                        //         type: 'success',
+                        //         text1: 'App tracking permission granted',
+                        //         topOffset: Constants.statusBarHeight + 16,
+                        //     });
+                        // }
                     }}
                     onClose={() => {
-                        deniedTriggered();
                         setTrackingPermissionsDialog(false);
+
+                        deniedTriggered();
                     }}
                 />
             )}

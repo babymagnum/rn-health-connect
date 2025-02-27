@@ -5,6 +5,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { debounceTextChange, showToast } from '../../utils/utils';
 
 import Constants from 'expo-constants';
 import { DEFAULT_BASE_URL } from '../../utils/constant';
@@ -14,7 +15,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React from 'react';
 import { RootStackParamList } from '../../../type';
 import Toast from 'react-native-toast-message';
-import { debounceTextChange } from '../../utils/utils';
 import { useAuth } from '../AuthContext';
 import useSetting from './useSetting';
 
@@ -70,11 +70,9 @@ export default function SettingPage({ navigation }: LoginProps) {
                                 ref: debounceTimeout,
                                 debounceTime: 1000,
                                 callback: () => {
-                                    Toast.show({
+                                    showToast({
+                                        title: 'Base URL saved!',
                                         type: 'success',
-                                        text1: 'Base URL saved!',
-                                        topOffset:
-                                            Constants.statusBarHeight + 16,
                                     });
 
                                     if (text.trim() === '') {
@@ -109,10 +107,10 @@ export default function SettingPage({ navigation }: LoginProps) {
                         setTaskDelay={async (value: string) => {
                             setTaskDelay(value);
                             setDropdownVisible(false);
-                            Toast.show({
+
+                            showToast({
+                                title: 'Push Data Periodic changed!',
                                 type: 'success',
-                                text1: 'Push Data Periodic changed!',
-                                topOffset: Constants.statusBarHeight + 16,
                             });
 
                             if (isLogin) {
