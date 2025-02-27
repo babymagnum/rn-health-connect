@@ -3,11 +3,11 @@ package com.cpp.fitconnect
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.facebook.react.HeadlessJsTaskService
-
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
+import com.facebook.react.HeadlessJsTaskService
 import java.util.concurrent.TimeUnit
 
 class BootReceiver : BroadcastReceiver() {
@@ -20,7 +20,10 @@ class BootReceiver : BroadcastReceiver() {
             val sharedPreferences = context.getSharedPreferences(HCGatewayModule.PREF_NAME, Context.MODE_PRIVATE)
             val interval = sharedPreferences.getInt(HCGatewayModule.INTERVAL_KEY, DEFAULT_INTERVAL)
 
-            val workRequest = PeriodicWorkRequest.Builder(HCGatewayWorker::class.java, interval.toLong(), TimeUnit.MINUTES).build()
+            val workRequest = PeriodicWorkRequest.Builder(HCGatewayWorker::class.java, interval.toLong(), TimeUnit.MINUTES)
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setInitialDelay(8, TimeUnit.MINUTES)
+                .build()
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(HCGatewayModule.WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, workRequest)
             
