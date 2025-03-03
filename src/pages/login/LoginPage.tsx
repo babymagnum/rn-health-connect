@@ -11,11 +11,13 @@ import {
 } from 'react-native';
 import React, { useEffect } from 'react';
 
+import { ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN } from '../../utils/constant';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ShowTrackingPermissionDialog from '../../component/ShowTrackingPermissionDialog';
+import TrackingPermissionsDialog from '../dashboard/component/TrackingPermissionsDialog';
 import { showToast } from '../../utils/utils';
 import useLogin from './useLogin';
 
@@ -200,17 +202,21 @@ export default function LoginPage({ navigation }: LoginProps) {
                     </TouchableOpacity>
                 </View>
 
-                <ShowTrackingPermissionDialog
-                    trackingPermissionsDialog={trackingPermissionsDialog}
-                    setTrackingPermissionsDialog={setTrackingPermissionsDialog}
-                    isFromLogin={true}
-                    grantedTriggered={async () => {
-                        askForHealthConnectPermissionsIOS();
-                    }}
-                    deniedTriggered={() => {
-                        throw new Error('Close the apps!');
-                    }}
-                />
+                {Platform.OS === 'ios' && (
+                    <TrackingPermissionsDialog
+                        visible={trackingPermissionsDialog}
+                        onAllow={async () => {
+                            setTrackingPermissionsDialog(false);
+
+                            await AsyncStorage.setItem(
+                                ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
+                                'true'
+                            );
+
+                            askForHealthConnectPermissionsIOS();
+                        }}
+                    />
+                )}
             </ScrollView>
         </SafeAreaView>
     );

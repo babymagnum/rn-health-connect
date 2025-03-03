@@ -2,13 +2,11 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type TrackingPermissionsDialogProps = {
     visible: boolean;
-    onClose: () => void;
     onAllow: () => void;
 };
 
 export default function TrackingPermissionsDialog({
     visible,
-    onClose,
     onAllow,
 }: TrackingPermissionsDialogProps) {
     const contents: string[] = [
@@ -18,12 +16,7 @@ export default function TrackingPermissionsDialog({
     ];
 
     return (
-        <Modal
-            transparent
-            animationType='fade'
-            visible={visible}
-            onRequestClose={onClose} // Handles back button press on Android
-        >
+        <Modal transparent animationType='fade' visible={visible}>
             <View
                 style={{
                     flex: 1,
@@ -117,25 +110,6 @@ export default function TrackingPermissionsDialog({
                             width: '100%',
                         }}
                     >
-                        <TouchableOpacity style={{ flex: 1 }} onPress={onClose}>
-                            <Text
-                                style={{
-                                    fontFamily: 'Nunito600',
-                                    fontSize: 16,
-                                    textAlign: 'center',
-                                    paddingVertical: 8,
-                                }}
-                            >
-                                Close
-                            </Text>
-                        </TouchableOpacity>
-                        <View
-                            style={{
-                                height: '100%',
-                                width: 1,
-                                backgroundColor: '#E6E6E6',
-                            }}
-                        />
                         <TouchableOpacity style={{ flex: 1 }} onPress={onAllow}>
                             <Text
                                 style={{
