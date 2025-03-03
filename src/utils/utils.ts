@@ -187,7 +187,7 @@ export async function getUniqueDeviceId(): Promise<string> {
         return await getUniqueId();
     }
 
-    return await HCGateway.getWidevineID();
+    return (await HCGateway.getWidevineID()) ?? '';
 }
 
 export async function showToast({
