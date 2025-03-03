@@ -291,10 +291,6 @@ export default function useLogin(
                 )) ?? 'false';
 
             if (alreadyShownTrackingDialog === 'false') {
-                await AsyncStorage.setItem(
-                    ALREADY_SHOW_TRACKING_PERMISSION_IN_LOGIN,
-                    'true'
-                );
                 setTrackingPermissionsDialog(true);
             }
         })();

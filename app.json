@@ -60,7 +60,7 @@
     "ios": {
       "bundleIdentifier": "com.cpp.fitconnect.ios",
       "googleServicesFile": "./firebase/GoogleService-Info.plist",
-      "buildNumber": "10"
+      "buildNumber": "11"
     },
     "extra": {
       "eas": {
