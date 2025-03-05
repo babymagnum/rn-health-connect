@@ -1,20 +1,23 @@
 import {
     FlatList,
+    Platform,
     Text,
     TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
 import { debounceTextChange, showToast } from '../../utils/utils';
+import {
+    registerBackgroundFetchAsync,
+    unregisterBackgroundFetchAsync,
+} from '../dashboard/ios-background-fetch-utils';
 
-import Constants from 'expo-constants';
 import { DEFAULT_BASE_URL } from '../../utils/constant';
 import DropdownMenu from '../../component/DropdownMenu';
 import HCGateway from '../../utils/HCGateway';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React from 'react';
 import { RootStackParamList } from '../../../type';
-import Toast from 'react-native-toast-message';
 import { useAuth } from '../AuthContext';
 import useSetting from './useSetting';
 
@@ -113,12 +116,20 @@ export default function SettingPage({ navigation }: LoginProps) {
                                 type: 'success',
                             });
 
-                            if (isLogin) {
+                            if (!isLogin) return;
+
+                            if (Platform.OS === 'android') {
                                 HCGateway.cancelPeriodicBackgroundWorker();
 
                                 HCGateway.startPeriodicBackgroundWorker(
                                     Number(value)
                                 );
+                            }
+
+                            if (Platform.OS === 'ios') {
+                                unregisterBackgroundFetchAsync();
+
+                                registerBackgroundFetchAsync();
                             }
                         }}
                     />
