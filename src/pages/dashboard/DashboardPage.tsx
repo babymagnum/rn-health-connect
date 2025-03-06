@@ -23,8 +23,6 @@ import EventLoading from './component/EventLoading';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ShowTrackingPermissionDialog from '../../component/ShowTrackingPermissionDialog';
-import Toast from 'react-native-toast-message';
 import { sync } from '../../utils/services/hc-services';
 import { syncIos } from '../../utils/services/ios-hc-services';
 import { useAuth } from '../AuthContext';

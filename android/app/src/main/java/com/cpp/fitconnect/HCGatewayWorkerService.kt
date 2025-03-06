@@ -77,8 +77,7 @@ class HCGatewayWorkerService : Service() {
         }
 
         val serviceIntent = Intent(applicationContext, HCGatewayEventService::class.java)
-        applicationContext.startService(serviceIntent)
-        HeadlessJsTaskService.acquireWakeLockNow(applicationContext)
+        applicationContext.startForegroundService(serviceIntent)
 
         return START_STICKY
     }
