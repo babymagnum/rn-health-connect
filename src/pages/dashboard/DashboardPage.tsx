@@ -104,7 +104,6 @@ export default function DashboardPage({ navigation }: DashboardProps) {
             style={{
                 backgroundColor: '#fff',
                 flex: 1,
-                position: 'relative',
             }}
         >
             {/* top background */}
@@ -114,7 +113,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 style={{
                     width: screen.width,
                     height: screen.height * 0.19,
-                    position: 'relative',
+                    position: 'absolute',
                     resizeMode: 'stretch',
                     zIndex: 0,
                 }}
@@ -126,7 +125,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     position: 'absolute',
                     width: '100%',
                     height: '100%',
-                    zIndex: 10,
+                    zIndex: 1,
                 }}
             >
                 <View
@@ -333,9 +332,11 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             />
                         }
                     >
-                        {event.isLoading && <EventLoading />}
+                        {(event.isLoading || event.isRefetching) && (
+                            <EventLoading />
+                        )}
 
-                        {event.isError && (
+                        {(event.isError || event.isRefetchError) && (
                             <CustomError
                                 onRetry={() => event.refetch()}
                                 style={{ marginTop: 12 }}
@@ -343,92 +344,98 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                         )}
 
                         {/* any event */}
-                        {event.data?.event && (
-                            <>
-                                <Image
-                                    source={require('../../../assets/icons/event.png')}
-                                    resizeMode='contain'
-                                    style={{
-                                        width: screen.width * 0.75,
-                                        height: screen.height * 0.35,
-                                    }}
-                                />
-
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito700',
-                                        fontSize: scaleFontSize(34),
-                                        color: '#263238',
-                                        marginTop: 12,
-                                    }}
-                                >
-                                    {event.data?.event?.eventname ?? '-'}
-                                </Text>
-
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito400',
-                                        fontSize: scaleFontSize(22),
-                                        color: '#263238',
-                                    }}
-                                >
-                                    {formatDate(
-                                        event.data?.event?.startdate ?? ''
-                                    )}{' '}
-                                    -{' '}
-                                    {formatDate(
-                                        event.data?.event?.enddate ?? ''
-                                    )}
-                                </Text>
-
-                                <Image
-                                    source={require('../../../assets/icons/material-symbols_crown.png')}
-                                    style={{
-                                        width: screen.width * 0.16,
-                                        height: screen.width * 0.13,
-                                        marginTop: 20,
-                                    }}
-                                />
-
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito700',
-                                        fontSize: scaleFontSize(96),
-                                        color: '#263238',
-                                    }}
-                                >
-                                    {`${event.data?.info?.rank ?? 0}`}/
-                                    {`${event.data?.info?.totalmember ?? 0}`}
-                                </Text>
-                                <Text
-                                    style={{
-                                        fontFamily: 'Nunito300',
-                                        fontSize: scaleFontSize(22),
-                                        color: '#263238',
-                                        marginTop: -8,
-                                    }}
-                                >
-                                    Participants
-                                </Text>
-
-                                {(event.data?.quotes ?? '') !== '' && (
-                                    <Text
-                                        numberOfLines={3}
-                                        ellipsizeMode='tail'
+                        {event.data?.event &&
+                            !event.isRefetchError &&
+                            !event.isError &&
+                            !event.isLoading &&
+                            !event.isRefetching && (
+                                <>
+                                    <Image
+                                        source={require('../../../assets/icons/event.png')}
+                                        resizeMode='contain'
                                         style={{
-                                            fontFamily: 'Nunito400Italic',
-                                            fontSize: scaleFontSize(30),
+                                            width: screen.width * 0.75,
+                                            height: screen.height * 0.35,
+                                        }}
+                                    />
+
+                                    <Text
+                                        style={{
+                                            fontFamily: 'Nunito700',
+                                            fontSize: scaleFontSize(34),
                                             color: '#263238',
-                                            marginTop: 16,
-                                            paddingHorizontal: 16,
-                                            textAlign: 'center',
+                                            marginTop: 12,
                                         }}
                                     >
-                                        {event.data?.quotes ?? ''}
+                                        {event.data?.event?.eventname ?? '-'}
                                     </Text>
-                                )}
-                            </>
-                        )}
+
+                                    <Text
+                                        style={{
+                                            fontFamily: 'Nunito400',
+                                            fontSize: scaleFontSize(22),
+                                            color: '#263238',
+                                        }}
+                                    >
+                                        {formatDate(
+                                            event.data?.event?.startdate ?? ''
+                                        )}{' '}
+                                        -{' '}
+                                        {formatDate(
+                                            event.data?.event?.enddate ?? ''
+                                        )}
+                                    </Text>
+
+                                    <Image
+                                        source={require('../../../assets/icons/material-symbols_crown.png')}
+                                        style={{
+                                            width: screen.width * 0.16,
+                                            height: screen.width * 0.13,
+                                            marginTop: 20,
+                                        }}
+                                    />
+
+                                    <Text
+                                        style={{
+                                            fontFamily: 'Nunito700',
+                                            fontSize: scaleFontSize(96),
+                                            color: '#263238',
+                                        }}
+                                    >
+                                        {`${event.data?.info?.rank ?? 0}`}/
+                                        {`${
+                                            event.data?.info?.totalmember ?? 0
+                                        }`}
+                                    </Text>
+                                    <Text
+                                        style={{
+                                            fontFamily: 'Nunito300',
+                                            fontSize: scaleFontSize(22),
+                                            color: '#263238',
+                                            marginTop: -8,
+                                        }}
+                                    >
+                                        Participants
+                                    </Text>
+
+                                    {(event.data?.quotes ?? '') !== '' && (
+                                        <Text
+                                            numberOfLines={3}
+                                            ellipsizeMode='tail'
+                                            style={{
+                                                fontFamily: 'Nunito400Italic',
+                                                fontSize: scaleFontSize(30),
+                                                color: '#263238',
+                                                marginTop: 16,
+                                                paddingHorizontal: 16,
+                                                textAlign: 'center',
+                                            }}
+                                        >
+                                            {event.data?.quotes ?? ''}
+                                        </Text>
+                                    )}
+                                </>
+                            )}
 
                         {/* no event */}
                         {!event.isLoading &&
@@ -526,6 +533,38 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     </View>
                 </View>
             </SafeAreaView>
+
+            <TouchableOpacity
+                style={{
+                    position: 'absolute',
+                    bottom: 74,
+                    right: 16,
+                    width: 50,
+                    height: 50,
+                    zIndex: 2,
+                    backgroundColor: '#1C64F2',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 1000,
+                    shadowColor: '#000',
+                    shadowOffset: {
+                        width: 4,
+                        height: 2,
+                    },
+                    shadowOpacity: 1,
+                    shadowRadius: 10,
+                }}
+                onPress={() => navigation.navigate('PrimaChat')}
+            >
+                <Image
+                    source={require('../../../assets/icons/ic_chatbot.png')}
+                    style={{
+                        width: 26,
+                        height: 26,
+                        tintColor: '#fff',
+                    }}
+                />
+            </TouchableOpacity>
         </View>
     );
 }
