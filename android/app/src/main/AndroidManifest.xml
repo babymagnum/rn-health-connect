@@ -55,10 +55,7 @@
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
       </intent-filter>
-
-      <meta-data
-          android:name="android.permission.RECEIVE_BOOT_COMPLETED"
-          android:value="true" />
+      <meta-data android:name="android.permission.RECEIVE_BOOT_COMPLETED" android:value="true"/>
     </receiver>
     <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter>

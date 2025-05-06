@@ -16,9 +16,11 @@
 
 ## Build Android .apk or .aab
 
-1. pastikan di file AndroidManifest.xml tidak ada permission `com.google.android.gms.permission.AD_ID` permission ini akan tampil di AndroidManifest.xml ketika kita melakukan `npx expo prebuild --platform android` karena kita menggunakan `expo-tracking-transparency` sedangkan package ini hanya digunakan untuk ios saja
-1. cd android/ && ./gradlew assembleRelease
-1. cd android/ && ./gradlew bundleRelease
+1. naikan versi android di app/build.gradle dan app.json (version code)
+2. lakukan command `npx expo prebuild --platform android`
+3. pastikan di file AndroidManifest.xml tidak ada permission `com.google.android.gms.permission.AD_ID` permission ini akan tampil di AndroidManifest.xml ketika kita melakukan `npx expo prebuild --platform android` karena kita menggunakan `expo-tracking-transparency` sedangkan package ini hanya digunakan untuk ios saja
+4. cd android/ && ./gradlew assembleRelease
+5. cd android/ && ./gradlew bundleRelease
 
 ## Build iOS & deploy to appstore connect
 

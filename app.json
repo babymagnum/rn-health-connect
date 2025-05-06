@@ -55,7 +55,7 @@
         "android.permission.health.READ_STEPS",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 11
+      "versionCode": 12
     },
     "ios": {
       "bundleIdentifier": "com.cpp.fitconnect.ios",
