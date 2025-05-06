@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import TrackingPermissionsDialog from '../dashboard/component/TrackingPermissionsDialog';
 import { showToast } from '../../utils/utils';
 import useLogin from './useLogin';
+import analytics from '@react-native-firebase/analytics';
 
 interface LoginProps
     extends NativeStackScreenProps<RootStackParamList, 'Login'> {}
@@ -133,7 +134,11 @@ export default function LoginPage({ navigation }: LoginProps) {
                 )}
 
                 <TouchableOpacity
-                    onPress={() => {
+                    onPress={async () => {
+                        await analytics().logEvent('login_fitconnect_event', {
+                            date: new Date().toISOString(),
+                        });
+
                         handleLogin();
                     }}
                 >

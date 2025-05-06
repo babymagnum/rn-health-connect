@@ -6,6 +6,7 @@ import {
     getLastSync,
     pushRecordsToServer,
     recordTypes,
+    sendSyncDataAnalytics,
     setLastSync,
     showNotificationSyncProgress,
 } from './hc-services';
@@ -251,6 +252,11 @@ async function wrapperPushRecordsToServerIos(
 
     // only if the push data success, set the [LAST_SYNC_KEY] for every type
     if ((result?.insertedrecords ?? 0) > 0) {
+        await sendSyncDataAnalytics(
+            recordTypes[i],
+            result?.insertedrecords ?? 0
+        );
+
         await setLastSync(recordTypes[i]);
     }
 

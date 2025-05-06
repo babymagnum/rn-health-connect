@@ -27,7 +27,7 @@ class MainActivity : ReactActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.AppTheme)
-        super.onCreate(null)
+        super.onCreate(savedInstanceState)
         handleIntent(intent)
         // In order to handle permission contract results, we need to set the permission delegate.
         HealthConnectPermissionDelegate.setPermissionDelegate(this)

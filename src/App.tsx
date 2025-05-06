@@ -12,8 +12,9 @@ import { RootStackParamList } from '../type';
 import Route from './pages/Routes';
 import Toast from 'react-native-toast-message';
 import { firebase } from '@react-native-firebase/crashlytics';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFonts } from 'expo-font';
+import analytics from '@react-native-firebase/analytics';
 
 LogBox.ignoreLogs(['Require cycle:']);
 
@@ -43,6 +44,8 @@ interface AppProps {
 }
 
 export default function App({ notification_clicked }: AppProps) {
+    const routeNameRef = useRef<string>();
+
     const [loaded, error] = useFonts({
         Nunito900: require('../assets/fonts/Nunito-Black.ttf'),
         Nunito800: require('../assets/fonts/Nunito-ExtraBold.ttf'),
@@ -98,7 +101,28 @@ export default function App({ notification_clicked }: AppProps) {
     }
 
     return (
-        <NavigationContainer ref={navigationRef}>
+        <NavigationContainer
+            ref={navigationRef}
+            onReady={() => {
+                if (navigationRef.current) {
+                    routeNameRef.current =
+                        navigationRef.current.getCurrentRoute()?.name;
+                }
+            }}
+            onStateChange={async () => {
+                const previousRouteName = routeNameRef.current;
+                const currentRouteName =
+                    navigationRef.current?.getCurrentRoute()?.name;
+
+                if (previousRouteName !== currentRouteName) {
+                    await analytics().logScreenView({
+                        screen_name: currentRouteName,
+                        screen_class: currentRouteName,
+                    });
+                }
+                routeNameRef.current = currentRouteName;
+            }}
+        >
             <QueryClientProvider client={queryClient}>
                 <AuthProvider>
                     <Route />

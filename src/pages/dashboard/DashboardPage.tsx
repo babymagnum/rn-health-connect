@@ -336,12 +336,13 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                             <EventLoading />
                         )}
 
-                        {(event.isError || event.isRefetchError) && (
-                            <CustomError
-                                onRetry={() => event.refetch()}
-                                style={{ marginTop: 12 }}
-                            />
-                        )}
+                        {(event.isError || event.isRefetchError) &&
+                            !event.isRefetching && (
+                                <CustomError
+                                    onRetry={() => event.refetch()}
+                                    style={{ marginTop: 12 }}
+                                />
+                            )}
 
                         {/* any event */}
                         {event.data?.event &&
@@ -534,7 +535,8 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 </View>
             </SafeAreaView>
 
-            <TouchableOpacity
+            {/* This feature is not ready yet, we will uncomment it when it's ready */}
+            {/* <TouchableOpacity
                 style={{
                     position: 'absolute',
                     bottom: 74,
@@ -564,7 +566,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                         tintColor: '#fff',
                     }}
                 />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
         </View>
     );
 }
