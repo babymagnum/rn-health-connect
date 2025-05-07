@@ -16,20 +16,23 @@
 
 ## Build Android .apk or .aab
 
-1. pastikan di file AndroidManifest.xml tidak ada permission `com.google.android.gms.permission.AD_ID` permission ini akan tampil di AndroidManifest.xml ketika kita melakukan `npx expo prebuild --platform android` karena kita menggunakan `expo-tracking-transparency` sedangkan package ini hanya digunakan untuk ios saja
-1. cd android/ && ./gradlew assembleRelease
-1. cd android/ && ./gradlew bundleRelease
+1. naikan versi android di app/build.gradle dan app.json (version code)
+2. lakukan command `npx expo prebuild --platform android`
+3. pastikan di file AndroidManifest.xml tidak ada permission `com.google.android.gms.permission.AD_ID` permission ini akan tampil di AndroidManifest.xml ketika kita melakukan `npx expo prebuild --platform android` karena kita menggunakan `expo-tracking-transparency` sedangkan package ini hanya digunakan untuk ios saja
+4. cd android/ && ./gradlew assembleRelease
+5. cd android/ && ./gradlew bundleRelease
 
 ## Build iOS & deploy to appstore connect
 
 1. follow along this guide <https://docs.expo.dev/build/setup/>
 2. everytime you want to build dont forget to run "eas build:configure --platform ios" to update eas configuration to match with app.json
-3. after success build via eas, its time to submit the build to appstore connect
-4. you can use this command to submit the build "eas submit -p ios"
-5. if you are asking about .p12 file, first you need to download ios_distribution.cer from apple developer portal, then double click on it to install to keychain access
-6. after that open keychain access, open tab login on left menu, open tab certificates, then searching for "iPhone Distribution: Firstname Lastname (XXXXXXXXXX)"
-7. then right click on the certificate, select Export, then select Personal Information Exchange (.p12) file, then save it to your desktop
-8. if you are asking for mobile provisioning file, select expo to handle it, it will use current mobile provision in the project
+3. run this command to build to eas `eas build --platform ios`
+4. after success build via eas, its time to submit the build to appstore connect
+5. you can use this command to submit the build `eas submit -p ios`
+6. if you are asking about .p12 file, first you need to download ios_distribution.cer from apple developer portal, then double click on it to install to keychain access
+7. after that open keychain access, open tab login on left menu, open tab certificates, then searching for "iPhone Distribution: Firstname Lastname (XXXXXXXXXX)"
+8. then right click on the certificate, select Export, then select Personal Information Exchange (.p12) file, then save it to your desktop
+9. if you are asking for mobile provisioning file, select expo to handle it, it will use current mobile provision in the project
 
 ## Local App Compilation
 

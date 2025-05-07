@@ -10,6 +10,8 @@ import {
     HEART_RATE_LAST_SYNC_KEY,
     HEIGHT_LAST_SYNC_KEY,
     LAST_SYNC_KEY,
+    NAME_KEY,
+    NIK_KEY,
     SPEED_LAST_SYNC_KEY,
     STEPS_CADENCE_LAST_SYNC_KEY,
     STEPS_LAST_SYNC_KEY,
@@ -35,11 +37,10 @@ import {
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AxiosError } from 'axios';
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
-import Toast from 'react-native-toast-message';
+import analytics from '@react-native-firebase/analytics';
 import { getAxiosInstance } from '../networking/axios-logger';
 import { getVersion } from 'react-native-device-info';
 
@@ -49,7 +50,7 @@ export async function pushRecordsToServer(
     records: TDataRecords[]
 ): Promise<TSendDataResponse | undefined> {
     try {
-        const axios = await getAxiosInstance();
+        const axios = await getAxiosInstance(30000);
 
         const { reffkey, unsignedSecKey } = await getSecReffKey();
 
@@ -90,6 +91,31 @@ export async function pushRecordsToServer(
             trigger: null,
         });
     }
+}
+
+export async function sendSyncDataAnalytics(
+    recordType: string,
+    insertedRecords: number
+) {
+    const substracted = Platform.OS === 'android' ? 1 : 0;
+
+    let date = new Date(
+        new Date().setUTCHours(new Date().getUTCHours() - substracted)
+    ).toISOString();
+
+    const event =
+        Platform.OS === 'android' ? 'sync_data_event' : `sync_data_ios_event`;
+
+    await analytics().logEvent(event, {
+        recordType: recordType,
+        date: date,
+        insertedRecords: insertedRecords,
+        user: {
+            name: await AsyncStorage.getItem(NAME_KEY),
+            email: await AsyncStorage.getItem(EMAIL_KEY),
+            nik: await AsyncStorage.getItem(NIK_KEY),
+        },
+    });
 }
 
 export async function showNotificationSyncProgress(
@@ -397,6 +423,11 @@ export async function sync() {
 
             // only if the push data success (any inserted items), set the [LAST_SYNC_KEY] for every type
             if ((result?.insertedrecords ?? 0) > 0) {
+                await sendSyncDataAnalytics(
+                    recordTypes[i],
+                    result?.insertedrecords ?? 0
+                );
+
                 await setLastSync(recordTypes[i]);
             }
         }

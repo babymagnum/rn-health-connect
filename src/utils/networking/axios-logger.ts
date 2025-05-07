@@ -100,14 +100,13 @@ export const onResponse = (response: AxiosResponse): AxiosResponse => {
 
 let axiosInstance: AxiosInstance | null = null;
 
-export const getAxiosInstance = async () => {
+export const getAxiosInstance = async (timeout: number = 10000) => {
     const token = await AsyncStorage.getItem(TOKEN_KEY);
     const baseUrl =
         (await AsyncStorage.getItem(BASE_URL_KEY)) ?? DEFAULT_BASE_URL;
 
     if (!axiosInstance) {
         axiosInstance = axios.create({
-            timeout: 10000,
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -117,6 +116,7 @@ export const getAxiosInstance = async () => {
         axiosInstance.interceptors.response.use(onResponse, onErrorResponse);
     }
 
+    axiosInstance.defaults.timeout = timeout;
     axiosInstance.defaults.baseURL = baseUrl;
 
     if (token) {

@@ -18,6 +18,7 @@ import { OtpInput } from 'react-native-otp-entry';
 import { RootStackParamList } from '../../../type';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import TrackingPermissionsDialog from '../dashboard/component/TrackingPermissionsDialog';
+import analytics from '@react-native-firebase/analytics';
 import { showToast } from '../../utils/utils';
 import useLogin from './useLogin';
 
@@ -133,7 +134,16 @@ export default function LoginPage({ navigation }: LoginProps) {
                 )}
 
                 <TouchableOpacity
-                    onPress={() => {
+                    onPress={async () => {
+                        const event =
+                            Platform.OS === 'android'
+                                ? 'login_fitconnect_event'
+                                : `login_fitconnect_ios_event`;
+
+                        await analytics().logEvent(event, {
+                            date: new Date().toISOString(),
+                        });
+
                         handleLogin();
                     }}
                 >
