@@ -51,7 +51,7 @@ export async function pushRecordsToServer(
     records: TDataRecords[]
 ): Promise<TSendDataResponse | undefined> {
     try {
-        const axios = await getAxiosInstance();
+        const axios = await getAxiosInstance(30000);
 
         const { reffkey, unsignedSecKey } = await getSecReffKey();
 

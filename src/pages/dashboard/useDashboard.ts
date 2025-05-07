@@ -19,10 +19,8 @@ import { getSecReffKey, getUniqueDeviceId, showToast } from '../../utils/utils';
 import { useEffect, useRef, useState } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
 import HCGateway from '../../utils/HCGateway';
 import { TEventResponse } from './types/TEventResponse';
-import Toast from 'react-native-toast-message';
 import { getAxiosInstance } from '../../utils/networking/axios-logger';
 import { getTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { getVersion } from 'react-native-device-info';
@@ -59,7 +57,7 @@ export default function useDashboard() {
         queryKey: ['event'],
         queryFn: async () => {
             const { reffkey, unsignedSecKey } = await getSecReffKey();
-            const axios = await getAxiosInstance();
+            const axios = await getAxiosInstance(30000);
 
             return (
                 await axios.post<TEventResponse>('/getcurrentevent', {
