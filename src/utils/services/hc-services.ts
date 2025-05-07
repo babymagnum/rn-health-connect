@@ -26,7 +26,6 @@ import {
 import {
     RecordingMethod,
     initialize,
-    insertRecords,
     readRecords,
 } from 'react-native-health-connect';
 import {
@@ -41,9 +40,9 @@ import { AxiosError } from 'axios';
 import { Platform } from 'react-native';
 import { TDataRecords } from '../../pages/dashboard/types/TDataRecords';
 import { TSendDataResponse } from '../../pages/dashboard/types/TSendDataResponse';
+import analytics from '@react-native-firebase/analytics';
 import { getAxiosInstance } from '../networking/axios-logger';
 import { getVersion } from 'react-native-device-info';
-import analytics from '@react-native-firebase/analytics';
 
 export const recordTypes = ['Distance', 'Speed', 'Steps'] as const;
 
@@ -104,7 +103,10 @@ export async function sendSyncDataAnalytics(
         new Date().setUTCHours(new Date().getUTCHours() - substracted)
     ).toISOString();
 
-    await analytics().logEvent('sync_data_event', {
+    const event =
+        Platform.OS === 'android' ? 'sync_data_event' : `sync_data_ios_event`;
+
+    await analytics().logEvent(event, {
         recordType: recordType,
         date: date,
         insertedRecords: insertedRecords,
