@@ -25,7 +25,7 @@
 ## Build iOS & deploy to appstore connect
 
 1. follow along this guide <https://docs.expo.dev/build/setup/>
-2. everytime you want to build dont forget to run "eas build:configure --platform ios" to update eas configuration to match with app.json
+2. everytime you want to build dont forget to run `eas build:configure --platform ios` to update eas configuration to match with app.json
 3. run this command to build to eas `eas build --platform ios`
 4. after success build via eas, its time to submit the build to appstore connect
 5. you can use this command to submit the build `eas submit -p ios`
