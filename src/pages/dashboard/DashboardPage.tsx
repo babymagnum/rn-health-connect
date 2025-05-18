@@ -535,6 +535,48 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 </View>
             </SafeAreaView>
 
+            <TouchableOpacity
+                style={{
+                    position: 'absolute',
+                    top: screen.height * 0.1125,
+                    right: 20,
+                    zIndex: 2,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+                onPress={() => {
+                    const isInSameYear =
+                        event.data?.event?.startdate?.split('-')[0] ===
+                        event.data?.event?.enddate?.split('-')[0];
+
+                    navigation.navigate('Leaderboard', {
+                        eventName: event.data?.event?.eventname ?? '',
+                        startDate: event.data?.event?.startdate ?? '',
+                        endDate: event.data?.event?.enddate ?? '',
+                        top10: event.data?.info?.top10 ?? [],
+                        isInSameYear: isInSameYear,
+                    });
+                }}
+            >
+                <View
+                    style={{
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 0,
+                    }}
+                >
+                    <Image
+                        source={require('../../../assets/icons/ic-leaderboard.png')}
+                        style={{ width: 53, height: 65 }}
+                    />
+                    <Image
+                        source={require('../../../assets/icons/ic-leaderboard-text.png')}
+                        style={{ height: 20, width: 90 }}
+                    />
+                </View>
+            </TouchableOpacity>
+
             {/* This feature is not ready yet, we will uncomment it when it's ready */}
             {/* <TouchableOpacity
                 style={{
