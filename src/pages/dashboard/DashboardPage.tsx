@@ -572,7 +572,15 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     />
                     <Image
                         source={require('../../../assets/icons/ic-leaderboard-text.png')}
-                        style={{ height: 20, width: 90 }}
+                        style={{ height: 20, width: 90, resizeMode: 'contain' }}
+                    />
+                    <Image
+                        source={require('../../../assets/icons/ic-klik-disini.png')}
+                        style={{
+                            resizeMode: 'contain',
+                            width: 90,
+                            marginTop: -12,
+                        }}
                     />
                 </View>
             </TouchableOpacity>

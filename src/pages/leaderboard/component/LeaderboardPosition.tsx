@@ -40,11 +40,11 @@ function LeaderboardPosition({
     function rankMarginTop() {
         switch (position) {
             case 'first':
-                return -(screen.height * 0.045);
+                return -(screen.height * 0.0475);
             case 'second':
-                return -(screen.height * 0.0475);
+                return -(screen.height * 0.0425);
             default:
-                return -(screen.height * 0.0475);
+                return -(screen.height * 0.0425);
         }
     }
 
@@ -53,9 +53,9 @@ function LeaderboardPosition({
             case 'first':
                 return 0.3;
             case 'second':
-                return 0.325;
+                return 0.36;
             default:
-                return 0.325;
+                return 0.36;
         }
     }
 
@@ -134,8 +134,6 @@ function LeaderboardPosition({
                     resizeMode: 'contain',
                     aspectRatio: rankAspectRatio(),
                     marginTop: rankMarginTop(),
-                    marginRight: position === 'second' ? -12 : 0,
-                    marginLeft: position === 'third' ? -11 : 0,
                 }}
             />
         </View>
