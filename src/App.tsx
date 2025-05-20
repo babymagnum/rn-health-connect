@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { AuthProvider } from './pages/AuthContext';
 import { LogBox } from 'react-native';
-import { RootStackParamList } from '../type';
+import { LeaderboardProps, RootStackParamList } from '../type';
 import Route from './pages/Routes';
 import Toast from 'react-native-toast-message';
 import { firebase } from '@react-native-firebase/crashlytics';
@@ -33,9 +33,29 @@ export const navigationRefDispatch = (name: keyof RootStackParamList) => {
     }
 };
 
-export const navigationRefNavigate = (name: keyof RootStackParamList) => {
+const EmptyLeaderboardProps: LeaderboardProps = {
+    eventName: '',
+    startDate: '',
+    endDate: '',
+    top10: [],
+    isInSameYear: false,
+};
+
+export const navigationRefNavigate = (
+    name: keyof RootStackParamList,
+    param: LeaderboardProps = EmptyLeaderboardProps
+) => {
     if (navigationRef.isReady()) {
-        navigationRef.navigate(name);
+        if (
+            name === 'Dashboard' ||
+            name === 'PrimaChat' ||
+            name === 'Setting' ||
+            name === 'Login'
+        ) {
+            navigationRef.navigate(name);
+        } else if (name === 'Leaderboard') {
+            navigationRef.navigate(name, param);
+        }
     }
 };
 
@@ -56,6 +76,11 @@ export default function App({ notification_clicked }: AppProps) {
         Nunito400Italic: require('../assets/fonts/Nunito-Regular-Italic.ttf'),
         Nunito300: require('../assets/fonts/Nunito-Light.ttf'),
         Nunito200: require('../assets/fonts/Nunito-ExtraLight.ttf'),
+        Rubik800Italic: require('../assets/fonts/Rubik-ExtraBoldItalic.ttf'),
+        Rubik800: require('../assets/fonts/Rubik-ExtraBold.ttf'),
+        Rubik700: require('../assets/fonts/Rubik-Bold.ttf'),
+        Rubik500: require('../assets/fonts/Rubik-Medium.ttf'),
+        Rubik400: require('../assets/fonts/Rubik-Regular.ttf'),
     });
 
     useEffect(() => {

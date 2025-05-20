@@ -5,6 +5,7 @@ import SettingPage from './setting/SettingPage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from './AuthContext';
 import PrimaChatPage from './prima-chat/PrimaChatPage';
+import LeaderboardPage from './leaderboard/LeaderboardPage';
 
 export default function Route() {
     const { isLogin } = useAuth();
@@ -51,6 +52,26 @@ export default function Route() {
                 options={{
                     headerShown: true,
                     title: 'Setting',
+                    headerTintColor: '#263238',
+                    headerTitleStyle: {
+                        fontFamily: 'Nunito500',
+                    },
+                    headerBackTitleStyle: {
+                        fontFamily: 'Nunito500',
+                    },
+                    headerStyle: {
+                        backgroundColor: '#E0EFE1',
+                    },
+                    statusBarTranslucent: true,
+                    statusBarBackgroundColor: '#00000040',
+                }}
+            />
+            <Stack.Screen
+                name='Leaderboard'
+                component={LeaderboardPage}
+                options={{
+                    headerShown: true,
+                    title: 'Leaderboard',
                     headerTintColor: '#263238',
                     headerTitleStyle: {
                         fontFamily: 'Nunito500',

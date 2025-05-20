@@ -112,7 +112,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 resizeMode='contain'
                 style={{
                     width: screen.width,
-                    height: screen.height * 0.19,
+                    height: screen.width * 0.35,
                     position: 'absolute',
                     resizeMode: 'stretch',
                     zIndex: 0,
@@ -356,7 +356,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         resizeMode='contain'
                                         style={{
                                             width: screen.width * 0.75,
-                                            height: screen.height * 0.35,
+                                            height: screen.width * 0.6,
                                         }}
                                     />
 
@@ -448,7 +448,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         resizeMode='contain'
                                         style={{
                                             width: screen.width * 0.75,
-                                            height: screen.height * 0.45,
+                                            height: screen.width * 0.7,
                                         }}
                                     />
                                     <Text
@@ -534,6 +534,56 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                     </View>
                 </View>
             </SafeAreaView>
+
+            <TouchableOpacity
+                style={{
+                    position: 'absolute',
+                    top: screen.width * 0.2,
+                    right: 20,
+                    zIndex: 2,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+                onPress={() => {
+                    const isInSameYear =
+                        event.data?.event?.startdate?.split('-')[0] ===
+                        event.data?.event?.enddate?.split('-')[0];
+
+                    navigation.navigate('Leaderboard', {
+                        eventName: event.data?.event?.eventname ?? '',
+                        startDate: event.data?.event?.startdate ?? '',
+                        endDate: event.data?.event?.enddate ?? '',
+                        top10: event.data?.info?.top10 ?? [],
+                        isInSameYear: isInSameYear,
+                    });
+                }}
+            >
+                <View
+                    style={{
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 0,
+                    }}
+                >
+                    <Image
+                        source={require('../../../assets/icons/ic-leaderboard.png')}
+                        style={{ width: 53, height: 65 }}
+                    />
+                    <Image
+                        source={require('../../../assets/icons/ic-leaderboard-text.png')}
+                        style={{ height: 20, width: 90, resizeMode: 'contain' }}
+                    />
+                    <Image
+                        source={require('../../../assets/icons/ic-klik-disini.png')}
+                        style={{
+                            resizeMode: 'contain',
+                            width: 90,
+                            marginTop: -12,
+                        }}
+                    />
+                </View>
+            </TouchableOpacity>
 
             {/* This feature is not ready yet, we will uncomment it when it's ready */}
             {/* <TouchableOpacity

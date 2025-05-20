@@ -24,4 +24,14 @@ export type TInfo = {
     totalmember?: number;
     totalstep?: number;
     today?: any[];
+    top10?: TTop10[];
+};
+
+export type TTop10 = {
+    nik?: string;
+    busunit?: string;
+    nama?: string;
+    gender?: string;
+    value?: number;
+    rank?: number;
 };

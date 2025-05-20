@@ -21,10 +21,10 @@ import { RootStackParamList } from '../../../type';
 import { useAuth } from '../AuthContext';
 import useSetting from './useSetting';
 
-interface LoginProps
+interface SettingProps
     extends NativeStackScreenProps<RootStackParamList, 'Setting'> {}
 
-export default function SettingPage({ navigation }: LoginProps) {
+export default function SettingPage({ navigation }: SettingProps) {
     const { setBaseUrl, baseUrl, isLogin } = useAuth();
     const {
         debounceTimeout,
