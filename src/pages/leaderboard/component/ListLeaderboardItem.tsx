@@ -1,7 +1,8 @@
-import React from 'react';
-import { TTop10 } from '../../dashboard/types/TEventResponse';
 import { Image, Text, View } from 'react-native';
 import { capitalizeWords, scaleFontSize } from '../../../utils/utils';
+
+import React from 'react';
+import { TTop10 } from '../../dashboard/types/TEventResponse';
 
 type TListLeaderboardItemProps = {
     data: TTop10;
@@ -20,27 +21,33 @@ function ListLeaderboardItem({ data }: TListLeaderboardItemProps) {
                 gap: 16,
                 backgroundColor: 'white',
                 borderRadius: 20,
-                padding: 20,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
                 width: '100%',
                 alignItems: 'center',
             }}
         >
-            <Text
+            <View
                 style={{
                     borderColor: '#E6E6E6',
                     borderWidth: 1,
                     borderRadius: 1000,
                     width: 24,
                     height: 24,
-                    fontSize: scaleFontSize(20),
-                    fontFamily: 'Rubik500',
-                    color: '#858494',
-                    textAlign: 'center',
-                    textAlignVertical: 'center',
+                    justifyContent: 'center',
                 }}
             >
-                {data.rank ?? 0}
-            </Text>
+                <Text
+                    style={{
+                        fontSize: scaleFontSize(20),
+                        fontFamily: 'Rubik500',
+                        color: '#858494',
+                        textAlign: 'center',
+                    }}
+                >
+                    {data.rank ?? 0}
+                </Text>
+            </View>
             <Image
                 source={
                     imageAvatar[

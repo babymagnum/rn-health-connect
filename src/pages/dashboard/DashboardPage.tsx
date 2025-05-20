@@ -112,7 +112,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                 resizeMode='contain'
                 style={{
                     width: screen.width,
-                    height: screen.height * 0.19,
+                    height: screen.width * 0.35,
                     position: 'absolute',
                     resizeMode: 'stretch',
                     zIndex: 0,
@@ -356,7 +356,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         resizeMode='contain'
                                         style={{
                                             width: screen.width * 0.75,
-                                            height: screen.height * 0.35,
+                                            height: screen.width * 0.6,
                                         }}
                                     />
 
@@ -448,7 +448,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
                                         resizeMode='contain'
                                         style={{
                                             width: screen.width * 0.75,
-                                            height: screen.height * 0.45,
+                                            height: screen.width * 0.7,
                                         }}
                                     />
                                     <Text
@@ -538,7 +538,7 @@ export default function DashboardPage({ navigation }: DashboardProps) {
             <TouchableOpacity
                 style={{
                     position: 'absolute',
-                    top: screen.height * 0.1125,
+                    top: screen.width * 0.2,
                     right: 20,
                     zIndex: 2,
                     alignItems: 'center',

@@ -1,6 +1,7 @@
-import React from 'react';
 import { Dimensions, Image, Text, View } from 'react-native';
 import { capitalizeWords, scaleFontSize } from '../../../utils/utils';
+
+import React from 'react';
 
 export type TLeaderboardPositionProps = {
     position: 'first' | 'second' | 'third';
@@ -31,20 +32,20 @@ function LeaderboardPosition({
             case 'first':
                 return 0;
             case 'second':
-                return screen.height * 0.035;
+                return screen.width * 0.07;
             default:
-                return screen.height * 0.07;
+                return screen.width * 0.14;
         }
     }
 
     function rankMarginTop() {
         switch (position) {
             case 'first':
-                return -(screen.height * 0.0475);
+                return -(screen.width * 0.175);
             case 'second':
-                return -(screen.height * 0.0425);
+                return -(screen.width * 0.085);
             default:
-                return -(screen.height * 0.0425);
+                return -(screen.width * 0.085);
         }
     }
 
@@ -53,9 +54,9 @@ function LeaderboardPosition({
             case 'first':
                 return 0.3;
             case 'second':
-                return 0.36;
+                return 0.33;
             default:
-                return 0.36;
+                return 0.33;
         }
     }
 
@@ -113,27 +114,34 @@ function LeaderboardPosition({
                 {capitalizeWords(name ?? '')}
             </Text>
 
-            <Text
+            <View
                 style={{
-                    color: '#fff',
                     backgroundColor: '#2F8D00',
-                    borderRadius: 12,
+                    borderRadius: 8,
                     paddingHorizontal: 12,
                     paddingVertical: 8,
                     marginTop: 8,
-                    fontFamily: 'Rubik500',
-                    fontSize: scaleFontSize(22),
                 }}
             >
-                {new Intl.NumberFormat('en-US').format(point)}
-            </Text>
+                <Text
+                    style={{
+                        color: '#fff',
+                        fontFamily: 'Rubik500',
+                        fontSize: scaleFontSize(22),
+                    }}
+                >
+                    {new Intl.NumberFormat('en-US').format(point)}
+                </Text>
+            </View>
 
             <Image
                 source={rankImages[position]}
                 style={{
                     resizeMode: 'contain',
-                    aspectRatio: rankAspectRatio(),
+                    // aspectRatio: rankAspectRatio(),
                     marginTop: rankMarginTop(),
+                    width: (screen.width - 48) * 0.3,
+                    marginLeft: position === 'third' ? screen.width * 0.01 : 0,
                 }}
             />
         </View>
