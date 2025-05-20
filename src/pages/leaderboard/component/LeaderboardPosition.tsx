@@ -41,7 +41,7 @@ function LeaderboardPosition({
     function rankMarginTop() {
         switch (position) {
             case 'first':
-                return -(screen.width * 0.175);
+                return 0;
             case 'second':
                 return -(screen.width * 0.085);
             default:
@@ -141,6 +141,7 @@ function LeaderboardPosition({
                     // aspectRatio: rankAspectRatio(),
                     marginTop: rankMarginTop(),
                     width: (screen.width - 48) * 0.3,
+                    height: screen.width * 0.715,
                     marginLeft: position === 'third' ? screen.width * 0.01 : 0,
                 }}
             />

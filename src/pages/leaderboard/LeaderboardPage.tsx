@@ -110,8 +110,8 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                         flexDirection: 'row',
                         alignItems: 'flex-start',
                         paddingHorizontal: 48,
-                        position: 'absolute',
-                        zIndex: 1,
+                        // position: 'absolute',
+                        // zIndex: 1,
                         gap: 10,
                     }}
                 >
@@ -131,13 +131,16 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                         point={top10[2].value ?? 0}
                     />
                 </View>
+
                 <View
                     style={{
                         width: '100%',
-                        height: screen.width * 0.7,
-                        position: 'absolute',
-                        zIndex: 2,
-                        bottom: 0,
+                        flex: 1,
+                        marginTop: -(screen.width * 0.35),
+                        // height: screen.width * 0.7,
+                        // position: 'absolute',
+                        // zIndex: 2,
+                        // bottom: 0,
                         alignItems: 'center',
                     }}
                 >
