@@ -1,11 +1,12 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React from 'react';
 import { Dimensions, FlatList, Image, Text, View } from 'react-native';
-import { RootStackParamList } from '../../../type';
+import { format, parseISO } from 'date-fns';
+
 import LeaderboardPosition from './component/LeaderboardPosition';
 import ListLeaderboardItem from './component/ListLeaderboardItem';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import React from 'react';
+import { RootStackParamList } from '../../../type';
 import { scaleFontSize } from '../../utils/utils';
-import { format, parseISO } from 'date-fns';
 
 interface LeaderboardProps
     extends NativeStackScreenProps<RootStackParamList, 'Leaderboard'> {}
@@ -52,7 +53,6 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                             fontFamily: 'Rubik500',
                             fontSize: scaleFontSize(28),
                             color: '#143D00',
-                            marginTop: -8,
                         }}
                     >
                         Monthly Update
@@ -134,7 +134,7 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                 <View
                     style={{
                         width: '100%',
-                        height: screen.height * 0.45,
+                        height: screen.width * 0.7,
                         position: 'absolute',
                         zIndex: 2,
                         bottom: 0,
