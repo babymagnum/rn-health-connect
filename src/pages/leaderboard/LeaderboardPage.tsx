@@ -42,7 +42,7 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                     <Text
                         style={{
                             fontFamily: 'Rubik800Italic',
-                            fontSize: scaleFontSize(28),
+                            fontSize: scaleFontSize(14),
                             color: '#E30057',
                         }}
                     >
@@ -51,7 +51,7 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                     <Text
                         style={{
                             fontFamily: 'Rubik500',
-                            fontSize: scaleFontSize(28),
+                            fontSize: scaleFontSize(14),
                             color: '#143D00',
                         }}
                     >
@@ -83,7 +83,7 @@ function LeaderboardPage({ navigation, route }: LeaderboardProps) {
                         <Text
                             style={{
                                 fontFamily: 'Rubik500',
-                                fontSize: scaleFontSize(16),
+                                fontSize: scaleFontSize(9),
                                 color: '#fff',
                             }}
                         >

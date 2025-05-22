@@ -15,13 +15,15 @@ export default function CustomError({
 }: TCustomErrorProps) {
     return (
         <View {...props}>
-            <Text style={{ fontFamily: 'Nunito500', fontSize: 16 }}>
+            <Text
+                style={{ fontFamily: 'Nunito500', fontSize: scaleFontSize(14) }}
+            >
                 {error ?? 'Failed to load data'},{' '}
                 <Text
                     onPress={onRetry}
                     style={{
                         fontFamily: 'Nunito700',
-                        fontSize: scaleFontSize(28),
+                        fontSize: scaleFontSize(14),
                         color: '#B33B3B',
                     }}
                 >
