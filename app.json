@@ -2,7 +2,7 @@
   "expo": {
     "name": "FitConnect",
     "slug": "rn-hcgateway",
-    "version": "0.1.10",
+    "version": "0.1.11",
     "plugins": [
       "expo-health-connect",
       "@react-native-firebase/app",
@@ -60,7 +60,7 @@
     "ios": {
       "bundleIdentifier": "com.cpp.fitconnect.ios",
       "googleServicesFile": "./firebase/GoogleService-Info.plist",
-      "buildNumber": "13"
+      "buildNumber": "14"
     },
     "extra": {
       "eas": {
