@@ -39,7 +39,7 @@ function ListLeaderboardItem({ data }: TListLeaderboardItemProps) {
             >
                 <Text
                     style={{
-                        fontSize: scaleFontSize(20),
+                        fontSize: scaleFontSize(10),
                         fontFamily: 'Rubik500',
                         color: '#858494',
                         textAlign: 'center',
@@ -66,7 +66,7 @@ function ListLeaderboardItem({ data }: TListLeaderboardItemProps) {
             >
                 <Text
                     style={{
-                        fontSize: scaleFontSize(24),
+                        fontSize: scaleFontSize(12),
                         fontFamily: 'Rubik500',
                         color: '#0C092A',
                     }}
@@ -75,7 +75,7 @@ function ListLeaderboardItem({ data }: TListLeaderboardItemProps) {
                 </Text>
                 <Text
                     style={{
-                        fontSize: scaleFontSize(22),
+                        fontSize: scaleFontSize(11),
                         fontFamily: 'Rubik400',
                         color: '#858494',
                     }}

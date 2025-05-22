@@ -105,7 +105,7 @@ function LeaderboardPosition({
                     textAlign: 'center',
                     marginTop: 4,
                     fontFamily: 'Rubik700',
-                    fontSize: scaleFontSize(24),
+                    fontSize: scaleFontSize(11),
                     color: '#2F8D00',
                 }}
                 numberOfLines={1}
@@ -127,7 +127,7 @@ function LeaderboardPosition({
                     style={{
                         color: '#fff',
                         fontFamily: 'Rubik500',
-                        fontSize: scaleFontSize(22),
+                        fontSize: scaleFontSize(11),
                     }}
                 >
                     {new Intl.NumberFormat('en-US').format(point)}
